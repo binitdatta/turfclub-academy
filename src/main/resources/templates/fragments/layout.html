@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
     <link rel="stylesheet" th:href="@{/css/academy.css}">
-    <link rel="stylesheet" th:if="${currentPath != null and #strings.startsWith(currentPath, '/agentic-ai')}" th:href="@{/css/agentic-ai-training.css}">
+    <link rel="stylesheet" th:if="${currentPath != null and (#strings.startsWith(currentPath, '/agentic-ai') or #strings.startsWith(currentPath, '/demo-guide'))}" th:href="@{/css/agentic-ai-training.css}">
+    <link rel="stylesheet" th:if="${currentPath != null and #strings.startsWith(currentPath, '/demo-guide')}" th:href="@{/css/demo-guide.css}">
 </head>
 <body>
 
@@ -28,8 +29,8 @@
                 <!-- Enterprise Architecture in the AI Coding Era: top-level entry -->
                 <li class="nav-item">
                     <a class="nav-link" th:classappend="${currentPath == '/architecture-ai-era'} ? 'active'"
-                       th:href="@{/architecture-ai-era}">
-                        <i class="bi bi-stars me-1"></i>Architecture in the AI Era</a>
+                       th:href="@{/architecture-ai-era}" title="Enterprise Architecture in the AI Coding Era">
+                        <i class="bi bi-stars me-1"></i>AI Era</a>
                 </li>
 
 
@@ -64,8 +65,9 @@
 
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
-                       th:classappend="${#strings.startsWith(currentPath, '/security')} ? 'active'">
-                        <i class="bi bi-shield-lock me-1"></i>Security · Keycloak · OAuth2 · OIDC</a>
+                       th:classappend="${#strings.startsWith(currentPath, '/security')} ? 'active'"
+                       title="Security · Keycloak · OAuth2 · OIDC">
+                        <i class="bi bi-shield-lock me-1"></i>Security</a>
                     <div class="dropdown-menu tc-menu shadow">
                         <th:block th:each="group : ${navSecurity}">
                             <a class="dropdown-item" th:each="link : ${group.links}" th:href="@{${link.href}}"
@@ -83,7 +85,7 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
                        th:classappend="${#strings.startsWith(currentPath, '/schemas')} ? 'active'">
-                        <i class="bi bi-database me-1"></i>Database Schemas</a>
+                        <i class="bi bi-database me-1"></i>Schemas</a>
                     <div class="dropdown-menu dropdown-menu-lg-end tc-mega shadow">
                         <div class="tc-mega-grid">
                             <div class="tc-mega-col" th:each="group : ${navSchemas}">
@@ -123,20 +125,85 @@
                             <i class="bi bi-shield-lock"></i><span>TurfBot Security</span></a>
                         <a class="dropdown-item" th:href="@{/agentic-ai/turfbot-walkthrough}">
                             <i class="bi bi-code-slash"></i><span>TurfBot Code Walkthrough</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/turfbot-code-deep-dive}"
+                           th:classappend="${currentPath == '/agentic-ai/turfbot-code-deep-dive'} ? 'active'">
+                            <i class="bi bi-file-earmark-code"></i><span>TurfBot · Python Code Deep Dive</span></a>
                         <div class="dropdown-divider"></div>
                         <div class="dropdown-header">AI Workforce · Enterprise Employees</div>
                         <a class="dropdown-item" th:href="@{/agentic-ai/workforce}">
                             <i class="bi bi-cpu"></i><span>AI Workforce Architecture</span></a>
-                        <a class="dropdown-item" th:href="@{/agentic-ai/rex}">
-                            <i class="bi bi-box-seam"></i><span>Rex · Stores Replenisher</span></a>
-                        <a class="dropdown-item" th:href="@{/agentic-ai/cleo}">
-                            <i class="bi bi-cash-coin"></i><span>Cleo · Collections Officer</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/workforce-code-deep-dive}">
+                            <i class="bi bi-file-earmark-code"></i><span>Workforce · Python Code Deep Dive</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/workforce-foundations}"
+                           th:classappend="${currentPath == '/agentic-ai/workforce-foundations'} ? 'active'">
+                            <i class="bi bi-journal-code"></i><span>Workforce · Python Foundations Line by Line</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/employee-tools}"
+                           th:classappend="${currentPath == '/agentic-ai/employee-tools'} ? 'active'">
+                            <i class="bi bi-tools"></i><span>Workforce · AI Employee Tools Framework</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/platform-init}"
+                           th:classappend="${currentPath == '/agentic-ai/platform-init'} ? 'active'">
+                            <i class="bi bi-layers"></i><span>Workforce · Platform Initialization</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/employee-base}"
+                           th:classappend="${currentPath == '/agentic-ai/employee-base'} ? 'active'">
+                            <i class="bi bi-person-vcard"></i><span>Workforce · Employee Base Contract</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/employee-common}"
+                           th:classappend="${currentPath == '/agentic-ai/employee-common'} ? 'active'">
+                            <i class="bi bi-intersect"></i><span>Workforce · Employee Common Utilities</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/replenisher-code}"
+                           th:classappend="${currentPath == '/agentic-ai/replenisher-code'} ? 'active'">
+                            <i class="bi bi-code-square"></i><span>Rex · Replenisher Python Code Walkthrough</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/engine-usage}"
+                           th:classappend="${currentPath == '/agentic-ai/engine-usage'} ? 'active'">
+                            <i class="bi bi-graph-up-arrow"></i><span>Workforce · Engine Token Usage &amp; Cost</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/engine-executor}"
+                           th:classappend="${currentPath == '/agentic-ai/engine-executor'} ? 'active'">
+                            <i class="bi bi-shield-check"></i><span>Workforce · Engine Tool Executor</span></a>
+                        <!-- Everyday graph theory concepts: prerequisite to the LangGraph deep dive -->
+                        <a class="dropdown-item" th:href="@{/agentic-ai/graph-theory-in-real-life}"
+                           th:classappend="${currentPath == '/agentic-ai/graph-theory-in-real-life'} ? 'active'">
+                            <i class="bi bi-signpost-split"></i><span>Graph Theory · Everyday Life &amp; LangGraph</span></a>
+                        <a class="dropdown-item" th:href="@{/agentic-ai/engine-graph}"
+                           th:classappend="${currentPath == '/agentic-ai/engine-graph'} ? 'active'">
+                            <i class="bi bi-diagram-3"></i><span>Workforce · LangGraph Engine Workflow</span></a>
+<!--                        <a class="dropdown-item" th:href="@{/agentic-ai/rex}">-->
+<!--                            <i class="bi bi-box-seam"></i><span>Rex · Stores Replenisher</span></a>-->
+<!--                        <a class="dropdown-item" th:href="@{/agentic-ai/cleo}">-->
+<!--                            <i class="bi bi-cash-coin"></i><span>Cleo · Collections Officer</span></a>-->
                         <div class="dropdown-divider"></div>
                         <div class="dropdown-header">Governance &amp; Demonstrations</div>
-                        <a class="dropdown-item" th:href="@{/agentic-ai/governance}">
-                            <i class="bi bi-shield-check"></i><span>Responsible Agentic AI</span></a>
-                        <a class="dropdown-item" th:href="@{/agentic-ai/demo}">
-                            <i class="bi bi-play-circle"></i><span>Hands-On Demonstrations</span></a>
+<!--                        <a class="dropdown-item" th:href="@{/agentic-ai/governance}">-->
+<!--                            <i class="bi bi-shield-check"></i><span>Responsible Agentic AI</span></a>-->
+<!--                        <a class="dropdown-item" th:href="@{/agentic-ai/demo}">-->
+<!--                            <i class="bi bi-play-circle"></i><span>Hands-On Demonstrations</span></a>-->
+                        <a class="dropdown-item" th:href="@{/demo-guide/turfbot}">
+                            <i class="bi bi-list-check"></i><span>Step-by-Step TurfBot Demo</span></a>
+                        <a class="dropdown-item" th:href="@{/demo-guide/workforce}">
+                            <i class="bi bi-list-check"></i><span>Step-by-Step AI Workforce Demo</span></a>
+                    </div>
+                </li>
+
+                <!-- Step-by-step demo guides: TurfBot prompts and the AI Workforce walkthrough -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                       th:classappend="${#strings.startsWith(currentPath, '/demo-guide')} ? 'active'">
+                        <i class="bi bi-play-circle me-1"></i>Demos</a>
+                    <div class="dropdown-menu dropdown-menu-lg-end tc-menu shadow">
+                        <div class="dropdown-header">Step-by-step demos</div>
+                        <a class="dropdown-item" th:href="@{/demo-guide/turfbot}"
+                           th:classappend="${currentPath == '/demo-guide/turfbot'} ? 'active'">
+                            <i class="bi bi-chat-dots"></i><span>TurfBot Chatbot Demo</span></a>
+                        <a class="dropdown-item" th:href="@{/demo-guide/workforce}"
+                           th:classappend="${currentPath == '/demo-guide/workforce'} ? 'active'">
+                            <i class="bi bi-person-workspace"></i><span>AI Workforce Demo</span></a>
+                        <a class="dropdown-item" th:href="@{/demo-guide/workforce-repeatable}"
+                           th:classappend="${currentPath == '/demo-guide/workforce-repeatable'} ? 'active'">
+                            <i class="bi bi-arrow-repeat"></i><span>AI Workforce · Repeatable Demo</span></a>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-header">Open the running apps</div>
+                        <a class="dropdown-item" th:href="${turfbotAppUrl}" target="_blank" rel="noopener">
+                            <i class="bi bi-box-arrow-up-right"></i><span>TurfBot (:8120)</span></a>
+                        <a class="dropdown-item" th:href="${workforceAppUrl}" target="_blank" rel="noopener">
+                            <i class="bi bi-box-arrow-up-right"></i><span>AI Workforce (:8121)</span></a>
                     </div>
                 </li>
             </ul>

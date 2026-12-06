@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AI Workforce · Repeatable Hands-On Guide')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<style>
+:root {--wrd-blue:#175de3;--wrd-navy:#102c54;--wrd-text:#20364f;--wrd-border:#d7e5f7;}
+body {background:#f4f9ff;color:var(--wrd-text);}
+.wrd-hero {background:linear-gradient(110deg,#ffffff 0%,#eaf6ff 66%,#d7edff 100%);border-bottom:1px solid #cee3fb;padding:3.7rem 0 3rem;}
+.wrd-eyebrow {font-size:.77rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#2168c3;}
+.wrd-title {font-family:Georgia,serif;letter-spacing:-.04em;font-size:clamp(2.5rem,5vw,4.35rem);line-height:1.13;color:#112b50;font-weight:700;margin:.8rem 0 1rem;}
+.wrd-lead {color:#45617e;font-size:1.12rem;line-height:1.75;max-width:820px;}
+.wrd-metric {border:1px solid #cfe0fa;border-radius:16px;background:white;padding:1.1rem;box-shadow:0 8px 20px #144cb00d;}
+.wrd-metric b {font-size:1.75rem;color:#165de2;display:block;line-height:1.1;}
+.wrd-metric small {color:#556d85;}
+.wrd-alert {border:1px solid #acd2ff;border-left:5px solid #1970f7;background:#eff7ff;border-radius:14px;padding:1.1rem 1.3rem;}
+.wrd-layout {display:grid;grid-template-columns:258px minmax(0,1fr);gap:2.1rem;align-items:start;}
+.wrd-side {position:sticky;top:86px;max-height:calc(100vh - 105px);overflow-y:auto;background:white;border:1px solid var(--wrd-border);border-radius:16px;padding:1.1rem;box-shadow:0 8px 20px #142c580a;}
+.wrd-side-label {font-size:.73rem;font-weight:800;color:#6d83a0;text-transform:uppercase;letter-spacing:.13em;margin:.4rem .6rem .7rem;}
+.wrd-nav-link {display:block;font-size:.81rem;text-decoration:none;color:#284461;padding:.54rem .65rem;border-radius:9px;line-height:1.45;}
+.wrd-nav-link:hover,.wrd-nav-link:focus {background:#e9f3ff;color:#155bce;}
+.wrd-section {position:relative;background:#fff;border:1px solid var(--wrd-border);border-radius:19px;padding:clamp(1rem,2.5vw,2rem);margin-bottom:1.3rem;box-shadow:0 10px 28px #194a920b;scroll-margin-top:105px;}
+.wrd-section h2 {color:#122f58;font-size:clamp(1.35rem,2vw,1.75rem);font-weight:800;margin:0 0 1rem;scroll-margin-top:100px;}
+.wrd-section h3 {font-size:1.2rem;font-weight:750;color:#1558b8;margin:1.6rem 0 .65rem;scroll-margin-top:105px;}
+.wrd-section p,.wrd-section li {line-height:1.75;}
+.wrd-section > p:first-of-type {color:#4a6380;}
+.wrd-section code {color:#1047a2;overflow-wrap:anywhere;}
+.wrd-section ul,.wrd-section ol {padding-left:1.45rem;}
+.wrd-section li {margin-bottom:.42rem;}
+.wrd-section a {color:#105cd6;}
+.wrd-section strong {color:#173c67;}
+.wrd-section blockquote {border-left:4px solid #1e68eb;background:#f1f7ff;padding:1rem 1.25rem;border-radius:0 12px 12px 0;}
+.wrd-section blockquote p:last-child {margin-bottom:0;}
+.wrd-section hr {border-color:#d9e8f8;margin:1.5rem 0;}
+.wrd-intro {background:linear-gradient(120deg,#f8fcff,#e9f5ff);}
+.wrd-act {border-top:4px solid #357cff;}
+.wrd-section-head {display:flex;justify-content:flex-end;margin-bottom:.4rem;}
+.wrd-insight {display:flex;align-items:flex-start;gap:.3rem;background:#eff7ff;border:1px solid #bfdbff;border-left:4px solid #1769e9;border-radius:13px;padding:1.1rem 1.25rem;margin:1.2rem 0;color:#193c64;} .wrd-insight > i{font-size:1.3rem;color:#165fdc;margin-top:.05rem}.wrd-insight strong{display:block;margin-bottom:.35rem}.wrd-insight p{margin:0;line-height:1.68;}
+.wrd-code-wrap {position:relative;margin:1rem 0;}
+.wrd-code {background:#122440;color:#ecf5ff;white-space:pre;overflow-x:auto;border-radius:13px;padding:1.15rem;line-height:1.55;font-size:.86rem;}
+.wrd-code code {color:inherit!important;}
+.wrd-copy {position:absolute;top:9px;right:9px;background:white;}
+.wrd-table-wrap {border:1px solid #dbe6f5;border-radius:13px;overflow-x:auto;margin:1rem 0 1.3rem;}
+.wrd-table {margin:0;min-width:650px;font-size:.89rem;}
+.wrd-table th {background:#e9f3ff!important;color:#183d6e!important;white-space:nowrap;}
+.wrd-table td,.wrd-table th {padding:.75rem .8rem;}
+.wrd-note {color:#55708d;font-size:.84rem;}
+@media(max-width:991.98px) {.wrd-layout {grid-template-columns:1fr;}.wrd-side {position:static;max-height:none;}.wrd-side-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:575.98px) {.wrd-side-links {grid-template-columns:1fr;}}
+</style>
+<header class="wrd-hero"><div class="container-xxl">
+<div class="wrd-eyebrow"><i class="bi bi-diagram-3 me-1"></i>Rollingstone Turf Club · Responsible Agentic AI · Hands-on learning</div>
+<h1 class="wrd-title">Eight Governed AI Employees<br><span style="color:#155fe2">Repeatable Hands-On Lab</span></h1>
+<p class="wrd-lead">Explore how eight governed AI employees discover work, investigate business data, create proposals, request authorization, and execute controlled ERP operations. The complete step-by-step lab includes reproducible scenarios, precise screen paths, expected results, and independent audit verification.</p>
+<div class="row g-3 mt-2" style="max-width:760px">
+<div class="col-4"><div class="wrd-metric"><b>8</b><small>AI employees</small></div></div>
+<div class="col-4"><div class="wrd-metric"><b>9</b><small>Guided scenarios</small></div></div>
+<div class="col-4"><div class="wrd-metric"><b>8121</b><small>Workforce web app</small></div></div>
+</div>
+<div class="d-flex flex-wrap gap-2 mt-4">
+<a class="btn btn-primary rounded-pill px-4" href="http://localhost:8121/employees" target="_blank" rel="noopener"><i class="bi bi-people me-2"></i>Open AI Workforce</a>
+<a class="btn btn-outline-primary rounded-pill px-4" th:href="@{/agentic-ai/workforce}"><i class="bi bi-diagram-3 me-2"></i>Workforce Architecture</a>
+<a class="btn btn-outline-primary rounded-pill px-4" href="https://github.com/binitdatta/turfclub-erp/blob/main/WORKFORCE_README.md" target="_blank" rel="noopener"><i class="bi bi-github me-2"></i>Original README</a>
+</div></div></header>
+<div class="container-xxl py-4 py-lg-5">
+<div class="wrd-alert mb-4"><div class="d-flex flex-column flex-lg-row gap-3 align-items-lg-center justify-content-between"><div><strong><i class="bi bi-arrow-repeat me-1"></i>Create a fresh training scenario</strong><div class="small mt-1">From the <code>turfclub-erp</code> repository root, with the ERP services and Keycloak running. This resets simulated Workforce history and stages new ERP training records. Run only against a dedicated local training environment, never a production database.</div></div><button type="button" class="btn btn-primary flex-shrink-0" id="wrd-copy-reset"><i class="bi bi-clipboard me-1"></i>Copy reset command</button></div><div class="mt-2"><code>bash scripts/reset-workforce-demo.sh</code></div></div>
+<div class="wrd-layout">
+<aside class="wrd-side" aria-label="Hands-on guide contents"><div class="wrd-side-label">Navigate the guide</div><div class="wrd-side-links"><a class="wrd-nav-link" href="#cast">1. Meet the AI employees</a><a class="wrd-nav-link" href="#setup">2. Prerequisites and one-time setup</a><a class="wrd-nav-link" href="#reset">3. Generate a fresh scenario</a><a class="wrd-nav-link" href="#stage">4. Access the workforce applications</a><a class="wrd-nav-link" href="#act-1">Act 1 - Nova, the AI Raceday Steward&#x27;s Aide (sign in as steward )</a><a class="wrd-nav-link" href="#act-2">Act 2 - Lena, the AI Licensing Officer (sign in as registrar )</a><a class="wrd-nav-link" href="#act-3">Act 3 - Ava, the AI Accounts Payable Clerk (sign in as accountant )</a><a class="wrd-nav-link" href="#act-4">Act 4 - Theo, the AI Treasury Reconciler (still accountant )</a><a class="wrd-nav-link" href="#act-5">Act 5 - Iris, the AI Membership Officer (sign in as memberdesk )</a><a class="wrd-nav-link" href="#act-6">Act 6 - Felix, the AI Events Coordinator (sign in as hospitality )</a><a class="wrd-nav-link" href="#act-7">Act 7 - Rex and Cleo</a><a class="wrd-nav-link" href="#act-8">Act 8 - Proof and cost ( auditor or tcadmin )</a><a class="wrd-nav-link" href="#act-9">Act 9 - Continuous autonomous operations</a><a class="wrd-nav-link" href="#repeat">5. Repeat the scenario</a><a class="wrd-nav-link" href="#troubleshooting">6. Troubleshooting</a><a class="wrd-nav-link" href="#files">7. Source files</a></div>
+</aside>
+<div class="wrd-content"><section class="wrd-section wrd-intro"><div class="wrd-section-head"></div>
+<p>This practical guide demonstrates the Rollingstone Turf Club's <strong>AI employees</strong> using repeatable, fully staged business transactions. A single command creates a fresh scenario for hands-on exploration:</p>
+<div class="wrd-code-wrap"><button aria-label="Copy command or output" class="wrd-copy btn btn-sm btn-outline-primary" type="button">Copy</button><pre class="wrd-code"><code>bash scripts/reset-workforce-demo.sh
+</code></pre></div>
+<p>It empties the AI Workforce history and puts <strong>fresh work, dated relative to today,</strong> in front of every AI employee.
+The following guided scenarios explain how each employee detects work, reviews ERP evidence, requests approvals and records its actions. Scenarios can be explored independently or in sequence.</p>
+<hr/>
+</section>
+<section class="wrd-section" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="cast">1. Meet the AI employees</h2>
+<div class="table-responsive wrd-table-wrap"><table class="table table-hover align-middle wrd-table">
+<thead>
+<tr>
+<th>AI employee</th>
+<th>Job</th>
+<th>Works on its own</th>
+<th>Asks a person</th>
+<th>Approver (sign in as)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nova</strong> - AI Raceday Steward's Aide</td>
+<td>Pre-race compliance checks on every runner</td>
+<td>Notices to trainers</td>
+<td>Every scratching</td>
+<td><code>steward</code></td>
+</tr>
+<tr>
+<td><strong>Lena</strong> - AI Licensing Officer</td>
+<td>Keeps licences from lapsing</td>
+<td>Renewal reminders</td>
+<td>Urgent notices to people engaged after their licence ends</td>
+<td><code>registrar</code></td>
+</tr>
+<tr>
+<td><strong>Ava</strong> - AI Accounts Payable Clerk</td>
+<td>Reviews draft supplier invoices (three-way match)</td>
+<td>Approves clean invoices up to $2,500; queries suppliers</td>
+<td>Anything above $2,500, off-PO lines, possible duplicates</td>
+<td><code>accountant</code></td>
+</tr>
+<tr>
+<td><strong>Theo</strong> - AI Treasury Reconciler</td>
+<td>Matches bank statement lines to the GL</td>
+<td>Single-candidate matches up to $5,000; bank charges up to $100</td>
+<td>Several candidates, big amounts, far-apart dates</td>
+<td><code>accountant</code></td>
+</tr>
+<tr>
+<td><strong>Iris</strong> - AI Membership Officer</td>
+<td>Renewals</td>
+<td>Renewal reminders</td>
+<td>Every suspension</td>
+<td><code>memberdesk</code></td>
+</tr>
+<tr>
+<td><strong>Felix</strong> - AI Events Coordinator</td>
+<td>Event bookings</td>
+<td>Briefings for the hospitality team</td>
+<td>Every message to members</td>
+<td><code>hospitality</code></td>
+</tr>
+<tr>
+<td>Rex - AI Stores Replenisher</td>
+<td>Low stock -&gt; requisitions</td>
+<td>Small requisitions</td>
+<td>Big ones</td>
+<td><code>buyer</code></td>
+</tr>
+<tr>
+<td>Cleo - AI Collections Officer</td>
+<td>Overdue receivables</td>
+<td>Reminders, second notices</td>
+<td>Final notices, account holds</td>
+<td><code>accountant</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>In this local training environment, sample user accounts share the lab password <strong><code>Passw0rd!</code></strong>. Never reuse these credentials outside the lab. <code>tcadmin</code> can see and do everything; <code>auditor</code> can see everything and decide
+nothing. Lena and Felix have <strong>read-only</strong> service accounts - they write letters but cannot change the ERP.</p>
+<p><strong>The story in one sentence:</strong> code finds the work and keeps it safe; Claude investigates and proposes; a person
+approves what matters; code carries it out as the employee's own Keycloak service account - and every step is recorded.</p>
+<hr/>
+</section>
+<section class="wrd-section" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="setup">2. Prerequisites and one-time setup</h2>
+<ul>
+<li>[ ] The ERP services, Keycloak (8080), MySQL and the AI Workforce (8121) run: <code>bash scripts/run-all.sh</code></li>
+<li>[ ] <code>workforce/.env</code> has your <code>ANTHROPIC_API_KEY</code></li>
+<li>[ ] Keycloak knows all eight AI clients: <code>cd workforce &amp;&amp; .venv/bin/python scripts/keycloak_setup.py</code> (prints 8 <code>token ... OK</code>)</li>
+<li>[ ] The smoke test passes: <code>bash scripts/smoke-test-workforce.sh</code> (<code>passed 42, failed 0</code>)</li>
+<li>[ ] <code>WORKFORCE_README.md</code>, <code>scripts/reset-workforce-demo.sh</code> and <code>database/sql/33_workforce_demo.sql</code> are in turfclub-erp</li>
+</ul>
+<hr/>
+</section>
+<section class="wrd-section" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="reset">3. Generate a fresh scenario</h2>
+<p>The ERP services and Keycloak must be running. From the turfclub-erp folder:</p>
+<div class="wrd-code-wrap"><button aria-label="Copy command or output" class="wrd-copy btn btn-sm btn-outline-primary" type="button">Copy</button><pre class="wrd-code"><code>bash scripts/reset-workforce-demo.sh
+</code></pre></div>
+<p>Example output (batch numbers, references, dates and process IDs change with each reset):</p>
+<div class="wrd-code-wrap"><button aria-label="Copy command or output" class="wrd-copy btn btn-sm btn-outline-primary" type="button">Copy</button><pre class="wrd-code"><code>stopped the workforce app
+saved the workforce history: logs/workforce-history-20261127-074005.sql
+emptied the workforce schema (runs, approvals, letters, cool-downs)
+DEMO BATCH 7 staged: race day 2026-11-28, PO-WFD-007, invoices PF-5021..PF-5023, bank lines *-007 (cents .92), Daniel Okoro MBR-2021-D007, events EVT-WFD007-GALA / -JAZZ
+started the workforce app (pid 12345) - :8121 -&gt; 200
+
+Ready. Open http://localhost:8121/employees and follow WORKFORCE_README.md from Act 1.
+</code></pre></div>
+<p><strong>Retain the DEMO BATCH identifier.</strong> It identifies the race day, invoice numbers and business reference codes for the current lab run.</p>
+<h3 id="sub-what-the-reset-does">What the reset does</h3>
+<div class="table-responsive wrd-table-wrap"><table class="table table-hover align-middle wrd-table">
+<thead>
+<tr>
+<th>Step</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stops the workforce app only</td>
+<td>ERP services, TurfBot and Keycloak keep running</td>
+</tr>
+<tr>
+<td>Saves, then empties the <code>workforce</code> schema</td>
+<td>All runs, approvals, letters and cool-downs start from zero; the old history is kept in <code>logs/workforce-history-&lt;time&gt;.sql</code></td>
+</tr>
+<tr>
+<td>Retires the previous demo's ERP rows</td>
+<td>Old demo race meeting cancelled, old vet withdrawal ended, old demo invoices voided, old demo reconciliation and statement lines removed, old Daniel Okoro membership cancelled and his fee closed, old demo events cancelled</td>
+</tr>
+<tr>
+<td>Stages a fresh batch</td>
+<td>See the table below - everything is dated from today</td>
+</tr>
+<tr>
+<td>Lets Rex and Cleo work again</td>
+<td>Requisitions Rex raised that are still SUBMITTED are rejected; accounts Cleo put on hold are lifted</td>
+</tr>
+<tr>
+<td>Starts the workforce app</td>
+<td>And waits until <code>:8121/health</code> answers 200</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every row the reset creates has <code>created_by = workforce-demo</code>; it never deletes your real data. In the ERP's own audit
+the reset appears as the actor <code>workforce-demo</code>.</p>
+<h3 id="sub-what-each-ai-employee-will-find">What each AI employee will find</h3>
+<div class="table-responsive wrd-table-wrap"><table class="table table-hover align-middle wrd-table">
+<thead>
+<tr>
+<th>Employee</th>
+<th>The staged work</th>
+<th>What should happen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nova</td>
+<td>Race meeting <strong>MAIN-&lt;race day&gt;-D&lt;n&gt;</strong> tomorrow (the day after if tomorrow already has a meeting): race 1 <em>Lakeshore Handicap</em> 15:00 - #1 <strong>Northern Star</strong> (vet withdrawal until 5 days after race day), #2 <strong>Midnight Rose</strong> ridden by <strong>Declan O'Rourke</strong> (jockey licence lapsed 12 days ago), #3 Thunder Road (clean)</td>
+<td>Notices to trainer Hannah Whitfield (automatic); a <strong>scratching of Northern Star</strong> for the steward</td>
+</tr>
+<tr>
+<td>Lena</td>
+<td>Declan's lapsed jockey licence (he rides tomorrow); Hannah Whitfield's trainer licence ending in 25 days</td>
+<td>Routine reminder to Hannah (automatic); <strong>urgent notice to Declan</strong> for the registrar</td>
+</tr>
+<tr>
+<td>Ava</td>
+<td>PO <strong>PO-WFD-n</strong> from Prairie Feed &amp; Bedding, and three DRAFT invoices: <strong>$860.00</strong> (clean), <strong>$4,200.00</strong> (clean), <strong>$516.00</strong> against $430.00 received</td>
+<td>$860 <strong>approved automatically</strong>; $4,200 <strong>for the AP manager</strong>; $516 <strong>query to the supplier</strong> (automatic)</td>
+</tr>
+<tr>
+<td>Theo</td>
+<td>OPEN reconciliation on <strong>Prairie State Bank - club receipts ****7302</strong> with four statement lines: card settlement (1 GL candidate), cheque (2 candidates), monthly fee (none), incoming transfer "ref D OKORO MEMBERSHIP" (none)</td>
+<td>Card settlement <strong>matched automatically</strong>; fee <strong>sent to the GL automatically</strong>; the <strong>cheque match for the treasury manager</strong>; the transfer left for treasury</td>
+</tr>
+<tr>
+<td>Iris</td>
+<td><strong>Charlotte Ainsworth</strong> (full member since 2019) expires in 21 days; <strong>Daniel Okoro</strong>'s $900 renewal invoiced 46 days ago, still unpaid in AR</td>
+<td>Reminder to Charlotte (automatic); <strong>suspension of Daniel</strong> for the membership manager</td>
+</tr>
+<tr>
+<td>Felix</td>
+<td><strong>Members' Gala Dinner</strong> in 2 days, 104 of 120 booked, $145; <strong>Jazz on the Lawn</strong> in 9 days, 40 of 200 booked, $35</td>
+<td>Briefing to the hospitality team (automatic); <strong>promotion to members</strong> for the hospitality manager</td>
+</tr>
+</tbody>
+</table></div>
+<p>Seed data of the ERP can add a little more - for example Oliver Grant's lapsed membership, owners' licences that end
+on 31 December, or the Raceday Members' Luncheon. That is real work too; the AI employees handle it the same way.</p>
+<blockquote>
+<p><strong>Claude decides, policy guards.</strong> What the AI recommends can vary a little from run to run - that is the point of
+using a model. What cannot vary is the policy in code: a scratching, a suspension or a message to all members
+<em>always</em> waits for a person, a failed three-way match is <em>never</em> approved, a bank match is <em>only ever</em> to one of the
+ERP's own candidates.</p>
+</blockquote>
+<hr/>
+</section>
+<section class="wrd-section" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="stage">4. Access the workforce applications</h2>
+<ol>
+<li>Use separate browser sessions: a <strong>normal</strong> session for the administrator (<code>tcadmin</code>) and <strong>private / incognito</strong> sessions for
+authorized approvers - the workforce app and the ERP share one Keycloak session per browser, so one window = one person.
+Signing out (top right) and in again works too.</li>
+<li>Open <strong><a href="http://localhost:8121/">http://localhost:8121/</a></strong> - the public landing page. The roster illustrates the security model: one Keycloak
+client per AI employee, <code>SVC_READ</code> plus at most one write role, enforced by the ERP itself.</li>
+<li>Sign in as <strong><code>tcadmin</code></strong> and open <strong><a href="http://localhost:8121/employees">http://localhost:8121/employees</a></strong> - eight cards, Lena and Felix marked
+<strong>read only</strong>. Each card shows the schedule, what it does on its own and who approves.</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>These are digital employees. Each has a job description, its own login with the least privilege it needs, a schedule, and a manager who approves what matters. The guided scenarios below show these employees carrying out business work.</p></div></div>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-1">Act 1 - Nova, the AI Raceday Steward's Aide (sign in as <code>steward</code>)</h2>
+<ol>
+<li>In a private window, open <strong><a href="http://localhost:8121/employees/steward_aide">http://localhost:8121/employees/steward_aide</a></strong> and sign in as <strong><code>steward</code></strong>.</li>
+<li>Click <strong>Run now</strong>. The run page opens and refreshes itself until the run is done (20-60 seconds).</li>
+<li>On the run page, examine the following cards:<ul>
+<li><strong>Worklist (prepared by code from the ERP)</strong> - code read tomorrow's race card and the ERP's own pre-race checks.
+Two runners fail: Northern Star (<em>Northern Star: Medical withdrawal until ...</em>) and Midnight Rose (<em>Declan
+O'Rourke holds no valid JOCKEY licence on ...</em>). This step costs nothing - no model call happens when the worklist
+is empty.</li>
+<li><strong>Lookups (the data Claude saw)</strong> - Claude checked the horse's vet record and the jockey's licences itself.</li>
+<li><strong>Claude's proposal</strong> - its recommendation per runner, with reasons.</li>
+<li><strong>Letters</strong> - the notices to trainer Hannah Whitfield, sent on their own. Open one: the race, runner, problems and
+scratch deadline come from the ERP; only the personal paragraph is Claude's.</li>
+<li><strong>Approvals</strong> - <strong>Scratch #1 Northern Star</strong> waits for a steward.</li>
+</ul>
+</li>
+<li>Click the approval (or open <strong>Inbox</strong>). The task page shows <em>What Nova proposes</em>, the evidence and the controls.
+Optionally change the reason, then click <strong>Approve</strong>.</li>
+<li>The run continues by itself and shows <strong>Actions on the ERP</strong>: the scratch, done as
+<code>service-account-ai-steward-aide</code>.</li>
+<li>Verify the outcome in the ERP: <strong><a href="http://localhost:8105/meetings">http://localhost:8105/meetings</a></strong> -&gt; the meeting from the DEMO BATCH line -&gt; race 1:
+Northern Star is <strong>SCRATCHED</strong>.</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>Nova may notify trainers on her own, but she cannot take a horse out of a race. Only a steward can - and the ERP itself refuses the scratch to anyone without <code>SVC_ENTRY_SCRATCH</code>, which only Nova's account holds.</p></div></div>
+<p><em>If Claude recommended a notice instead of a scratching for Northern Star</em>, there is no scratch approval - its
+reasoning remains visible in the proposal. Policy still proposes the scratch on its own if the problem is open 3 hours before the
+deadline. (Reset and run again to inspect the alternative approval path.)</p>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-2">Act 2 - Lena, the AI Licensing Officer (sign in as <code>registrar</code>)</h2>
+<ol>
+<li>Sign in as <strong><code>registrar</code></strong>, open <strong><a href="http://localhost:8121/employees/licensing">http://localhost:8121/employees/licensing</a></strong>, click <strong>Run now</strong>.</li>
+<li>On the run page:<ul>
+<li><strong>Worklist</strong> - licences ending in the next 45 days (or already ended), cross-checked against the race cards:
+Declan O'Rourke is <strong>engaged for Midnight Rose tomorrow</strong> although his licence ended 12 days ago.</li>
+<li><strong>Letters</strong> - the routine renewal reminder to Hannah Whitfield went out on its own.</li>
+<li><strong>Approvals</strong> - <strong>Urgent notice: Declan O'Rourke</strong> waits for the registrar. Open it: it lists the runner he is
+engaged for.</li>
+</ul>
+</li>
+<li><strong>Approve</strong> it. The letter is sent and recorded - and nothing changes in the ERP: Lena's account can only read.</li>
+<li>Optional, to connect the acts: in <strong><a href="http://localhost:8104/licences">http://localhost:8104/licences</a></strong> add a new jockey licence for Declan O'Rourke
+starting today (<em>New licence</em>, as <code>registrar</code>), then run <strong>Nova</strong> again - Midnight Rose now passes the checks.
+(The next reset sets his licence back to lapsed.)</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>Lena is read-only by design. Her value is that nobody forgets - and that urgent letters go through the registrar, because they tell a jockey he cannot ride.</p></div></div>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-3">Act 3 - Ava, the AI Accounts Payable Clerk (sign in as <code>accountant</code>)</h2>
+<ol>
+<li>Sign in as <strong><code>accountant</code></strong>, open <strong><a href="http://localhost:8121/employees/ap_clerk">http://localhost:8121/employees/ap_clerk</a></strong>, click <strong>Run now</strong>.</li>
+<li>On the run page:<ul>
+<li><strong>Worklist</strong> - each DRAFT invoice with the ERP's own three-way match (received vs invoiced elsewhere vs this
+invoice, with the 2% tolerance) and possible duplicates.</li>
+<li><strong>Actions on the ERP</strong> - the <strong>$860.00</strong> invoice was <strong>approved automatically</strong>: clean match, within the
+$2,500 limit, every line on the PO, no duplicate.</li>
+<li><strong>Letters</strong> - the <strong>query to Prairie Feed</strong> about the <strong>$516.00</strong> invoice: only $430.00 was received.</li>
+<li><strong>Approvals</strong> - the <strong>$4,200.00</strong> invoice waits (<em>above the $2,500.00 auto-approval limit</em>). The seed invoice
+LB-88412 from Lakeshore may wait too (<em>not on a purchase order</em>).</li>
+</ul>
+</li>
+<li>Open the $4,200 approval: the task page shows the match table line by line. <strong>Approve</strong> it.</li>
+<li>Verify in the ERP: <strong><a href="http://localhost:8112/invoices">http://localhost:8112/invoices</a></strong> - the two invoices are <strong>APPROVED</strong>, the $516 one is still <strong>DRAFT</strong>.
+Approval does not pay anything: an AP user still posts and pays.</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>Ava cannot approve an invoice whose match fails - not because the prompt says so, but because the policy in code turns it into a query, and the ERP would refuse it anyway.</p></div></div>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-4">Act 4 - Theo, the AI Treasury Reconciler (still <code>accountant</code>)</h2>
+<ol>
+<li>Open <strong><a href="http://localhost:8121/employees/reconciler">http://localhost:8121/employees/reconciler</a></strong>, click <strong>Run now</strong>.</li>
+<li>On the run page:<ul>
+<li><strong>Worklist</strong> - four unmatched statement lines, each with the GL lines the ERP offers (same amount, within 5 days,
+not used elsewhere).</li>
+<li><strong>Actions on the ERP</strong> - the <strong>card settlement matched automatically</strong> (one candidate) and the <strong>monthly fee sent
+to the GL</strong> (a bank charge under $100).</li>
+<li><strong>Approvals</strong> - the <strong>cheque</strong>: two GL payments have exactly the same amount. Claude looked at both journals
+(<strong>Lookups</strong>) and picked the prize-money cheque by its number - a person confirms.</li>
+<li>The <strong>incoming transfer</strong> has no GL entry and was left for treasury.</li>
+</ul>
+</li>
+<li><strong>Approve</strong> the cheque match.</li>
+<li>Verify in the ERP: <strong><a href="http://localhost:8114/reconciliations">http://localhost:8114/reconciliations</a></strong> -&gt; <em>Prairie State Bank - club receipts</em>: two lines matched,
+the fee waiting for the GL to post it. <strong>Completing</strong> the reconciliation stays a person's job.</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>When two payments look identical, Theo does the detective work and then asks. He never forces a match - he can only choose from what the ERP itself offers.</p></div></div>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-5">Act 5 - Iris, the AI Membership Officer (sign in as <code>memberdesk</code>)</h2>
+<ol>
+<li>Sign in as <strong><code>memberdesk</code></strong>, open <strong><a href="http://localhost:8121/employees/membership">http://localhost:8121/employees/membership</a></strong>, click <strong>Run now</strong>.</li>
+<li>On the run page:<ul>
+<li><strong>Letters</strong> - the personal renewal reminder to <strong>Charlotte Ainsworth</strong> (and any seed members due).</li>
+<li><strong>Approvals</strong> - <strong>Suspend Daniel Okoro - renewal unpaid</strong>: invoice AR-MEM-WFD-n, $900.00, 40 days overdue, 45
+days into the new season. Iris checked AR herself - she never proposes a suspension when AR shows the fee paid.</li>
+</ul>
+</li>
+<li>Choose one of two endings:<ul>
+<li><strong>Approve</strong> -&gt; the ERP sets the membership to <strong>SUSPENDED</strong> as <code>service-account-ai-membership</code> and the notice goes
+to Daniel. Verify in the ERP: <strong><a href="http://localhost:8108/members">http://localhost:8108/members</a></strong>.</li>
+<li><strong>Reject</strong> with the reason <em>"Payment received by transfer - see the treasury reconciliation"</em> (remember Theo's
+unidentified transfer <em>ref D OKORO MEMBERSHIP</em>?). Nothing changes, and Iris will not propose it again for 14 days.</li>
+</ul>
+</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>Human oversight is essential because the membership desk can see what one AI employee alone cannot.</p></div></div>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-6">Act 6 - Felix, the AI Events Coordinator (sign in as <code>hospitality</code>)</h2>
+<ol>
+<li>Sign in as <strong><code>hospitality</code></strong>, open <strong><a href="http://localhost:8121/employees/events">http://localhost:8121/employees/events</a></strong>, click <strong>Run now</strong>.</li>
+<li>On the run page:<ul>
+<li><strong>Letters</strong> - the <strong>briefing for the Members' Gala Dinner</strong> went to the hospitality team: 104 of 120 booked,
+whether a race meeting is on that day, the outlet reservations that day.</li>
+<li><strong>Approvals</strong> - <strong>Promotion to members: Jazz on the Lawn</strong> (40 of 200, 20% booked, 9 days to go).</li>
+</ul>
+</li>
+<li>Open the task, <strong>edit the subject or text</strong> (the date, price and places left stay from the ERP), then <strong>Approve</strong>.
+The <strong>Decision and outcome</strong> card shows the version as approved.</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>Felix drafts; a person publishes. A message to every member is never sent by a machine alone - and if the draft quotes any price but the event's, it is flagged.</p></div></div>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-7">Act 7 - Rex and Cleo</h2>
+<ul>
+<li><strong>Cleo</strong> (<code>accountant</code>) - <strong><a href="http://localhost:8121/employees/collections">http://localhost:8121/employees/collections</a></strong>, <strong>Run now</strong>: reminders and second notices
+go out on their own; final notices and account holds wait for the AR manager. Daniel Okoro's overdue renewal fee is
+on her list too - two AI employees, one customer, each within its own job.</li>
+<li><strong>Rex</strong> (<code>buyer</code>) works only when stock is below its reorder point and not already covered. If his card says
+<em>Nothing to do</em>, issue bar or feed stock in <strong><a href="http://localhost:8110">http://localhost:8110</a></strong> until an item drops below reorder, then
+<strong>Run now</strong>. See <code>workforce/README.md</code>.</li>
+</ul>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-8">Act 8 - Proof and cost (<code>auditor</code> or <code>tcadmin</code>)</h2>
+<ol>
+<li><strong><a href="http://localhost:8121/activity">http://localhost:8121/activity</a></strong> - <em>Letters sent</em> and <em>What people (and the engine) did</em>: every run, decision,
+switch on/off - append-only; the database refuses to change or delete it.</li>
+<li>Open any run: the <strong>Timeline</strong> shows every step of the LangGraph graph; <strong>Lookups</strong> shows each tool call with the
+exact data Claude saw (click one for the JSON); <strong>Messages API calls</strong> shows tokens and cost.</li>
+<li><strong><a href="http://localhost:8121/usage">http://localhost:8121/usage</a></strong> - cost per employee, cache savings, and the <strong>Excel</strong> export.</li>
+<li>In the ERP, every row an AI employee changed carries its service account (<code>service-account-ai-ap-clerk</code>, ...) as
+<code>updated_by</code>, and the ERP's own audit trail (<code>audit_compliance.audit_event</code>) records it - the ERP knows exactly
+which AI employee did what, independently of the workforce app.</li>
+</ol>
+<div class="wrd-insight"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><div><strong>Enterprise architecture principle</strong><p>Least privilege, a person where it matters, and proof of everything - the three things an auditor asks.</p></div></div>
+<hr/>
+</section>
+<section class="wrd-section wrd-act" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="act-9">Act 9 - Continuous autonomous operations</h2>
+<p>Runs by hand are for the demo. In production the employees work by themselves:</p>
+<ul>
+<li><strong>Schedules</strong> (club time) - Nova daily 07:00, Theo weekdays 06:45, Felix daily 07:50, Lena weekdays 08:20,
+Ava weekdays 08:15 and 14:15, Iris weekdays 08:40, Rex daily 06:30, Cleo weekdays 09:05.</li>
+<li><strong>Watches</strong> - Rex every 15 minutes, Nova every 30, Theo every 60: code checks the ERP and starts a run <strong>only when
+the worklist has changed</strong> - no change, no model call, no cost.</li>
+<li><strong>Escalation and expiry</strong> - an approval nobody decides moves to <code>TC_ADMIN</code> (after 60 minutes for Nova, 8 hours for
+Ava, Theo, Lena and Felix, 24 hours for Iris) and expires later.</li>
+</ul>
+<p>To observe a watch-triggered run: set <code>STEWARD_AIDE_WATCH_MINUTES=2</code> in <code>workforce/.env</code>, reset, then renew Declan's licence (Act 2,
+step 4) and wait two minutes - Nova starts a run by herself (the run's trigger shows <strong>WATCH</strong>). Remove the line again
+afterwards.</p>
+<p>Watches first fire one interval after the app starts, so after a reset no watch runs for at least 15 minutes. The
+schedules are early-morning times: if your demo runs across one of them (for example 07:50 for Felix), that employee
+starts by itself - its card then shows a run with trigger <strong>SCHEDULE</strong>. That is the 24/7 story happening live: open
+that existing run rather than starting a duplicate <strong>Run now</strong> execution (a second run would find the work already done).</p>
+<hr/>
+</section>
+<section class="wrd-section" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="repeat">5. Repeat the scenario</h2>
+<div class="wrd-code-wrap"><button aria-label="Copy command or output" class="wrd-copy btn btn-sm btn-outline-primary" type="button">Copy</button><pre class="wrd-code"><code>bash scripts/reset-workforce-demo.sh
+</code></pre></div>
+<p>Then return to <strong>4. Access the workforce applications</strong>. Each reset is a new DEMO BATCH with new invoice numbers, a new race meeting and
+amounts that differ by a few cents - so nothing from an earlier demo can get in the way.</p>
+<p>To stage new ERP work <strong>but keep the workforce history</strong> (for example, to compare usage across multiple lab executions):</p>
+<div class="wrd-code-wrap"><button aria-label="Copy command or output" class="wrd-copy btn btn-sm btn-outline-primary" type="button">Copy</button><pre class="wrd-code"><code>KEEP_HISTORY=1 bash scripts/reset-workforce-demo.sh
+</code></pre></div>
+<p>Charlotte's reminder and the licence reminders may then be skipped as <em>reminded recently</em> - that is the cool-down
+working, not a fault.</p>
+<hr/>
+</section>
+<section class="wrd-section" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="troubleshooting">6. Troubleshooting</h2>
+<div class="table-responsive wrd-table-wrap"><table class="table table-hover align-middle wrd-table">
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run status <strong>NOTHING_TO_DO</strong></td>
+<td>The worklist was empty - e.g. you already ran that employee since the reset</td>
+<td>Reset to replenish the worklist, or inspect the completed run: no work means no model call</td>
+</tr>
+<tr>
+<td>Run status <strong>FAILED</strong>, error mentions <code>ANTHROPIC_API_KEY</code> or HTTP 401</td>
+<td>Missing or wrong key in <code>workforce/.env</code></td>
+<td>Fix the key, reset</td>
+</tr>
+<tr>
+<td>Run <strong>FAILED</strong>, <em>service is not running or not reachable</em></td>
+<td>An ERP service is down</td>
+<td><code>bash scripts/run-all.sh</code> (it starts what is missing), then <strong>Run now</strong> again</td>
+</tr>
+<tr>
+<td>Run <strong>FAILED</strong>, <em>HTTP 403</em> on a write</td>
+<td>The Keycloak client lacks its role</td>
+<td><code>cd workforce &amp;&amp; .venv/bin/python scripts/keycloak_setup.py</code></td>
+</tr>
+<tr>
+<td>No approval in your <strong>Inbox</strong></td>
+<td>Signed in as the wrong person (the inbox shows only what <em>you</em> may decide)</td>
+<td>Check the table in <strong>1. Meet the AI employees</strong>; <em>Waiting for someone else</em> shows the rest</td>
+</tr>
+<tr>
+<td>The scratch fails: <em>scratch deadline was ...</em></td>
+<td>The race day passed the cut-off (60 minutes before the start)</td>
+<td>Reset - the reset always stages a race in the future</td>
+</tr>
+<tr>
+<td>Reset: <em>race meetings are already on tomorrow and the day after</em></td>
+<td>Two real meetings in a row (e.g. the seeded meetings on 5 and 6 December)</td>
+<td>Nova's demo race needs a free day within 2 days - retry when a suitable date is available; nothing was changed (the reset rolls back completely)</td>
+</tr>
+<tr>
+<td>Reset: <em>no fiscal period covers the demo dates</em></td>
+<td>Past the seeded fiscal periods (December 2027)</td>
+<td>Add fiscal periods in the GL</td>
+</tr>
+<tr>
+<td>Reset: <em>something still answers on :8121</em></td>
+<td>The workforce app runs outside <code>run-all.sh</code> (e.g. from PyCharm)</td>
+<td>Stop it there, reset again</td>
+</tr>
+<tr>
+<td>Reset: <em>cannot connect to MySQL</em></td>
+<td>Different MySQL credentials</td>
+<td><code>MYSQL_USER=... MYSQL_PWD=... bash scripts/reset-workforce-demo.sh</code></td>
+</tr>
+<tr>
+<td>The workforce log</td>
+<td><code>logs/workforce.log</code></td>
+<td><code>tail -50 logs/workforce.log</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+</section>
+<section class="wrd-section" aria-labelledby="None"><div class="wrd-section-head"></div><h2 id="files">7. Source files</h2>
+<div class="table-responsive wrd-table-wrap"><table class="table table-hover align-middle wrd-table">
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WORKFORCE_README.md</code></td>
+<td>This guide</td>
+</tr>
+<tr>
+<td><code>scripts/reset-workforce-demo.sh</code></td>
+<td>The reset: stop, save and empty the workforce history, stage, start</td>
+</tr>
+<tr>
+<td><code>database/sql/33_workforce_demo.sql</code></td>
+<td>The staging procedure; can also be run on its own: <code>mysql -uroot -p &lt; database/sql/33_workforce_demo.sql</code></td>
+</tr>
+<tr>
+<td><code>workforce/README.md</code></td>
+<td>How the AI Workforce is built: engine, policies, security, settings</td>
+</tr>
+</tbody>
+</table></div>
+</section></div></div></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+(function() {
+ 'use strict';
+ const copy = (text,button) => {
+   if(navigator.clipboard && navigator.clipboard.writeText) {
+     navigator.clipboard.writeText(text).then(()=>{const label=button.textContent;button.textContent='Copied!';setTimeout(()=>button.textContent=label,1300);}).catch(()=>{});
+   }
+ };
+ document.querySelectorAll('.wrd-copy').forEach(b=>b.addEventListener('click',()=>{
+   const text=b.closest('.wrd-code-wrap').querySelector('pre').innerText;
+   copy(text,b);
+ }));
+ document.getElementById('wrd-copy-reset').addEventListener('click',e=>copy('bash scripts/reset-workforce-demo.sh',e.currentTarget));
+})();
+</script>
+</body></html>

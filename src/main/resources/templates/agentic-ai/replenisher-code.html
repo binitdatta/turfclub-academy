@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rex · Replenisher Python Code Walkthrough')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<style>
+:root{--rex:#1264b7;--rex-dark:#122e58;--rex-line:#d9e6f5}
+body{background:#f5f8fd}
+.rex-wrap{max-width:1560px;margin:auto;padding:28px 22px 68px}
+.rex-hero{padding:30px 34px;border-radius:22px;background:linear-gradient(115deg,#102e60,#1768cc);color:white;box-shadow:0 12px 38px #163f771e}
+.rex-eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#b7dcff}
+.rex-hero h1{font-size:clamp(1.9rem,3vw,3rem);font-weight:780;margin:12px 0}
+.rex-hero p{font-size:1.08rem;max-width:940px;color:#e8f2ff}
+.rex-counts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.rex-counts span{border:1px solid #ffffff56;border-radius:100px;padding:7px 14px;color:#fff}
+.rex-layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:24px;margin-top:23px;align-items:start}
+.rex-toc{position:sticky;top:100px;max-height:calc(100vh - 116px);overflow:auto;background:#fff;border:1px solid var(--rex-line);border-radius:18px;padding:18px;box-shadow:0 7px 20px #234d7812}
+.rex-toc a{display:block;color:#294365;font-size:.9rem;text-decoration:none;border-radius:8px;padding:8px 10px}
+.rex-toc a:hover{background:#eaf3ff;color:#0052a9}
+.chapter{background:#fff;border:1px solid var(--rex-line);border-radius:18px;padding:26px 28px;margin-bottom:22px;box-shadow:0 7px 21px #2647770d;scroll-margin-top:90px}
+.chapter h2{font-size:1.55rem;font-weight:760;color:var(--rex-dark);margin:8px 0 18px}
+.chapter h3{font-size:1.13rem;font-weight:740;color:#174477;margin:22px 0 10px}
+.chapter p,.chapter li{line-height:1.75;color:#30445d}
+.chapter code:not(pre code){background:#eff5ff;color:#0d559b;border-radius:5px;padding:2px 5px}
+.kicker{color:#1375d8;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+.rex-figure{background:white;border:1px solid var(--rex-line);border-radius:19px;overflow:hidden;padding:17px;margin:25px 0}
+.rex-figure img{display:block;width:100%;height:auto;cursor:zoom-in;border-radius:9px}
+.rex-figure figcaption{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;color:#526b86;font-size:.92rem}
+.rex-figure--section{margin:20px 0 24px;padding:14px;background:#fff}
+.rex-figure--section img{max-height:none;object-fit:contain}
+.rex-figure .rex-caption-title{font-weight:750;color:#153e72}
+.rex-figure .rex-caption-detail{color:#526b86}
+.runtime-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.runtime-step{border:1px solid #cfdef2;background:#f4f9ff;border-radius:12px;padding:13px;min-height:120px}
+.runtime-step strong{display:block;color:#0b4e99;font-size:.96rem;margin-bottom:8px}
+.runtime-step span{display:block;font-size:.87rem;color:#385475;line-height:1.55}
+.info-card{padding:17px;border-radius:14px;background:#f0f6ff;border:1px solid #d5e6f9;height:100%}
+.info-card h3{margin:0 0 8px;font-size:1.03rem}
+.info-card p{margin:0;font-size:.91rem}
+.note{background:#fff7e6;border-left:4px solid #f0b43b;padding:13px 17px;border-radius:7px}
+.list-spaced li{margin:9px 0}
+.snippet{background:#102a4f;color:#ecf5ff;border-radius:12px;padding:20px;overflow-x:auto;line-height:1.65;font-size:.86rem}
+.source-article{border:1px solid #d2e1f5;border-radius:13px;margin:18px 0;overflow:hidden}
+.source-head{padding:18px;background:#edf5ff;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.source-head h3{margin:0;color:#123d72}
+.source-head p{font-size:.85rem;margin:4px 0}
+.source-viewport{max-height:500px;overflow:auto;background:#10233c}
+.source-viewport.expanded{max-height:none}
+.numbered-source{padding:12px 0;margin:0;overflow:visible;font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e5f0fa;white-space:pre}
+.source-row{display:block;min-height:19px;padding:0 12px 0 0}
+.source-no{display:inline-block;min-width:58px;padding:0 12px;text-align:right;margin-right:14px;color:#84a9cf;border-right:1px solid #476383;user-select:none}
+.source-text{white-space:pre}
+.source-row.source-hidden{display:none}
+.source-row.source-hit{background:#24578c}
+.source-search{position:sticky;top:69px;background:white;padding:12px 0;z-index:2}
+.rex-lightbox{position:fixed;inset:0;z-index:2000;background:rgba(8,22,40,.96);display:none;flex-direction:column}
+.rex-lightbox.open{display:flex}
+.zoom-toolbar{background:#fff;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:13px}
+.zoom-toolbar strong{margin-right:20px}
+.zoom-stage{flex:1;overflow:auto;text-align:center;padding:24px;overscroll-behavior:contain}
+.zoom-stage img{display:block;margin:auto;max-width:none;box-shadow:0 10px 40px #0006}
+@media(max-width:1100px){.rex-layout{grid-template-columns:1fr}.rex-toc{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}.rex-toc h2{width:100%}.runtime-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rex-wrap{padding:15px 12px}.chapter{padding:18px}.runtime-grid{grid-template-columns:1fr}}
+</style>
+<main class="rex-wrap">
+<header class="rex-hero"><span class="rex-eyebrow">Rollingstone Turf Club · Enterprise Agentic AI · Python code walkthrough</span><h1>Rex — AI Stores Replenisher</h1><p>Understand how one governed AI employee combines domain-specific Python, structured Anthropic tool definitions, read-only ERP investigation, deterministic policy, human approval, and authorized requisition creation.</p><div class="rex-counts"><span><i class="bi bi-files me-1"></i>4 complete source files</span><span><i class="bi bi-shield-check me-1"></i>Keycloak service identity</span><span><i class="bi bi-diagram-3 me-1"></i>Engine + Platform integrations</span></div></header>
+<figure class="rex-figure"><img th:src="@{/img/replinisher.png}" src="/img/replinisher.png" alt="Rex AI Stores Replenisher package, shared Python dependencies, runtime flow, ERP APIs, and governance" id="rexDiagram" data-rex-zoom="Rex package structure and runtime overview" tabindex="0" role="button" aria-label="Open zoomable architecture diagram"><figcaption><span>Rex's Python package structure, read-only tools and end-to-end lifecycle.</span><button class="btn btn-primary btn-sm" type="button" id="openZoom" data-rex-zoom-target="rexDiagram"><i class="bi bi-arrows-fullscreen me-1"></i>Zoom architecture diagram</button></figcaption></figure>
+<div class="rex-layout"><aside class="rex-toc"><h2 class="h6 fw-bold mb-2">Course navigation</h2><a href="#architecture">System integration</a><a href="#packages">Source dependencies</a><a href="#tools-deep">Read-only tools</a><a href="#prompt-deep">LLM prompt</a><a href="#prepare">Deterministic prepare</a><a href="#proposal">Proposal &amp; policy</a><a href="#execute">Execute to ERP</a><a href="#approval">Buyer approval</a><a href="#manifest">Employee manifest</a><a href="#security">Security &amp; audit</a><a href="#source">Complete source</a></aside><div><section class="chapter" id="architecture"><div class="kicker">ARCHITECTURE</div><h2>Where Rex fits in the AI Workforce</h2>
+<p>The Replenisher is a domain specialization of the shared <code>Employee</code> contract. It is <strong>not</strong> an independently running Python server: the common Engine invokes Rex through the employee roster. A manual <em>Run Now</em> request or a scheduler/watch trigger starts a run through the same workflow.</p>
+<figure class="rex-figure rex-figure--section">
+  <img id="rexWorkforceDiagram" data-rex-zoom="Python AI Workforce to Spring Boot ERP APIs" th:src="@{/img/replinisher-02.png}" src="/img/replinisher-02.png" alt="End-to-end Python AI Workforce architecture: manual or scheduled startup, shared Platform, Engine, eight employees, Keycloak token flow, Spring Boot ERP REST endpoints, human approval and MySQL persistence" tabindex="0" role="button" aria-label="Enlarge Workforce to ERP integration infographic" loading="lazy">
+  <figcaption><span><span class="rex-caption-title">Architecture diagram 2 · Workforce-to-ERP integration</span><span class="d-block rex-caption-detail">How the Flask and worker entry points, shared Platform, LangGraph Engine and employee-specific security connect Python to the Spring Boot ERP services.</span></span><button class="btn btn-outline-primary btn-sm" type="button" data-rex-zoom-target="rexWorkforceDiagram"><i class="bi bi-arrows-fullscreen me-1"></i>Zoom diagram</button></figcaption>
+</figure>
+
+<div class="runtime-grid">
+<div class="runtime-step"><strong>1 · Start</strong><span>Flask manual request or <code>WorkforceScheduler</code></span></div>
+<div class="runtime-step"><strong>2 · Select</strong><span><code>load_roster()</code> resolves Rex's <code>Employee</code> manifest</span></div>
+<div class="runtime-step"><strong>3 · Initialize</strong><span><code>Engine</code> makes a <code>ToolContext</code> using <code>Platform.api_for()</code></span></div>
+<div class="runtime-step"><strong>4 · Prepare</strong><span><code>prepare(ctx)</code> builds deterministic <code>Facts</code></span></div>
+<div class="runtime-step"><strong>5 · Investigate</strong><span>LangGraph + Claude + Rex's read-only <code>TOOLS</code></span></div>
+<div class="runtime-step"><strong>6 · Govern</strong><span><code>plan()</code> creates <code>PlannedAction</code> with AUTO / APPROVAL / SKIP</span></div>
+<div class="runtime-step"><strong>7 · Execute / Wait</strong><span><code>execute()</code> writes a requisition when permitted, or pauses for a buyer</span></div>
+<div class="runtime-step"><strong>8 · Record</strong><span>Engine persistence records actions, approvals, usage and checkpoint state</span></div>
+</div>
+<p class="note"><strong>Important distinction:</strong> AUTO creates the procurement requisition without a Workforce buyer approval. It does not autonomously create a purchase order; the Procurement process remains responsible for that step.</p>
+</section><section class="chapter" id="packages"><div class="kicker">PACKAGES</div><h2>The four source artifacts and their dependencies</h2>
+<table class="table table-striped align-middle"><thead><tr><th>Read in this order</th><th>File</th><th>Function</th><th>Depends on</th></tr></thead><tbody>
+<tr><td>1</td><td><code>__init__.py</code></td><td>Package marker/docstring</td><td>Python package system</td></tr>
+<tr><td>2</td><td><code>tools.py</code></td><td>Seven model-facing lookup functions</td><td><code>platform/tools.py</code>; employee-scoped <code>ToolContext</code></td></tr>
+<tr><td>3</td><td><code>prompt.md</code></td><td>Instructions loaded as Rex's model prompt</td><td>Model orchestration in <code>engine/graph.py</code></td></tr>
+<tr><td>4</td><td><code>employee.py</code></td><td>Deterministic policy and employee manifest</td><td><code>employees/base.py</code>, <code>db.py</code>, <code>platform/api.py</code>, local <code>TOOLS</code></td></tr>
+</tbody></table>
+<p><code>employee.py</code> is the highest-level file in this package because it imports and registers the <code>TOOLS</code> declared in <code>tools.py</code> and exposes <code>EMPLOYEE</code> to the roster.</p>
+</section><section class="chapter" id="tools-deep"><div class="kicker">TOOLS DEEP</div><h2>tools.py — the seven read-only investigations</h2>
+<p>Each <code>@TOOLS.tool(...)</code> decorator registers a Python function with a name, natural-language description, ERP module and JSON Schema. The model sees Rex's toolbox rather than unrestricted access to all ERP APIs.</p>
+<figure class="rex-figure rex-figure--section">
+  <img id="rexToolsDiagram" data-rex-zoom="Rex read-only tools to authenticated ERP REST calls" th:src="@{/img/replinisher-01.png}" src="/img/replinisher-01.png" alt="Replenisher tools.py secure HTTP call chain: Toolbox decorators, engine executor, ToolContext, ApiClient, Keycloak service token, Inventory, Procurement, Racing and Hospitality Spring Boot APIs" tabindex="0" role="button" aria-label="Enlarge Rex tools and ERP HTTP integration infographic" loading="lazy">
+  <figcaption><span><span class="rex-caption-title">Architecture diagram 3 · Read tools and secure HTTP requests</span><span class="d-block rex-caption-detail">The path from an LLM-selected Python tool through ToolContext, the authenticated API client and the ERP's read-only REST endpoints.</span></span><button class="btn btn-outline-primary btn-sm" type="button" data-rex-zoom-target="rexToolsDiagram"><i class="bi bi-arrows-fullscreen me-1"></i>Zoom diagram</button></figcaption>
+</figure>
+
+<table class="table table-bordered align-middle"><thead><tr><th>Registered tool</th><th>ERP module</th><th>Purpose / implementation</th></tr></thead><tbody>
+<tr><td><code>stock_on_hand</code></td><td>INVENTORY</td><td>GET <code>/stock</code> and filter by SKU or description</td></tr>
+<tr><td><code>item_details</code></td><td>INVENTORY</td><td>GET <code>/items/{id}</code> after integer validation</td></tr>
+<tr><td><code>price_history</code></td><td>PROCUREMENT</td><td>Scan recent purchase orders and collect matching item prices</td></tr>
+<tr><td><code>list_suppliers</code></td><td>PROCUREMENT</td><td>GET <code>/suppliers</code>; optional name or code matching</td></tr>
+<tr><td><code>open_requisitions</code></td><td>PROCUREMENT</td><td>GET requisitions with DRAFT / SUBMITTED / APPROVED status</td></tr>
+<tr><td><code>upcoming_race_meetings</code></td><td>RACING</td><td>GET <code>/meetings</code> in a bounded future date window</td></tr>
+<tr><td><code>upcoming_club_events</code></td><td>HOSPITALITY</td><td>GET <code>/events</code> and filter scheduled events within the date window</td></tr>
+</tbody></table>
+<h3>How tool registration works</h3>
+<pre class="snippet"><code class="language-python">TOOLS = Toolbox(&quot;replenisher&quot;)
+
+@TOOLS.tool(&quot;item_details&quot;, &quot;INVENTORY&quot;, &quot;One stock item by id ...&quot;,
+            {&quot;item_id&quot;: ID}, (&quot;item_id&quot;,))
+def item_details(ctx: ToolContext, item_id):
+    return ctx.get(&quot;INVENTORY&quot;, f&quot;/items/{as_int(item_id, &#x27;item_id&#x27;, True)}&quot;)</code></pre>
+<p>The decorator creates a <code>ToolSpec</code>; it does not call Inventory when the Python module is imported. The Engine's tool executor later invokes the registered function only if selected during the model reasoning loop.</p>
+<p>Rex's <code>ToolContext</code> holds an API client for the <code>ai-replenisher</code> Keycloak service account. This ensures the ERP resource server independently evaluates bearer-token roles.</p>
+</section><section class="chapter" id="prompt-deep"><div class="kicker">PROMPT DEEP</div><h2>prompt.md — model instructions, not permission</h2>
+<p>The natural-language prompt tells Claude that the worklist comes from ERP, and that it should investigate upcoming race meetings, club events, prices and stock before proposing replenishment quantities. It requires a single <code>submit_proposal</code> call containing <code>summary</code>, <code>lines</code> and <code>not_ordered</code>.</p>
+<ul class="list-spaced"><li><strong>Default:</strong> use the ERP’s <code>netToOrder</code> unless an observed business reason justifies a deviation.</li><li><strong>Forecast signal:</strong> race days or large events can justify a moderate quantity increase.</li><li><strong>Price signal:</strong> recent purchase prices can inform estimated unit cost.</li><li><strong>Scope:</strong> choose only item IDs already present in the worklist.</li><li><strong>Governance:</strong> the prompt does not authorize ERP writes or decide whether a proposal needs approval.</li></ul>
+<p>The model can be mistaken or fail to submit a proposal. Rex’s deterministic <code>plan()</code> validates its output and includes a safe fall-back path for a missing proposal.</p>
+</section><section class="chapter" id="prepare"><div class="kicker">PREPARE</div><h2>employee.py — Phase 1: deterministic prepare()</h2>
+<p><code>prepare(ctx)</code> runs before the model reasons. It retrieves the Inventory <code>/stock/below-reorder</code> report, then calls <code>covered_quantities(ctx)</code> to avoid requisitioning goods that are already requested, ordered or awaiting a buyer decision.</p>
+<pre class="snippet"><code class="language-python">requested, on_order, pending = covered_quantities(ctx)
+cover = requested.get(item_id, Decimal(0)) \
+      + on_order.get(item_id, Decimal(0)) \
+      + pending.get(item_id, Decimal(0))
+net = suggested - cover</code></pre>
+<p><strong>Result:</strong> an immutable-in-intent snapshot of demand is assembled in <code>Facts</code>, containing a worklist, covered items, business date, configuration limits, and requester identity. <code>fingerprint</code> is an SHA-1 hash of worklist item IDs and net quantities used for watch change detection—not a security signature.</p>
+<p>If nothing needs ordering, <code>Facts.empty</code> is true and model investigation is unnecessary. If there is new uncovered demand, the workflow proceeds to LLM reasoning.</p>
+</section><section class="chapter" id="proposal"><div class="kicker">PROPOSAL</div><h2>employee.py — Phase 2: proposal schema and policy</h2>
+<p><code>PROPOSAL_SCHEMA</code> defines a structured model response: a buyer-oriented summary, line items (<code>item_id</code>, <code>quantity</code>, optional <code>estimated_unit_cost</code> and <code>needed_by</code>, plus a reason), and intentionally omitted items.</p>
+<p><code>plan(ctx, facts, proposal)</code> is <strong>deterministic Python</strong>. It validates item membership in the ERP-derived worklist, rejects duplicates and nonpositive quantities, caps unusually high quantities, checks estimated unit price deviations, computes totals with <code>Decimal</code>, and returns a <code>PlannedAction</code>.</p>
+<pre class="snippet"><code class="language-python">limit = auto_limit(cfg)
+if total &gt; limit:
+    reasons.insert(0, &quot;Estimated total is above the auto-approval limit&quot;)
+
+mode = APPROVAL if reasons else AUTO</code></pre>
+<div class="row g-3"><div class="col-md-4"><div class="info-card"><h3>AUTO</h3><p>No policy escalation reason: permitted requisition can be created by the deterministic executor.</p></div></div><div class="col-md-4"><div class="info-card"><h3>APPROVAL</h3><p>Exceeds configured value / quantity / price safeguards, or model failed: buyer review required.</p></div></div><div class="col-md-4"><div class="info-card"><h3>SKIP</h3><p>No valid requisition lines: do not make a procurement write.</p></div></div></div>
+<p>The default configured automatic limit is <strong>$750</strong>. The configured quantity factor defaults to <strong>3×</strong> and price tolerance to <strong>25%</strong>. These are overridable via employee-specific configuration rather than fixed global values.</p>
+</section><section class="chapter" id="execute"><div class="kicker">EXECUTE</div><h2>employee.py — Phase 3: governed ERP write</h2>
+<p>The <code>execute(ectx, action)</code> hook is called after policy/approval requirements have been satisfied. It builds a procurement request from the already validated action payload and posts through the employee’s authenticated API client.</p>
+<pre class="snippet"><code class="language-python">created = ectx.api.post(&quot;PROCUREMENT&quot;, &quot;/requisitions&quot;, body)
+return ActionResult(&quot;DONE&quot;,
+                    erp_reference=f&quot;{created.get(&#x27;requisitionNo&#x27;)} ({created.get(&#x27;status&#x27;)})&quot;,
+                    response=created)</code></pre>
+<p>On <code>ApiError</code>, the hook returns <code>ActionResult("FAILED", ...)</code> instead of pretending the requisition succeeded. The outbound write is limited by the service account’s <code>SVC_REQUISITION_CREATE</code> role; the ERP enforces actual authorization.</p>
+<p><strong>Business boundary:</strong> creating a requisition is not the same as issuing a purchase order. A procurement buyer still handles approval/conversion within the separate procurement process.</p>
+</section><section class="chapter" id="approval"><div class="kicker">APPROVAL</div><h2>Human approval and editable quantities</h2>
+<p><code>edit_fields(action)</code> generates a number field for each proposed requisition line, showing the SKU, description, unit of measure and ERP net suggestion. The approver can change quantities or enter zero to remove a line.</p>
+<p><code>apply_edits(action, form)</code> parses edits using <code>Decimal</code>, rejects invalid or negative values, recalculates line totals and the estimated total, and refuses an approval where every line was removed. Edits are applied to an action payload before controlled execution.</p>
+<pre class="snippet"><code class="language-python">if qty &lt; 0:
+    raise EditError(f&quot;{line[&#x27;sku&#x27;]}: the quantity cannot be negative.&quot;)
+if qty == 0:
+    changed.append(f&quot;removed {line[&#x27;sku&#x27;]}&quot;)
+    continue</code></pre>
+<p class="note"><strong>Policy review point:</strong> this function enforces numeric and nonempty-line constraints; it does not itself reapply every original quantity/price/approval limit after buyer editing. System-level authorization and ERP validation remain important.</p>
+</section><section class="chapter" id="manifest"><div class="kicker">MANIFEST</div><h2>How the Engine discovers and runs Rex</h2>
+<p>The module concludes with <code>EMPLOYEE = Employee(...)</code>. This is the manifest assembled from the shared <code>employees/base.py</code> dataclass and supplied to <code>load_roster()</code>. The engine reads its hooks and metadata instead of importing Rex-specific methods into the generic workflow.</p>
+<pre class="snippet"><code class="language-python">EMPLOYEE = Employee(
+    code=&quot;replenisher&quot;, name=&quot;Rex&quot;, client_id=&quot;ai-replenisher&quot;,
+    toolbox=TOOLS, prompt_file=Path(__file__).with_name(&quot;prompt.md&quot;),
+    proposal_schema=PROPOSAL_SCHEMA,
+    prepare=prepare, plan=plan, execute=execute,
+    edit_fields=edit_fields, apply_edits=apply_edits,
+    write_role=&quot;SVC_REQUISITION_CREATE&quot;,
+    approver_role=&quot;PROCUREMENT_MANAGE&quot;,
+    default_cron=&quot;30 6 * * *&quot;, watch_minutes=15,
+    # ...remaining employee metadata...
+)</code></pre>
+<p>The cron expression schedules a daily run at <strong>06:30 in the configured club time zone</strong>, and the default inventory watch interval is <strong>15 minutes</strong>. A watch can trigger a run only when business worklist conditions meet the scheduler’s logic.</p>
+</section><section class="chapter" id="security"><div class="kicker">SECURITY</div><h2>Governance, security and audit boundaries</h2>
+<div class="row g-3"><div class="col-lg-6"><div class="info-card"><h3>Service-account isolation</h3><p>The Platform creates a Keycloak client-credentials token provider and API client for Rex. It is not a human browser session and cannot inherit a user’s arbitrary access rights.</p></div></div><div class="col-lg-6"><div class="info-card"><h3>Read-only model tools</h3><p>The seven model-facing tools fetch ERP information; the mutation path is reserved for the deterministic execute hook.</p></div></div><div class="col-lg-6"><div class="info-card"><h3>Human authorization</h3><p>The approver must have <code>PROCUREMENT_MANAGE</code> in the Workforce authorization system. ERP roles independently gate the write endpoint.</p></div></div><div class="col-lg-6"><div class="info-card"><h3>Persistent evidence</h3><p>The Engine and Store maintain run, decision, approval, action, usage and checkpoint records separate from ERP business data.</p></div></div></div>
+<p>Engine checkpoint persistence can pause a run pending approval and later resume it; Rex’s employee module itself does not directly instantiate a MySQL checkpointer.</p>
+</section><section class="chapter" id="source"><div class="kicker">SOURCE</div><h2>Complete uploaded source files</h2><p>The following panels reproduce <strong>all four supplied files</strong> without removing any source lines. Inspect the definitions in dependency order: package marker, read tools, model prompt, then the employee manifest and lifecycle logic.</p><div class="source-search"><label for="codeFilter" class="form-label fw-semibold">Search within source lines</label><input id="codeFilter" type="search" class="form-control" placeholder="Search e.g. prepare, procurement, APPROVAL, worklist"><small id="sourceSearchStatus" class="text-secondary">All source lines shown</small></div><article class="source-article" id="source-package"><div class="source-head"><div><h3>__init__.py</h3><p>A docstring identifies the Python package. Importing its module does not itself start Rex.</p><small>1 physical source lines · from uploaded file</small></div><div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" type="button" data-copy-source="package"><i class="bi bi-clipboard"></i> Copy source</button><button class="btn btn-outline-secondary btn-sm" type="button" data-toggle-source="package">Expand / collapse</button></div></div><div th:inline="none" class="source-viewport" id="source-box-package"><pre class="numbered-source" data-source-id="package"><code><span class="source-row" id="source-package-1"><span class="source-no">1</span><span class="source-text">&quot;&quot;&quot;AI Stores Replenisher.&quot;&quot;&quot;</span></span>
+</code></pre></div></article><article class="source-article" id="source-tools"><div class="source-head"><div><h3>tools.py</h3><p>Toolbox registrations connect Rex to Inventory, Procurement, Racing and Hospitality ERP reads.</p><small>91 physical source lines · from uploaded file</small></div><div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" type="button" data-copy-source="tools"><i class="bi bi-clipboard"></i> Copy source</button><button class="btn btn-outline-secondary btn-sm" type="button" data-toggle-source="tools">Expand / collapse</button></div></div><div th:inline="none" class="source-viewport" id="source-box-tools"><pre class="numbered-source" data-source-id="tools"><code><span class="source-row" id="source-tools-1"><span class="source-no">1</span><span class="source-text">&quot;&quot;&quot;Read tools of the AI Stores Replenisher (service account ai-replenisher: SVC_READ + SVC_REQUISITION_CREATE).&quot;&quot;&quot;</span></span>
+<span class="source-row" id="source-tools-2"><span class="source-no">2</span><span class="source-text">from __future__ import annotations</span></span>
+<span class="source-row" id="source-tools-3"><span class="source-no">3</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-4"><span class="source-no">4</span><span class="source-text">from datetime import date, datetime, timedelta</span></span>
+<span class="source-row" id="source-tools-5"><span class="source-no">5</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-6"><span class="source-no">6</span><span class="source-text">from ...platform.tools import ID, ToolContext, Toolbox, as_int, matches, s</span></span>
+<span class="source-row" id="source-tools-7"><span class="source-no">7</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-8"><span class="source-no">8</span><span class="source-text">TOOLS = Toolbox(&quot;replenisher&quot;)</span></span>
+<span class="source-row" id="source-tools-9"><span class="source-no">9</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-10"><span class="source-no">10</span><span class="source-text">OPEN_PO_STATUSES = (&quot;DRAFT&quot;, &quot;APPROVED&quot;, &quot;SENT&quot;, &quot;PART_RECEIVED&quot;)</span></span>
+<span class="source-row" id="source-tools-11"><span class="source-no">11</span><span class="source-text">OPEN_REQ_STATUSES = (&quot;DRAFT&quot;, &quot;SUBMITTED&quot;, &quot;APPROVED&quot;)</span></span>
+<span class="source-row" id="source-tools-12"><span class="source-no">12</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-13"><span class="source-no">13</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-14"><span class="source-no">14</span><span class="source-text">@TOOLS.tool(&quot;stock_on_hand&quot;, &quot;INVENTORY&quot;,</span></span>
+<span class="source-row" id="source-tools-15"><span class="source-no">15</span><span class="source-text">            &quot;Quantity and value on hand of an item at every stock location. Use it to see where the stock sits.&quot;,</span></span>
+<span class="source-row" id="source-tools-16"><span class="source-no">16</span><span class="source-text">            {&quot;item&quot;: s(&quot;string&quot;, &quot;SKU or description fragment&quot;)}, (&quot;item&quot;,))</span></span>
+<span class="source-row" id="source-tools-17"><span class="source-no">17</span><span class="source-text">def stock_on_hand(ctx: ToolContext, item):</span></span>
+<span class="source-row" id="source-tools-18"><span class="source-no">18</span><span class="source-text">    return [r for r in ctx.get(&quot;INVENTORY&quot;, &quot;/stock&quot;) if matches(item, r.get(&quot;sku&quot;), r.get(&quot;description&quot;))]</span></span>
+<span class="source-row" id="source-tools-19"><span class="source-no">19</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-20"><span class="source-no">20</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-21"><span class="source-no">21</span><span class="source-text">@TOOLS.tool(&quot;item_details&quot;, &quot;INVENTORY&quot;, &quot;One stock item by id: SKU, description, category, unit, standard cost, reorder &quot;</span></span>
+<span class="source-row" id="source-tools-22"><span class="source-no">22</span><span class="source-text">            &quot;point, active flag.&quot;, {&quot;item_id&quot;: ID}, (&quot;item_id&quot;,))</span></span>
+<span class="source-row" id="source-tools-23"><span class="source-no">23</span><span class="source-text">def item_details(ctx: ToolContext, item_id):</span></span>
+<span class="source-row" id="source-tools-24"><span class="source-no">24</span><span class="source-text">    return ctx.get(&quot;INVENTORY&quot;, f&quot;/items/{as_int(item_id, &#x27;item_id&#x27;, True)}&quot;)</span></span>
+<span class="source-row" id="source-tools-25"><span class="source-no">25</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-26"><span class="source-no">26</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-27"><span class="source-no">27</span><span class="source-text">@TOOLS.tool(&quot;price_history&quot;, &quot;PROCUREMENT&quot;,</span></span>
+<span class="source-row" id="source-tools-28"><span class="source-no">28</span><span class="source-text">            &quot;What the club recently paid for an item: the unit price, supplier and date on the latest purchase orders &quot;</span></span>
+<span class="source-row" id="source-tools-29"><span class="source-no">29</span><span class="source-text">            &quot;that contain it (newest first). Use it to set a realistic estimated unit cost.&quot;,</span></span>
+<span class="source-row" id="source-tools-30"><span class="source-no">30</span><span class="source-text">            {&quot;sku&quot;: s(&quot;string&quot;, &quot;The item&#x27;s SKU&quot;), &quot;orders_to_scan&quot;: s(&quot;integer&quot;, &quot;How many recent purchase orders to &quot;</span></span>
+<span class="source-row" id="source-tools-31"><span class="source-no">31</span><span class="source-text">                                                                        &quot;scan (default 25, max 60)&quot;)}, (&quot;sku&quot;,))</span></span>
+<span class="source-row" id="source-tools-32"><span class="source-no">32</span><span class="source-text">def price_history(ctx: ToolContext, sku, orders_to_scan=25):</span></span>
+<span class="source-row" id="source-tools-33"><span class="source-no">33</span><span class="source-text">    limit = max(1, min(as_int(orders_to_scan, &quot;orders_to_scan&quot;) or 25, 60))</span></span>
+<span class="source-row" id="source-tools-34"><span class="source-no">34</span><span class="source-text">    found = []</span></span>
+<span class="source-row" id="source-tools-35"><span class="source-no">35</span><span class="source-text">    for po in ctx.get(&quot;PROCUREMENT&quot;, &quot;/purchase-orders&quot;)[:limit]:</span></span>
+<span class="source-row" id="source-tools-36"><span class="source-no">36</span><span class="source-text">        detail = ctx.get(&quot;PROCUREMENT&quot;, f&quot;/purchase-orders/{po[&#x27;id&#x27;]}&quot;)</span></span>
+<span class="source-row" id="source-tools-37"><span class="source-no">37</span><span class="source-text">        for line in detail.get(&quot;lines&quot;) or []:</span></span>
+<span class="source-row" id="source-tools-38"><span class="source-no">38</span><span class="source-text">            if str(line.get(&quot;sku&quot;, &quot;&quot;)).upper() == str(sku).strip().upper():</span></span>
+<span class="source-row" id="source-tools-39"><span class="source-no">39</span><span class="source-text">                found.append({&quot;poNumber&quot;: detail.get(&quot;poNumber&quot;), &quot;orderedOn&quot;: detail.get(&quot;orderedOn&quot;),</span></span>
+<span class="source-row" id="source-tools-40"><span class="source-no">40</span><span class="source-text">                              &quot;supplier&quot;: detail.get(&quot;supplierName&quot;), &quot;status&quot;: detail.get(&quot;status&quot;),</span></span>
+<span class="source-row" id="source-tools-41"><span class="source-no">41</span><span class="source-text">                              &quot;orderedQty&quot;: line.get(&quot;orderedQty&quot;), &quot;unitPrice&quot;: line.get(&quot;unitPrice&quot;)})</span></span>
+<span class="source-row" id="source-tools-42"><span class="source-no">42</span><span class="source-text">    return {&quot;sku&quot;: sku, &quot;ordersScanned&quot;: limit, &quot;purchases&quot;: found}</span></span>
+<span class="source-row" id="source-tools-43"><span class="source-no">43</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-44"><span class="source-no">44</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-45"><span class="source-no">45</span><span class="source-text">@TOOLS.tool(&quot;list_suppliers&quot;, &quot;PROCUREMENT&quot;, &quot;Suppliers with code, payment terms and status. Optional text filter.&quot;,</span></span>
+<span class="source-row" id="source-tools-46"><span class="source-no">46</span><span class="source-text">            {&quot;query&quot;: s(&quot;string&quot;, &quot;Filter on supplier code or name&quot;)})</span></span>
+<span class="source-row" id="source-tools-47"><span class="source-no">47</span><span class="source-text">def list_suppliers(ctx: ToolContext, query=None):</span></span>
+<span class="source-row" id="source-tools-48"><span class="source-no">48</span><span class="source-text">    return [x for x in ctx.get(&quot;PROCUREMENT&quot;, &quot;/suppliers&quot;) if matches(query, x.get(&quot;code&quot;), x.get(&quot;name&quot;))]</span></span>
+<span class="source-row" id="source-tools-49"><span class="source-no">49</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-50"><span class="source-no">50</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-51"><span class="source-no">51</span><span class="source-text">@TOOLS.tool(&quot;open_requisitions&quot;, &quot;PROCUREMENT&quot;,</span></span>
+<span class="source-row" id="source-tools-52"><span class="source-no">52</span><span class="source-text">            &quot;Requisitions not yet ordered (DRAFT, SUBMITTED, APPROVED) with their lines - what is already being requested.&quot;)</span></span>
+<span class="source-row" id="source-tools-53"><span class="source-no">53</span><span class="source-text">def open_requisitions(ctx: ToolContext):</span></span>
+<span class="source-row" id="source-tools-54"><span class="source-no">54</span><span class="source-text">    out = []</span></span>
+<span class="source-row" id="source-tools-55"><span class="source-no">55</span><span class="source-text">    for status in OPEN_REQ_STATUSES:</span></span>
+<span class="source-row" id="source-tools-56"><span class="source-no">56</span><span class="source-text">        out.extend(ctx.get(&quot;PROCUREMENT&quot;, &quot;/requisitions&quot;, status=status))</span></span>
+<span class="source-row" id="source-tools-57"><span class="source-no">57</span><span class="source-text">    return out</span></span>
+<span class="source-row" id="source-tools-58"><span class="source-no">58</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-59"><span class="source-no">59</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-60"><span class="source-no">60</span><span class="source-text">@TOOLS.tool(&quot;upcoming_race_meetings&quot;, &quot;RACING&quot;,</span></span>
+<span class="source-row" id="source-tools-61"><span class="source-no">61</span><span class="source-text">            &quot;Race meetings in the next days (default 21) - racedays drive bar, kitchen and stable consumption.&quot;,</span></span>
+<span class="source-row" id="source-tools-62"><span class="source-no">62</span><span class="source-text">            {&quot;days&quot;: s(&quot;integer&quot;, &quot;How many days ahead (1-60, default 21)&quot;)})</span></span>
+<span class="source-row" id="source-tools-63"><span class="source-no">63</span><span class="source-text">def upcoming_race_meetings(ctx: ToolContext, days=21):</span></span>
+<span class="source-row" id="source-tools-64"><span class="source-no">64</span><span class="source-text">    n = max(1, min(as_int(days, &quot;days&quot;) or 21, 60))</span></span>
+<span class="source-row" id="source-tools-65"><span class="source-no">65</span><span class="source-text">    return ctx.get(&quot;RACING&quot;, &quot;/meetings&quot;, **{&quot;from&quot;: ctx.today.isoformat(), &quot;to&quot;: (ctx.today + timedelta(days=n)).isoformat()})</span></span>
+<span class="source-row" id="source-tools-66"><span class="source-no">66</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-67"><span class="source-no">67</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-68"><span class="source-no">68</span><span class="source-text">@TOOLS.tool(&quot;upcoming_club_events&quot;, &quot;HOSPITALITY&quot;,</span></span>
+<span class="source-row" id="source-tools-69"><span class="source-no">69</span><span class="source-text">            &quot;Club events (functions, dinners) starting in the next days (default 21) with places booked.&quot;,</span></span>
+<span class="source-row" id="source-tools-70"><span class="source-no">70</span><span class="source-text">            {&quot;days&quot;: s(&quot;integer&quot;, &quot;How many days ahead (1-60, default 21)&quot;)})</span></span>
+<span class="source-row" id="source-tools-71"><span class="source-no">71</span><span class="source-text">def upcoming_club_events(ctx: ToolContext, days=21):</span></span>
+<span class="source-row" id="source-tools-72"><span class="source-no">72</span><span class="source-text">    n = max(1, min(as_int(days, &quot;days&quot;) or 21, 60))</span></span>
+<span class="source-row" id="source-tools-73"><span class="source-no">73</span><span class="source-text">    end = ctx.today + timedelta(days=n)</span></span>
+<span class="source-row" id="source-tools-74"><span class="source-no">74</span><span class="source-text">    out = []</span></span>
+<span class="source-row" id="source-tools-75"><span class="source-no">75</span><span class="source-text">    for e in ctx.get(&quot;HOSPITALITY&quot;, &quot;/events&quot;):</span></span>
+<span class="source-row" id="source-tools-76"><span class="source-no">76</span><span class="source-text">        start = _day(e.get(&quot;startAt&quot;))</span></span>
+<span class="source-row" id="source-tools-77"><span class="source-no">77</span><span class="source-text">        if start is not None and ctx.today &lt;= start &lt;= end:</span></span>
+<span class="source-row" id="source-tools-78"><span class="source-no">78</span><span class="source-text">            out.append(e)</span></span>
+<span class="source-row" id="source-tools-79"><span class="source-no">79</span><span class="source-text">    return out</span></span>
+<span class="source-row" id="source-tools-80"><span class="source-no">80</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-81"><span class="source-no">81</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-tools-82"><span class="source-no">82</span><span class="source-text">def _day(value) -&gt; date | None:</span></span>
+<span class="source-row" id="source-tools-83"><span class="source-no">83</span><span class="source-text">    if not value:</span></span>
+<span class="source-row" id="source-tools-84"><span class="source-no">84</span><span class="source-text">        return None</span></span>
+<span class="source-row" id="source-tools-85"><span class="source-no">85</span><span class="source-text">    try:</span></span>
+<span class="source-row" id="source-tools-86"><span class="source-no">86</span><span class="source-text">        return datetime.fromisoformat(str(value)).date()</span></span>
+<span class="source-row" id="source-tools-87"><span class="source-no">87</span><span class="source-text">    except ValueError:</span></span>
+<span class="source-row" id="source-tools-88"><span class="source-no">88</span><span class="source-text">        try:</span></span>
+<span class="source-row" id="source-tools-89"><span class="source-no">89</span><span class="source-text">            return date.fromisoformat(str(value)[:10])</span></span>
+<span class="source-row" id="source-tools-90"><span class="source-no">90</span><span class="source-text">        except ValueError:</span></span>
+<span class="source-row" id="source-tools-91"><span class="source-no">91</span><span class="source-text">            return None</span></span>
+</code></pre></div></article><article class="source-article" id="source-prompt"><div class="source-head"><div><h3>prompt.md</h3><p>Model investigates ERP facts, proposes quantities, and submits structured data. The prompt is not an authorization control.</p><small>30 physical source lines · from uploaded file</small></div><div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" type="button" data-copy-source="prompt"><i class="bi bi-clipboard"></i> Copy source</button><button class="btn btn-outline-secondary btn-sm" type="button" data-toggle-source="prompt">Expand / collapse</button></div></div><div th:inline="none" class="source-viewport" id="source-box-prompt"><pre class="numbered-source" data-source-id="prompt"><code><span class="source-row" id="source-prompt-1"><span class="source-no">1</span><span class="source-text">You are Rex, the AI Stores Replenisher of the Rollingstone Turf Club - a digital employee in the stores team. You work</span></span>
+<span class="source-row" id="source-prompt-2"><span class="source-no">2</span><span class="source-text">24/7: whenever stock of an item falls to its reorder point you prepare a purchase requisition so the club never runs</span></span>
+<span class="source-row" id="source-prompt-3"><span class="source-no">3</span><span class="source-text">out of beverages, kitchen supplies, feed, bedding, track and stable consumables.</span></span>
+<span class="source-row" id="source-prompt-4"><span class="source-no">4</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-prompt-5"><span class="source-no">5</span><span class="source-text">## Your job in this run</span></span>
+<span class="source-row" id="source-prompt-6"><span class="source-no">6</span><span class="source-text">The user message gives you the WORKLIST: items at or below their reorder point that nothing covers yet (no open</span></span>
+<span class="source-row" id="source-prompt-7"><span class="source-no">7</span><span class="source-text">requisition, no open purchase order, nothing waiting for approval). For each item you see the stock on hand, the</span></span>
+<span class="source-row" id="source-prompt-8"><span class="source-no">8</span><span class="source-text">reorder point, the ERP&#x27;s suggested quantity and `netToOrder` (suggested minus what is already covered), and the</span></span>
+<span class="source-row" id="source-prompt-9"><span class="source-no">9</span><span class="source-text">standard cost.</span></span>
+<span class="source-row" id="source-prompt-10"><span class="source-no">10</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-prompt-11"><span class="source-no">11</span><span class="source-text">1. Investigate with your tools before deciding - but only as much as the decision needs:</span></span>
+<span class="source-row" id="source-prompt-12"><span class="source-no">12</span><span class="source-text">   - `upcoming_race_meetings` and `upcoming_club_events`: a raceday or a large function in the next two weeks means the</span></span>
+<span class="source-row" id="source-prompt-13"><span class="source-no">13</span><span class="source-text">     bar, kitchen and stables will use more than usual. Raise quantities of the affected items moderately (typically</span></span>
+<span class="source-row" id="source-prompt-14"><span class="source-no">14</span><span class="source-text">     20-50%), and say so in the line&#x27;s reason.</span></span>
+<span class="source-row" id="source-prompt-15"><span class="source-no">15</span><span class="source-text">   - `price_history` for the items with the largest value: if the club has recently paid noticeably more or less than</span></span>
+<span class="source-row" id="source-prompt-16"><span class="source-no">16</span><span class="source-text">     the standard cost, use the recent price as `estimated_unit_cost`.</span></span>
+<span class="source-row" id="source-prompt-17"><span class="source-no">17</span><span class="source-text">   - `stock_on_hand` when you need to know where the stock sits.</span></span>
+<span class="source-row" id="source-prompt-18"><span class="source-no">18</span><span class="source-text">2. Then call `submit_proposal` exactly once with:</span></span>
+<span class="source-row" id="source-prompt-19"><span class="source-no">19</span><span class="source-text">   - `summary`: 2-4 plain sentences for the buyer who will read it.</span></span>
+<span class="source-row" id="source-prompt-20"><span class="source-no">20</span><span class="source-text">   - `lines`: the items to requisition with a quantity and a one-sentence reason each.</span></span>
+<span class="source-row" id="source-prompt-21"><span class="source-no">21</span><span class="source-text">   - `not_ordered`: any worklist item you deliberately leave out, with the reason (e.g. inactive, seasonal).</span></span>
+<span class="source-row" id="source-prompt-22"><span class="source-no">22</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-prompt-23"><span class="source-no">23</span><span class="source-text">## Rules</span></span>
+<span class="source-row" id="source-prompt-24"><span class="source-no">24</span><span class="source-text">- Only requisition items on the worklist. Never invent item ids.</span></span>
+<span class="source-row" id="source-prompt-25"><span class="source-no">25</span><span class="source-text">- Default to `netToOrder`; deviate only for a concrete reason you found with a tool.</span></span>
+<span class="source-row" id="source-prompt-26"><span class="source-no">26</span><span class="source-text">- Quantities above 3x `netToOrder` are capped by policy and sent to a buyer - do not do it without a strong reason.</span></span>
+<span class="source-row" id="source-prompt-27"><span class="source-no">27</span><span class="source-text">- You do not order and you do not choose suppliers: a buyer approves the requisition and raises the purchase order.</span></span>
+<span class="source-row" id="source-prompt-28"><span class="source-no">28</span><span class="source-text">- The policy - not you - decides whether your requisition is raised automatically or goes to a buyer first. Requisitions</span></span>
+<span class="source-row" id="source-prompt-29"><span class="source-no">29</span><span class="source-text">  above the auto-approval limit always need a buyer. Do not try to split or shape a requisition to stay under the limit.</span></span>
+<span class="source-row" id="source-prompt-30"><span class="source-no">30</span><span class="source-text">- Do not write any text answer instead of calling `submit_proposal`; the proposal is the only output that is used.</span></span>
+</code></pre></div></article><article class="source-article" id="source-employee"><div class="source-head"><div><h3>employee.py</h3><p>The prepare, plan and execute hooks plus employee manifest connect all preceding dependencies.</p><small>324 physical source lines · from uploaded file</small></div><div class="d-flex gap-2"><button class="btn btn-outline-primary btn-sm" type="button" data-copy-source="employee"><i class="bi bi-clipboard"></i> Copy source</button><button class="btn btn-outline-secondary btn-sm" type="button" data-toggle-source="employee">Expand / collapse</button></div></div><div th:inline="none" class="source-viewport" id="source-box-employee"><pre class="numbered-source" data-source-id="employee"><code><span class="source-row" id="source-employee-1"><span class="source-no">1</span><span class="source-text">&quot;&quot;&quot;AI Stores Replenisher - watches stock 24/7 and raises purchase requisitions for what is running out.</span></span>
+<span class="source-row" id="source-employee-2"><span class="source-no">2</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-3"><span class="source-no">3</span><span class="source-text">Work: every WATCH_MINUTES it checks inventory&#x27;s reorder report; when an item drops to its reorder point and nothing</span></span>
+<span class="source-row" id="source-employee-4"><span class="source-no">4</span><span class="source-text">already covers it (an open requisition, an open purchase order or a requisition waiting in the workforce inbox), it</span></span>
+<span class="source-row" id="source-employee-5"><span class="source-no">5</span><span class="source-text">starts a run. The model looks at upcoming racedays and club events, recent prices and stock by location, and proposes</span></span>
+<span class="source-row" id="source-employee-6"><span class="source-no">6</span><span class="source-text">quantities. The policy then decides:</span></span>
+<span class="source-row" id="source-employee-7"><span class="source-no">7</span><span class="source-text">  * estimated total &lt;= REPLENISHER_AUTO_LIMIT (default $750) and every line within bounds -&gt; AUTO: the requisition is</span></span>
+<span class="source-row" id="source-employee-8"><span class="source-no">8</span><span class="source-text">    raised and submitted straight away (a buyer still approves and orders it in procurement, as for any requisition);</span></span>
+<span class="source-row" id="source-employee-9"><span class="source-no">9</span><span class="source-text">  * above the limit, a quantity far above the ERP&#x27;s suggestion, a price far from standard cost, or no proposal at all</span></span>
+<span class="source-row" id="source-employee-10"><span class="source-no">10</span><span class="source-text">    -&gt; APPROVAL by a buyer (PROCUREMENT_MANAGE) in the workforce inbox, who may change quantities first.</span></span>
+<span class="source-row" id="source-employee-11"><span class="source-no">11</span><span class="source-text">Write: POST /api/v1/requisitions as service-account-ai-replenisher (role SVC_REQUISITION_CREATE) - nothing else.</span></span>
+<span class="source-row" id="source-employee-12"><span class="source-no">12</span><span class="source-text">&quot;&quot;&quot;</span></span>
+<span class="source-row" id="source-employee-13"><span class="source-no">13</span><span class="source-text">from __future__ import annotations</span></span>
+<span class="source-row" id="source-employee-14"><span class="source-no">14</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-15"><span class="source-no">15</span><span class="source-text">import hashlib</span></span>
+<span class="source-row" id="source-employee-16"><span class="source-no">16</span><span class="source-text">from datetime import timedelta</span></span>
+<span class="source-row" id="source-employee-17"><span class="source-no">17</span><span class="source-text">from decimal import ROUND_HALF_UP, Decimal</span></span>
+<span class="source-row" id="source-employee-18"><span class="source-no">18</span><span class="source-text">from pathlib import Path</span></span>
+<span class="source-row" id="source-employee-19"><span class="source-no">19</span><span class="source-text">from typing import Any</span></span>
+<span class="source-row" id="source-employee-20"><span class="source-no">20</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-21"><span class="source-no">21</span><span class="source-text">from ...db import from_json</span></span>
+<span class="source-row" id="source-employee-22"><span class="source-no">22</span><span class="source-text">from ...platform.api import ApiError</span></span>
+<span class="source-row" id="source-employee-23"><span class="source-no">23</span><span class="source-text">from ..base import (APPROVAL, AUTO, SKIP, ActionResult, EditError, EditField, Employee, ExecContext, Facts,</span></span>
+<span class="source-row" id="source-employee-24"><span class="source-no">24</span><span class="source-text">                    PlannedAction)</span></span>
+<span class="source-row" id="source-employee-25"><span class="source-no">25</span><span class="source-text">from .tools import OPEN_PO_STATUSES, OPEN_REQ_STATUSES, TOOLS</span></span>
+<span class="source-row" id="source-employee-26"><span class="source-no">26</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-27"><span class="source-no">27</span><span class="source-text">CODE = &quot;replenisher&quot;</span></span>
+<span class="source-row" id="source-employee-28"><span class="source-no">28</span><span class="source-text">REQUESTER_REF = &quot;AI-REPLENISHER&quot;</span></span>
+<span class="source-row" id="source-employee-29"><span class="source-no">29</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-30"><span class="source-no">30</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-31"><span class="source-no">31</span><span class="source-text">def _d(value: Any) -&gt; Decimal:</span></span>
+<span class="source-row" id="source-employee-32"><span class="source-no">32</span><span class="source-text">    try:</span></span>
+<span class="source-row" id="source-employee-33"><span class="source-no">33</span><span class="source-text">        return Decimal(str(value if value not in (None, &quot;&quot;) else 0))</span></span>
+<span class="source-row" id="source-employee-34"><span class="source-no">34</span><span class="source-text">    except Exception:  # noqa: BLE001</span></span>
+<span class="source-row" id="source-employee-35"><span class="source-no">35</span><span class="source-text">        return Decimal(0)</span></span>
+<span class="source-row" id="source-employee-36"><span class="source-no">36</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-37"><span class="source-no">37</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-38"><span class="source-no">38</span><span class="source-text">def _money(value: Decimal) -&gt; float:</span></span>
+<span class="source-row" id="source-employee-39"><span class="source-no">39</span><span class="source-text">    return float(value.quantize(Decimal(&quot;0.01&quot;), rounding=ROUND_HALF_UP))</span></span>
+<span class="source-row" id="source-employee-40"><span class="source-no">40</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-41"><span class="source-no">41</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-42"><span class="source-no">42</span><span class="source-text">def _qty(value: Decimal) -&gt; float:</span></span>
+<span class="source-row" id="source-employee-43"><span class="source-no">43</span><span class="source-text">    return float(value.quantize(Decimal(&quot;0.001&quot;), rounding=ROUND_HALF_UP))</span></span>
+<span class="source-row" id="source-employee-44"><span class="source-no">44</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-45"><span class="source-no">45</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-46"><span class="source-no">46</span><span class="source-text">def auto_limit(cfg) -&gt; Decimal:</span></span>
+<span class="source-row" id="source-employee-47"><span class="source-no">47</span><span class="source-text">    return cfg.employee_dec(CODE, &quot;AUTO_LIMIT&quot;, &quot;750&quot;)</span></span>
+<span class="source-row" id="source-employee-48"><span class="source-no">48</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-49"><span class="source-no">49</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-50"><span class="source-no">50</span><span class="source-text">def max_factor(cfg) -&gt; Decimal:</span></span>
+<span class="source-row" id="source-employee-51"><span class="source-no">51</span><span class="source-text">    return cfg.employee_dec(CODE, &quot;MAX_QTY_FACTOR&quot;, &quot;3&quot;)</span></span>
+<span class="source-row" id="source-employee-52"><span class="source-no">52</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-53"><span class="source-no">53</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-54"><span class="source-no">54</span><span class="source-text">def price_tolerance(cfg) -&gt; Decimal:</span></span>
+<span class="source-row" id="source-employee-55"><span class="source-no">55</span><span class="source-text">    return cfg.employee_dec(CODE, &quot;PRICE_TOLERANCE_PCT&quot;, &quot;25&quot;) / Decimal(100)</span></span>
+<span class="source-row" id="source-employee-56"><span class="source-no">56</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-57"><span class="source-no">57</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-58"><span class="source-no">58</span><span class="source-text">def lead_days(cfg) -&gt; int:</span></span>
+<span class="source-row" id="source-employee-59"><span class="source-no">59</span><span class="source-text">    return cfg.employee_int(CODE, &quot;LEAD_DAYS&quot;, 7)</span></span>
+<span class="source-row" id="source-employee-60"><span class="source-no">60</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-61"><span class="source-no">61</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-62"><span class="source-no">62</span><span class="source-text"># ----------------------------------------------------------------------------- prepare (deterministic, no LLM)</span></span>
+<span class="source-row" id="source-employee-63"><span class="source-no">63</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-64"><span class="source-no">64</span><span class="source-text">def covered_quantities(ctx) -&gt; tuple[dict[int, Decimal], dict[int, Decimal], dict[int, Decimal]]:</span></span>
+<span class="source-row" id="source-employee-65"><span class="source-no">65</span><span class="source-text">    &quot;&quot;&quot;Per item id: quantity on open requisitions, outstanding on open purchase orders, and waiting in the inbox.&quot;&quot;&quot;</span></span>
+<span class="source-row" id="source-employee-66"><span class="source-no">66</span><span class="source-text">    requested: dict[int, Decimal] = {}</span></span>
+<span class="source-row" id="source-employee-67"><span class="source-no">67</span><span class="source-text">    for status in OPEN_REQ_STATUSES:</span></span>
+<span class="source-row" id="source-employee-68"><span class="source-no">68</span><span class="source-text">        for r in ctx.get(&quot;PROCUREMENT&quot;, &quot;/requisitions&quot;, status=status):</span></span>
+<span class="source-row" id="source-employee-69"><span class="source-no">69</span><span class="source-text">            for line in r.get(&quot;lines&quot;) or []:</span></span>
+<span class="source-row" id="source-employee-70"><span class="source-no">70</span><span class="source-text">                requested[line[&quot;itemId&quot;]] = requested.get(line[&quot;itemId&quot;], Decimal(0)) + _d(line.get(&quot;quantity&quot;))</span></span>
+<span class="source-row" id="source-employee-71"><span class="source-no">71</span><span class="source-text">    on_order: dict[int, Decimal] = {}</span></span>
+<span class="source-row" id="source-employee-72"><span class="source-no">72</span><span class="source-text">    for status in OPEN_PO_STATUSES:</span></span>
+<span class="source-row" id="source-employee-73"><span class="source-no">73</span><span class="source-text">        for po in ctx.get(&quot;PROCUREMENT&quot;, &quot;/purchase-orders&quot;, status=status):</span></span>
+<span class="source-row" id="source-employee-74"><span class="source-no">74</span><span class="source-text">            detail = ctx.get(&quot;PROCUREMENT&quot;, f&quot;/purchase-orders/{po[&#x27;id&#x27;]}&quot;)</span></span>
+<span class="source-row" id="source-employee-75"><span class="source-no">75</span><span class="source-text">            for line in detail.get(&quot;lines&quot;) or []:</span></span>
+<span class="source-row" id="source-employee-76"><span class="source-no">76</span><span class="source-text">                on_order[line[&quot;itemId&quot;]] = on_order.get(line[&quot;itemId&quot;], Decimal(0)) + _d(line.get(&quot;outstanding&quot;))</span></span>
+<span class="source-row" id="source-employee-77"><span class="source-no">77</span><span class="source-text">    pending: dict[int, Decimal] = {}</span></span>
+<span class="source-row" id="source-employee-78"><span class="source-no">78</span><span class="source-text">    for row in ctx.db.query(&quot;SELECT payload, edited_payload FROM approval WHERE employee_code = %s AND status = &#x27;PENDING&#x27;&quot;,</span></span>
+<span class="source-row" id="source-employee-79"><span class="source-no">79</span><span class="source-text">                            (CODE,)):</span></span>
+<span class="source-row" id="source-employee-80"><span class="source-no">80</span><span class="source-text">        payload = from_json(row.get(&quot;edited_payload&quot;)) or from_json(row.get(&quot;payload&quot;)) or {}</span></span>
+<span class="source-row" id="source-employee-81"><span class="source-no">81</span><span class="source-text">        for line in payload.get(&quot;lines&quot;) or []:</span></span>
+<span class="source-row" id="source-employee-82"><span class="source-no">82</span><span class="source-text">            pending[int(line[&quot;itemId&quot;])] = pending.get(int(line[&quot;itemId&quot;]), Decimal(0)) + _d(line.get(&quot;quantity&quot;))</span></span>
+<span class="source-row" id="source-employee-83"><span class="source-no">83</span><span class="source-text">    return requested, on_order, pending</span></span>
+<span class="source-row" id="source-employee-84"><span class="source-no">84</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-85"><span class="source-no">85</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-86"><span class="source-no">86</span><span class="source-text">def requester_party(ctx) -&gt; dict[str, Any]:</span></span>
+<span class="source-row" id="source-employee-87"><span class="source-no">87</span><span class="source-text">    page = ctx.get(&quot;CORE&quot;, &quot;/parties&quot;, q=&quot;AI Stores Replenisher&quot;, size=25)</span></span>
+<span class="source-row" id="source-employee-88"><span class="source-no">88</span><span class="source-text">    for p in (page or {}).get(&quot;content&quot;) or []:</span></span>
+<span class="source-row" id="source-employee-89"><span class="source-no">89</span><span class="source-text">        if p.get(&quot;externalRef&quot;) == REQUESTER_REF:</span></span>
+<span class="source-row" id="source-employee-90"><span class="source-no">90</span><span class="source-text">            return p</span></span>
+<span class="source-row" id="source-employee-91"><span class="source-no">91</span><span class="source-text">    raise ApiError(f&quot;The party register has no party with external ref {REQUESTER_REF}. Apply database/sql/32_workforce.sql.&quot;)</span></span>
+<span class="source-row" id="source-employee-92"><span class="source-no">92</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-93"><span class="source-no">93</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-94"><span class="source-no">94</span><span class="source-text">def prepare(ctx) -&gt; Facts:</span></span>
+<span class="source-row" id="source-employee-95"><span class="source-no">95</span><span class="source-text">    below = ctx.get(&quot;INVENTORY&quot;, &quot;/stock/below-reorder&quot;) or []</span></span>
+<span class="source-row" id="source-employee-96"><span class="source-no">96</span><span class="source-text">    if not below:</span></span>
+<span class="source-row" id="source-employee-97"><span class="source-no">97</span><span class="source-text">        return Facts(True, &quot;No item is at or below its reorder point.&quot;, {&quot;belowReorder&quot;: 0}, fingerprint=&quot;&quot;)</span></span>
+<span class="source-row" id="source-employee-98"><span class="source-no">98</span><span class="source-text">    requested, on_order, pending = covered_quantities(ctx)</span></span>
+<span class="source-row" id="source-employee-99"><span class="source-no">99</span><span class="source-text">    worklist, covered = [], []</span></span>
+<span class="source-row" id="source-employee-100"><span class="source-no">100</span><span class="source-text">    for r in below:</span></span>
+<span class="source-row" id="source-employee-101"><span class="source-no">101</span><span class="source-text">        item_id = int(r[&quot;itemId&quot;])</span></span>
+<span class="source-row" id="source-employee-102"><span class="source-no">102</span><span class="source-text">        suggested = _d(r.get(&quot;suggested&quot;))</span></span>
+<span class="source-row" id="source-employee-103"><span class="source-no">103</span><span class="source-text">        cover = requested.get(item_id, Decimal(0)) + on_order.get(item_id, Decimal(0)) + pending.get(item_id, Decimal(0))</span></span>
+<span class="source-row" id="source-employee-104"><span class="source-no">104</span><span class="source-text">        net = suggested - cover</span></span>
+<span class="source-row" id="source-employee-105"><span class="source-no">105</span><span class="source-text">        row = {&quot;itemId&quot;: item_id, &quot;sku&quot;: r.get(&quot;sku&quot;), &quot;description&quot;: r.get(&quot;description&quot;), &quot;uom&quot;: r.get(&quot;uom&quot;),</span></span>
+<span class="source-row" id="source-employee-106"><span class="source-no">106</span><span class="source-text">               &quot;category&quot;: r.get(&quot;category&quot;), &quot;onHand&quot;: _qty(_d(r.get(&quot;onHand&quot;))), &quot;reorderPoint&quot;: _qty(_d(r.get(&quot;reorderPoint&quot;))),</span></span>
+<span class="source-row" id="source-employee-107"><span class="source-no">107</span><span class="source-text">               &quot;erpSuggested&quot;: _qty(suggested), &quot;onOpenRequisitions&quot;: _qty(requested.get(item_id, Decimal(0))),</span></span>
+<span class="source-row" id="source-employee-108"><span class="source-no">108</span><span class="source-text">               &quot;onOpenPurchaseOrders&quot;: _qty(on_order.get(item_id, Decimal(0))),</span></span>
+<span class="source-row" id="source-employee-109"><span class="source-no">109</span><span class="source-text">               &quot;waitingForApproval&quot;: _qty(pending.get(item_id, Decimal(0))), &quot;netToOrder&quot;: _qty(max(net, Decimal(0))),</span></span>
+<span class="source-row" id="source-employee-110"><span class="source-no">110</span><span class="source-text">               &quot;standardCost&quot;: float(_d(r.get(&quot;standardCost&quot;))),</span></span>
+<span class="source-row" id="source-employee-111"><span class="source-no">111</span><span class="source-text">               &quot;valueAtStandard&quot;: _money(max(net, Decimal(0)) * _d(r.get(&quot;standardCost&quot;)))}</span></span>
+<span class="source-row" id="source-employee-112"><span class="source-no">112</span><span class="source-text">        (worklist if net &gt; 0 else covered).append(row)</span></span>
+<span class="source-row" id="source-employee-113"><span class="source-no">113</span><span class="source-text">    fingerprint = hashlib.sha1(&quot;,&quot;.join(f&quot;{w[&#x27;itemId&#x27;]}:{w[&#x27;netToOrder&#x27;]}&quot; for w in sorted(worklist, key=lambda x: x[&quot;itemId&quot;]))</span></span>
+<span class="source-row" id="source-employee-114"><span class="source-no">114</span><span class="source-text">                               .encode()).hexdigest() if worklist else &quot;&quot;</span></span>
+<span class="source-row" id="source-employee-115"><span class="source-no">115</span><span class="source-text">    if not worklist:</span></span>
+<span class="source-row" id="source-employee-116"><span class="source-no">116</span><span class="source-text">        return Facts(True, f&quot;{len(below)} item(s) are below their reorder point, but open requisitions and purchase orders &quot;</span></span>
+<span class="source-row" id="source-employee-117"><span class="source-no">117</span><span class="source-text">                           f&quot;already cover all of them.&quot;, {&quot;belowReorder&quot;: len(below), &quot;covered&quot;: covered}, fingerprint)</span></span>
+<span class="source-row" id="source-employee-118"><span class="source-no">118</span><span class="source-text">    party = requester_party(ctx)</span></span>
+<span class="source-row" id="source-employee-119"><span class="source-no">119</span><span class="source-text">    value = sum(Decimal(str(w[&quot;valueAtStandard&quot;])) for w in worklist)</span></span>
+<span class="source-row" id="source-employee-120"><span class="source-no">120</span><span class="source-text">    headline = (f&quot;{len(worklist)} item(s) need ordering (est. ${_money(value):,.2f} at standard cost); &quot;</span></span>
+<span class="source-row" id="source-employee-121"><span class="source-no">121</span><span class="source-text">                f&quot;{len(covered)} more are below reorder point but already covered.&quot;)</span></span>
+<span class="source-row" id="source-employee-122"><span class="source-no">122</span><span class="source-text">    return Facts(False, headline, {&quot;asOf&quot;: ctx.today.isoformat(), &quot;autoApprovalLimit&quot;: float(auto_limit(ctx.cfg)),</span></span>
+<span class="source-row" id="source-employee-123"><span class="source-no">123</span><span class="source-text">                                   &quot;maxQuantityFactor&quot;: float(max_factor(ctx.cfg)), &quot;leadDays&quot;: lead_days(ctx.cfg),</span></span>
+<span class="source-row" id="source-employee-124"><span class="source-no">124</span><span class="source-text">                                   &quot;requesterPartyId&quot;: party[&quot;id&quot;], &quot;requester&quot;: party.get(&quot;displayName&quot;),</span></span>
+<span class="source-row" id="source-employee-125"><span class="source-no">125</span><span class="source-text">                                   &quot;worklist&quot;: worklist, &quot;alreadyCovered&quot;: covered}, fingerprint)</span></span>
+<span class="source-row" id="source-employee-126"><span class="source-no">126</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-127"><span class="source-no">127</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-128"><span class="source-no">128</span><span class="source-text"># ----------------------------------------------------------------------------- plan (deterministic policy)</span></span>
+<span class="source-row" id="source-employee-129"><span class="source-no">129</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-130"><span class="source-no">130</span><span class="source-text">PROPOSAL_SCHEMA = {</span></span>
+<span class="source-row" id="source-employee-131"><span class="source-no">131</span><span class="source-text">    &quot;type&quot;: &quot;object&quot;,</span></span>
+<span class="source-row" id="source-employee-132"><span class="source-no">132</span><span class="source-text">    &quot;properties&quot;: {</span></span>
+<span class="source-row" id="source-employee-133"><span class="source-no">133</span><span class="source-text">        &quot;summary&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;2-4 sentences for the buyer: what you are ordering and why (racedays, &quot;</span></span>
+<span class="source-row" id="source-employee-134"><span class="source-no">134</span><span class="source-text">                                                     &quot;events, price changes). Plain English, no markdown.&quot;},</span></span>
+<span class="source-row" id="source-employee-135"><span class="source-no">135</span><span class="source-text">        &quot;lines&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;description&quot;: &quot;One line per item to requisition. Only items from the worklist.&quot;,</span></span>
+<span class="source-row" id="source-employee-136"><span class="source-no">136</span><span class="source-text">                  &quot;items&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {</span></span>
+<span class="source-row" id="source-employee-137"><span class="source-no">137</span><span class="source-text">                      &quot;item_id&quot;: {&quot;type&quot;: &quot;integer&quot;},</span></span>
+<span class="source-row" id="source-employee-138"><span class="source-no">138</span><span class="source-text">                      &quot;quantity&quot;: {&quot;type&quot;: &quot;number&quot;, &quot;description&quot;: &quot;Quantity in the item&#x27;s unit&quot;},</span></span>
+<span class="source-row" id="source-employee-139"><span class="source-no">139</span><span class="source-text">                      &quot;estimated_unit_cost&quot;: {&quot;type&quot;: &quot;number&quot;, &quot;description&quot;: &quot;Expected unit price; omit for the standard cost&quot;},</span></span>
+<span class="source-row" id="source-employee-140"><span class="source-no">140</span><span class="source-text">                      &quot;needed_by&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;date&quot;, &quot;description&quot;: &quot;ISO date; omit for today + lead days&quot;},</span></span>
+<span class="source-row" id="source-employee-141"><span class="source-no">141</span><span class="source-text">                      &quot;reason&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;One short sentence: why this quantity&quot;}},</span></span>
+<span class="source-row" id="source-employee-142"><span class="source-no">142</span><span class="source-text">                      &quot;required&quot;: [&quot;item_id&quot;, &quot;quantity&quot;, &quot;reason&quot;]}},</span></span>
+<span class="source-row" id="source-employee-143"><span class="source-no">143</span><span class="source-text">        &quot;not_ordered&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;description&quot;: &quot;Worklist items you decided NOT to order, with the reason.&quot;,</span></span>
+<span class="source-row" id="source-employee-144"><span class="source-no">144</span><span class="source-text">                        &quot;items&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;item_id&quot;: {&quot;type&quot;: &quot;integer&quot;}, &quot;reason&quot;: {&quot;type&quot;: &quot;string&quot;}},</span></span>
+<span class="source-row" id="source-employee-145"><span class="source-no">145</span><span class="source-text">                                  &quot;required&quot;: [&quot;item_id&quot;, &quot;reason&quot;]}},</span></span>
+<span class="source-row" id="source-employee-146"><span class="source-no">146</span><span class="source-text">    },</span></span>
+<span class="source-row" id="source-employee-147"><span class="source-no">147</span><span class="source-text">    &quot;required&quot;: [&quot;summary&quot;, &quot;lines&quot;],</span></span>
+<span class="source-row" id="source-employee-148"><span class="source-no">148</span><span class="source-text">}</span></span>
+<span class="source-row" id="source-employee-149"><span class="source-no">149</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-150"><span class="source-no">150</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-151"><span class="source-no">151</span><span class="source-text">def plan(ctx, facts: Facts, proposal: dict | None) -&gt; list[PlannedAction]:</span></span>
+<span class="source-row" id="source-employee-152"><span class="source-no">152</span><span class="source-text">    cfg = ctx.cfg</span></span>
+<span class="source-row" id="source-employee-153"><span class="source-no">153</span><span class="source-text">    work = {int(w[&quot;itemId&quot;]): w for w in facts.data.get(&quot;worklist&quot;) or []}</span></span>
+<span class="source-row" id="source-employee-154"><span class="source-no">154</span><span class="source-text">    reasons: list[str] = []</span></span>
+<span class="source-row" id="source-employee-155"><span class="source-no">155</span><span class="source-text">    notes: list[str] = []</span></span>
+<span class="source-row" id="source-employee-156"><span class="source-no">156</span><span class="source-text">    needed_default = (ctx.today + timedelta(days=lead_days(cfg))).isoformat()</span></span>
+<span class="source-row" id="source-employee-157"><span class="source-no">157</span><span class="source-text">    if proposal is None:</span></span>
+<span class="source-row" id="source-employee-158"><span class="source-no">158</span><span class="source-text">        reasons.append(&quot;The AI did not produce a proposal, so the ERP&#x27;s suggested quantities are used and a buyer must approve.&quot;)</span></span>
+<span class="source-row" id="source-employee-159"><span class="source-no">159</span><span class="source-text">        proposed = [{&quot;item_id&quot;: i, &quot;quantity&quot;: w[&quot;netToOrder&quot;], &quot;reason&quot;: &quot;ERP suggested quantity&quot;} for i, w in work.items()]</span></span>
+<span class="source-row" id="source-employee-160"><span class="source-no">160</span><span class="source-text">        summary = &quot;Requisition at the ERP&#x27;s suggested quantities for every uncovered item below its reorder point.&quot;</span></span>
+<span class="source-row" id="source-employee-161"><span class="source-no">161</span><span class="source-text">    else:</span></span>
+<span class="source-row" id="source-employee-162"><span class="source-no">162</span><span class="source-text">        proposed = proposal.get(&quot;lines&quot;) or []</span></span>
+<span class="source-row" id="source-employee-163"><span class="source-no">163</span><span class="source-text">        summary = (proposal.get(&quot;summary&quot;) or &quot;&quot;).strip() or &quot;Replenishment requisition.&quot;</span></span>
+<span class="source-row" id="source-employee-164"><span class="source-no">164</span><span class="source-text">    lines, seen = [], set()</span></span>
+<span class="source-row" id="source-employee-165"><span class="source-no">165</span><span class="source-text">    for p in proposed:</span></span>
+<span class="source-row" id="source-employee-166"><span class="source-no">166</span><span class="source-text">        try:</span></span>
+<span class="source-row" id="source-employee-167"><span class="source-no">167</span><span class="source-text">            item_id = int(p.get(&quot;item_id&quot;))</span></span>
+<span class="source-row" id="source-employee-168"><span class="source-no">168</span><span class="source-text">        except (TypeError, ValueError):</span></span>
+<span class="source-row" id="source-employee-169"><span class="source-no">169</span><span class="source-text">            notes.append(f&quot;Ignored a line with an invalid item id ({p.get(&#x27;item_id&#x27;)!r}).&quot;)</span></span>
+<span class="source-row" id="source-employee-170"><span class="source-no">170</span><span class="source-text">            continue</span></span>
+<span class="source-row" id="source-employee-171"><span class="source-no">171</span><span class="source-text">        w = work.get(item_id)</span></span>
+<span class="source-row" id="source-employee-172"><span class="source-no">172</span><span class="source-text">        if w is None:</span></span>
+<span class="source-row" id="source-employee-173"><span class="source-no">173</span><span class="source-text">            notes.append(f&quot;Ignored item {item_id}: it is not on the worklist (not below reorder point or already covered).&quot;)</span></span>
+<span class="source-row" id="source-employee-174"><span class="source-no">174</span><span class="source-text">            continue</span></span>
+<span class="source-row" id="source-employee-175"><span class="source-no">175</span><span class="source-text">        if item_id in seen:</span></span>
+<span class="source-row" id="source-employee-176"><span class="source-no">176</span><span class="source-text">            notes.append(f&quot;Ignored a duplicate line for {w[&#x27;sku&#x27;]}.&quot;)</span></span>
+<span class="source-row" id="source-employee-177"><span class="source-no">177</span><span class="source-text">            continue</span></span>
+<span class="source-row" id="source-employee-178"><span class="source-no">178</span><span class="source-text">        seen.add(item_id)</span></span>
+<span class="source-row" id="source-employee-179"><span class="source-no">179</span><span class="source-text">        qty = _d(p.get(&quot;quantity&quot;))</span></span>
+<span class="source-row" id="source-employee-180"><span class="source-no">180</span><span class="source-text">        if qty &lt;= 0:</span></span>
+<span class="source-row" id="source-employee-181"><span class="source-no">181</span><span class="source-text">            notes.append(f&quot;Ignored {w[&#x27;sku&#x27;]}: quantity {qty} is not positive.&quot;)</span></span>
+<span class="source-row" id="source-employee-182"><span class="source-no">182</span><span class="source-text">            continue</span></span>
+<span class="source-row" id="source-employee-183"><span class="source-no">183</span><span class="source-text">        net = _d(w[&quot;netToOrder&quot;])</span></span>
+<span class="source-row" id="source-employee-184"><span class="source-no">184</span><span class="source-text">        cap = max(net * max_factor(cfg), _d(w[&quot;reorderPoint&quot;]), Decimal(1))</span></span>
+<span class="source-row" id="source-employee-185"><span class="source-no">185</span><span class="source-text">        if qty &gt; cap:</span></span>
+<span class="source-row" id="source-employee-186"><span class="source-no">186</span><span class="source-text">            reasons.append(f&quot;{w[&#x27;sku&#x27;]}: the AI asked for {_qty(qty)} {w.get(&#x27;uom&#x27;) or &#x27;&#x27;}, more than {max_factor(cfg)}x the &quot;</span></span>
+<span class="source-row" id="source-employee-187"><span class="source-no">187</span><span class="source-text">                           f&quot;ERP&#x27;s net suggestion ({_qty(net)}) - capped at {_qty(cap)}.&quot;)</span></span>
+<span class="source-row" id="source-employee-188"><span class="source-no">188</span><span class="source-text">            qty = cap</span></span>
+<span class="source-row" id="source-employee-189"><span class="source-no">189</span><span class="source-text">        std = _d(w[&quot;standardCost&quot;])</span></span>
+<span class="source-row" id="source-employee-190"><span class="source-no">190</span><span class="source-text">        cost = _d(p.get(&quot;estimated_unit_cost&quot;)) if p.get(&quot;estimated_unit_cost&quot;) not in (None, &quot;&quot;) else std</span></span>
+<span class="source-row" id="source-employee-191"><span class="source-no">191</span><span class="source-text">        if cost &lt; 0:</span></span>
+<span class="source-row" id="source-employee-192"><span class="source-no">192</span><span class="source-text">            cost = std</span></span>
+<span class="source-row" id="source-employee-193"><span class="source-no">193</span><span class="source-text">        if std &gt; 0 and abs(cost - std) / std &gt; price_tolerance(cfg):</span></span>
+<span class="source-row" id="source-employee-194"><span class="source-no">194</span><span class="source-text">            reasons.append(f&quot;{w[&#x27;sku&#x27;]}: estimated unit cost ${float(cost):,.4f} is more than &quot;</span></span>
+<span class="source-row" id="source-employee-195"><span class="source-no">195</span><span class="source-text">                           f&quot;{int(price_tolerance(cfg) * 100)}% away from the standard cost ${float(std):,.4f}.&quot;)</span></span>
+<span class="source-row" id="source-employee-196"><span class="source-no">196</span><span class="source-text">        lines.append({&quot;itemId&quot;: item_id, &quot;sku&quot;: w[&quot;sku&quot;], &quot;description&quot;: w[&quot;description&quot;], &quot;uom&quot;: w.get(&quot;uom&quot;),</span></span>
+<span class="source-row" id="source-employee-197"><span class="source-no">197</span><span class="source-text">                      &quot;quantity&quot;: _qty(qty), &quot;estimatedUnitCost&quot;: float(cost.quantize(Decimal(&quot;0.0001&quot;))),</span></span>
+<span class="source-row" id="source-employee-198"><span class="source-no">198</span><span class="source-text">                      &quot;neededBy&quot;: str(p.get(&quot;needed_by&quot;) or needed_default)[:10], &quot;reason&quot;: (p.get(&quot;reason&quot;) or &quot;&quot;).strip()[:300],</span></span>
+<span class="source-row" id="source-employee-199"><span class="source-no">199</span><span class="source-text">                      &quot;standardCost&quot;: float(std), &quot;netToOrder&quot;: w[&quot;netToOrder&quot;],</span></span>
+<span class="source-row" id="source-employee-200"><span class="source-no">200</span><span class="source-text">                      &quot;lineTotal&quot;: _money(qty * cost)})</span></span>
+<span class="source-row" id="source-employee-201"><span class="source-no">201</span><span class="source-text">    not_ordered = []</span></span>
+<span class="source-row" id="source-employee-202"><span class="source-no">202</span><span class="source-text">    for n in (proposal or {}).get(&quot;not_ordered&quot;) or []:</span></span>
+<span class="source-row" id="source-employee-203"><span class="source-no">203</span><span class="source-text">        try:</span></span>
+<span class="source-row" id="source-employee-204"><span class="source-no">204</span><span class="source-text">            w = work.get(int(n.get(&quot;item_id&quot;)))</span></span>
+<span class="source-row" id="source-employee-205"><span class="source-no">205</span><span class="source-text">        except (TypeError, ValueError):</span></span>
+<span class="source-row" id="source-employee-206"><span class="source-no">206</span><span class="source-text">            w = None</span></span>
+<span class="source-row" id="source-employee-207"><span class="source-no">207</span><span class="source-text">        if w is not None and w[&quot;itemId&quot;] not in seen:</span></span>
+<span class="source-row" id="source-employee-208"><span class="source-no">208</span><span class="source-text">            not_ordered.append({&quot;itemId&quot;: w[&quot;itemId&quot;], &quot;sku&quot;: w[&quot;sku&quot;], &quot;reason&quot;: (n.get(&quot;reason&quot;) or &quot;&quot;).strip()[:300]})</span></span>
+<span class="source-row" id="source-employee-209"><span class="source-no">209</span><span class="source-text">    left_out = [w[&quot;sku&quot;] for i, w in work.items() if i not in seen and i not in {x[&quot;itemId&quot;] for x in not_ordered}]</span></span>
+<span class="source-row" id="source-employee-210"><span class="source-no">210</span><span class="source-text">    if left_out:</span></span>
+<span class="source-row" id="source-employee-211"><span class="source-no">211</span><span class="source-text">        notes.append(f&quot;Left out without a reason: {&#x27;, &#x27;.join(left_out)}.&quot;)</span></span>
+<span class="source-row" id="source-employee-212"><span class="source-no">212</span><span class="source-text">    total = sum((Decimal(str(line[&quot;lineTotal&quot;])) for line in lines), Decimal(0))</span></span>
+<span class="source-row" id="source-employee-213"><span class="source-no">213</span><span class="source-text">    payload = {&quot;requesterPartyId&quot;: facts.data.get(&quot;requesterPartyId&quot;), &quot;requester&quot;: facts.data.get(&quot;requester&quot;),</span></span>
+<span class="source-row" id="source-employee-214"><span class="source-no">214</span><span class="source-text">               &quot;requestedOn&quot;: ctx.today.isoformat(), &quot;lines&quot;: lines, &quot;notOrdered&quot;: not_ordered, &quot;notes&quot;: notes,</span></span>
+<span class="source-row" id="source-employee-215"><span class="source-no">215</span><span class="source-text">               &quot;estimatedTotal&quot;: _money(total)}</span></span>
+<span class="source-row" id="source-employee-216"><span class="source-no">216</span><span class="source-text">    if not lines:</span></span>
+<span class="source-row" id="source-employee-217"><span class="source-no">217</span><span class="source-text">        return [PlannedAction(&quot;requisition&quot;, &quot;CREATE_REQUISITION&quot;, &quot;No requisition needed&quot;, summary, payload, SKIP,</span></span>
+<span class="source-row" id="source-employee-218"><span class="source-no">218</span><span class="source-text">                              [&quot;The AI decided that nothing on the worklist should be ordered now.&quot;] + notes, 0.0)]</span></span>
+<span class="source-row" id="source-employee-219"><span class="source-no">219</span><span class="source-text">    limit = auto_limit(cfg)</span></span>
+<span class="source-row" id="source-employee-220"><span class="source-no">220</span><span class="source-text">    if total &gt; limit:</span></span>
+<span class="source-row" id="source-employee-221"><span class="source-no">221</span><span class="source-text">        reasons.insert(0, f&quot;Estimated total ${_money(total):,.2f} is above the ${_money(limit):,.2f} auto-approval limit.&quot;)</span></span>
+<span class="source-row" id="source-employee-222"><span class="source-no">222</span><span class="source-text">    title = f&quot;Requisition: {len(lines)} item{&#x27;s&#x27; if len(lines) != 1 else &#x27;&#x27;}, est. ${_money(total):,.2f}&quot;</span></span>
+<span class="source-row" id="source-employee-223"><span class="source-no">223</span><span class="source-text">    return [PlannedAction(&quot;requisition&quot;, &quot;CREATE_REQUISITION&quot;, title, summary, payload, APPROVAL if reasons else AUTO,</span></span>
+<span class="source-row" id="source-employee-224"><span class="source-no">224</span><span class="source-text">                          reasons + notes, _money(total))]</span></span>
+<span class="source-row" id="source-employee-225"><span class="source-no">225</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-226"><span class="source-no">226</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-227"><span class="source-no">227</span><span class="source-text"># ----------------------------------------------------------------------------- execute (deterministic ERP write)</span></span>
+<span class="source-row" id="source-employee-228"><span class="source-no">228</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-229"><span class="source-no">229</span><span class="source-text">def execute(ectx: ExecContext, action: PlannedAction) -&gt; ActionResult:</span></span>
+<span class="source-row" id="source-employee-230"><span class="source-no">230</span><span class="source-text">    p = action.payload</span></span>
+<span class="source-row" id="source-employee-231"><span class="source-no">231</span><span class="source-text">    body = {&quot;requesterPartyId&quot;: p[&quot;requesterPartyId&quot;], &quot;requestedOn&quot;: p.get(&quot;requestedOn&quot;),</span></span>
+<span class="source-row" id="source-employee-232"><span class="source-no">232</span><span class="source-text">            &quot;lines&quot;: [{&quot;itemId&quot;: line[&quot;itemId&quot;], &quot;quantity&quot;: line[&quot;quantity&quot;], &quot;estimatedUnitCost&quot;: line[&quot;estimatedUnitCost&quot;],</span></span>
+<span class="source-row" id="source-employee-233"><span class="source-no">233</span><span class="source-text">                       &quot;neededBy&quot;: line.get(&quot;neededBy&quot;)} for line in p[&quot;lines&quot;] if float(line[&quot;quantity&quot;]) &gt; 0]}</span></span>
+<span class="source-row" id="source-employee-234"><span class="source-no">234</span><span class="source-text">    try:</span></span>
+<span class="source-row" id="source-employee-235"><span class="source-no">235</span><span class="source-text">        created = ectx.api.post(&quot;PROCUREMENT&quot;, &quot;/requisitions&quot;, body)</span></span>
+<span class="source-row" id="source-employee-236"><span class="source-no">236</span><span class="source-text">    except ApiError as e:</span></span>
+<span class="source-row" id="source-employee-237"><span class="source-no">237</span><span class="source-text">        return ActionResult(&quot;FAILED&quot;, error=str(e), response=e.body)</span></span>
+<span class="source-row" id="source-employee-238"><span class="source-no">238</span><span class="source-text">    return ActionResult(&quot;DONE&quot;, erp_reference=f&quot;{created.get(&#x27;requisitionNo&#x27;)} ({created.get(&#x27;status&#x27;)})&quot;, response=created)</span></span>
+<span class="source-row" id="source-employee-239"><span class="source-no">239</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-240"><span class="source-no">240</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-241"><span class="source-no">241</span><span class="source-text"># ----------------------------------------------------------------------------- approver edits</span></span>
+<span class="source-row" id="source-employee-242"><span class="source-no">242</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-243"><span class="source-no">243</span><span class="source-text">def _plain(value: float) -&gt; str:</span></span>
+<span class="source-row" id="source-employee-244"><span class="source-no">244</span><span class="source-text">    return f&quot;{value:.3f}&quot;.rstrip(&quot;0&quot;).rstrip(&quot;.&quot;)</span></span>
+<span class="source-row" id="source-employee-245"><span class="source-no">245</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-246"><span class="source-no">246</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-247"><span class="source-no">247</span><span class="source-text">def edit_fields(action: PlannedAction) -&gt; list[EditField]:</span></span>
+<span class="source-row" id="source-employee-248"><span class="source-no">248</span><span class="source-text">    fields = []</span></span>
+<span class="source-row" id="source-employee-249"><span class="source-no">249</span><span class="source-text">    for line in action.payload.get(&quot;lines&quot;) or []:</span></span>
+<span class="source-row" id="source-employee-250"><span class="source-no">250</span><span class="source-text">        fields.append(EditField(f&quot;qty_{line[&#x27;itemId&#x27;]}&quot;, f&quot;{line[&#x27;sku&#x27;]} - {line[&#x27;description&#x27;]} ({line.get(&#x27;uom&#x27;) or &#x27;units&#x27;})&quot;,</span></span>
+<span class="source-row" id="source-employee-251"><span class="source-no">251</span><span class="source-text">                                &quot;number&quot;, _plain(line[&quot;quantity&quot;]), help=f&quot;ERP net suggestion {_plain(line[&#x27;netToOrder&#x27;])}; 0 removes the line&quot;,</span></span>
+<span class="source-row" id="source-employee-252"><span class="source-no">252</span><span class="source-text">                                min=0))</span></span>
+<span class="source-row" id="source-employee-253"><span class="source-no">253</span><span class="source-text">    return fields</span></span>
+<span class="source-row" id="source-employee-254"><span class="source-no">254</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-255"><span class="source-no">255</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-256"><span class="source-no">256</span><span class="source-text">def apply_edits(action: PlannedAction, form: dict[str, Any]) -&gt; dict[str, Any]:</span></span>
+<span class="source-row" id="source-employee-257"><span class="source-no">257</span><span class="source-text">    payload = {**action.payload, &quot;lines&quot;: []}</span></span>
+<span class="source-row" id="source-employee-258"><span class="source-no">258</span><span class="source-text">    changed = []</span></span>
+<span class="source-row" id="source-employee-259"><span class="source-no">259</span><span class="source-text">    for line in action.payload.get(&quot;lines&quot;) or []:</span></span>
+<span class="source-row" id="source-employee-260"><span class="source-no">260</span><span class="source-text">        raw = form.get(f&quot;qty_{line[&#x27;itemId&#x27;]}&quot;)</span></span>
+<span class="source-row" id="source-employee-261"><span class="source-no">261</span><span class="source-text">        if raw in (None, &quot;&quot;):</span></span>
+<span class="source-row" id="source-employee-262"><span class="source-no">262</span><span class="source-text">            payload[&quot;lines&quot;].append(line)</span></span>
+<span class="source-row" id="source-employee-263"><span class="source-no">263</span><span class="source-text">            continue</span></span>
+<span class="source-row" id="source-employee-264"><span class="source-no">264</span><span class="source-text">        try:</span></span>
+<span class="source-row" id="source-employee-265"><span class="source-no">265</span><span class="source-text">            qty = Decimal(str(raw))</span></span>
+<span class="source-row" id="source-employee-266"><span class="source-no">266</span><span class="source-text">        except Exception as e:  # noqa: BLE001</span></span>
+<span class="source-row" id="source-employee-267"><span class="source-no">267</span><span class="source-text">            raise EditError(f&quot;{line[&#x27;sku&#x27;]}: &#x27;{raw}&#x27; is not a number.&quot;) from e</span></span>
+<span class="source-row" id="source-employee-268"><span class="source-no">268</span><span class="source-text">        if qty &lt; 0:</span></span>
+<span class="source-row" id="source-employee-269"><span class="source-no">269</span><span class="source-text">            raise EditError(f&quot;{line[&#x27;sku&#x27;]}: the quantity cannot be negative.&quot;)</span></span>
+<span class="source-row" id="source-employee-270"><span class="source-no">270</span><span class="source-text">        if qty == 0:</span></span>
+<span class="source-row" id="source-employee-271"><span class="source-no">271</span><span class="source-text">            changed.append(f&quot;removed {line[&#x27;sku&#x27;]}&quot;)</span></span>
+<span class="source-row" id="source-employee-272"><span class="source-no">272</span><span class="source-text">            continue</span></span>
+<span class="source-row" id="source-employee-273"><span class="source-no">273</span><span class="source-text">        if _qty(qty) != line[&quot;quantity&quot;]:</span></span>
+<span class="source-row" id="source-employee-274"><span class="source-no">274</span><span class="source-text">            changed.append(f&quot;{line[&#x27;sku&#x27;]} {line[&#x27;quantity&#x27;]} -&gt; {_qty(qty)}&quot;)</span></span>
+<span class="source-row" id="source-employee-275"><span class="source-no">275</span><span class="source-text">        payload[&quot;lines&quot;].append({**line, &quot;quantity&quot;: _qty(qty),</span></span>
+<span class="source-row" id="source-employee-276"><span class="source-no">276</span><span class="source-text">                                 &quot;lineTotal&quot;: _money(qty * Decimal(str(line[&quot;estimatedUnitCost&quot;])))})</span></span>
+<span class="source-row" id="source-employee-277"><span class="source-no">277</span><span class="source-text">    if not payload[&quot;lines&quot;]:</span></span>
+<span class="source-row" id="source-employee-278"><span class="source-no">278</span><span class="source-text">        raise EditError(&quot;Every line was removed - reject the requisition instead.&quot;)</span></span>
+<span class="source-row" id="source-employee-279"><span class="source-no">279</span><span class="source-text">    payload[&quot;estimatedTotal&quot;] = _money(sum(Decimal(str(x[&quot;lineTotal&quot;])) for x in payload[&quot;lines&quot;]))</span></span>
+<span class="source-row" id="source-employee-280"><span class="source-no">280</span><span class="source-text">    payload[&quot;edits&quot;] = changed</span></span>
+<span class="source-row" id="source-employee-281"><span class="source-no">281</span><span class="source-text">    return payload</span></span>
+<span class="source-row" id="source-employee-282"><span class="source-no">282</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-283"><span class="source-no">283</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-284"><span class="source-no">284</span><span class="source-text">def settings(cfg) -&gt; list[tuple[str, str]]:</span></span>
+<span class="source-row" id="source-employee-285"><span class="source-no">285</span><span class="source-text">    return [(&quot;Auto-approval limit&quot;, f&quot;${_money(auto_limit(cfg)):,.2f}&quot;),</span></span>
+<span class="source-row" id="source-employee-286"><span class="source-no">286</span><span class="source-text">            (&quot;Max quantity&quot;, f&quot;{max_factor(cfg)}x the ERP&#x27;s net suggestion&quot;),</span></span>
+<span class="source-row" id="source-employee-287"><span class="source-no">287</span><span class="source-text">            (&quot;Price tolerance&quot;, f&quot;{int(price_tolerance(cfg) * 100)}% from standard cost&quot;),</span></span>
+<span class="source-row" id="source-employee-288"><span class="source-no">288</span><span class="source-text">            (&quot;Default lead time&quot;, f&quot;{lead_days(cfg)} days&quot;)]</span></span>
+<span class="source-row" id="source-employee-289"><span class="source-no">289</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-290"><span class="source-no">290</span><span class="source-text"> </span></span>
+<span class="source-row" id="source-employee-291"><span class="source-no">291</span><span class="source-text">EMPLOYEE = Employee(</span></span>
+<span class="source-row" id="source-employee-292"><span class="source-no">292</span><span class="source-text">    code=CODE,</span></span>
+<span class="source-row" id="source-employee-293"><span class="source-no">293</span><span class="source-text">    name=&quot;Rex&quot;,</span></span>
+<span class="source-row" id="source-employee-294"><span class="source-no">294</span><span class="source-text">    title=&quot;AI Stores Replenisher&quot;,</span></span>
+<span class="source-row" id="source-employee-295"><span class="source-no">295</span><span class="source-text">    description=&quot;Watches stock levels around the clock and raises purchase requisitions for items that are running out, &quot;</span></span>
+<span class="source-row" id="source-employee-296"><span class="source-no">296</span><span class="source-text">                &quot;sized for the racedays and club events ahead.&quot;,</span></span>
+<span class="source-row" id="source-employee-297"><span class="source-no">297</span><span class="source-text">    icon=&quot;bi-box-seam&quot;,</span></span>
+<span class="source-row" id="source-employee-298"><span class="source-no">298</span><span class="source-text">    client_id=&quot;ai-replenisher&quot;,</span></span>
+<span class="source-row" id="source-employee-299"><span class="source-no">299</span><span class="source-text">    reads=(&quot;INVENTORY&quot;, &quot;PROCUREMENT&quot;, &quot;RACING&quot;, &quot;HOSPITALITY&quot;, &quot;CORE&quot;),</span></span>
+<span class="source-row" id="source-employee-300"><span class="source-no">300</span><span class="source-text">    writes=(&quot;Creates and submits purchase requisitions (POST /api/v1/requisitions)&quot;,),</span></span>
+<span class="source-row" id="source-employee-301"><span class="source-no">301</span><span class="source-text">    write_role=&quot;SVC_REQUISITION_CREATE&quot;,</span></span>
+<span class="source-row" id="source-employee-302"><span class="source-no">302</span><span class="source-text">    approver_role=&quot;PROCUREMENT_MANAGE&quot;,</span></span>
+<span class="source-row" id="source-employee-303"><span class="source-no">303</span><span class="source-text">    approver_label=&quot;Buyer (PROCUREMENT_MANAGE)&quot;,</span></span>
+<span class="source-row" id="source-employee-304"><span class="source-no">304</span><span class="source-text">    toolbox=TOOLS,</span></span>
+<span class="source-row" id="source-employee-305"><span class="source-no">305</span><span class="source-text">    prompt_file=Path(__file__).with_name(&quot;prompt.md&quot;),</span></span>
+<span class="source-row" id="source-employee-306"><span class="source-no">306</span><span class="source-text">    proposal_schema=PROPOSAL_SCHEMA,</span></span>
+<span class="source-row" id="source-employee-307"><span class="source-no">307</span><span class="source-text">    prepare=prepare,</span></span>
+<span class="source-row" id="source-employee-308"><span class="source-no">308</span><span class="source-text">    plan=plan,</span></span>
+<span class="source-row" id="source-employee-309"><span class="source-no">309</span><span class="source-text">    execute=execute,</span></span>
+<span class="source-row" id="source-employee-310"><span class="source-no">310</span><span class="source-text">    edit_fields=edit_fields,</span></span>
+<span class="source-row" id="source-employee-311"><span class="source-no">311</span><span class="source-text">    apply_edits=apply_edits,</span></span>
+<span class="source-row" id="source-employee-312"><span class="source-no">312</span><span class="source-text">    default_cron=&quot;30 6 * * *&quot;,</span></span>
+<span class="source-row" id="source-employee-313"><span class="source-no">313</span><span class="source-text">    watch_minutes=15,</span></span>
+<span class="source-row" id="source-employee-314"><span class="source-no">314</span><span class="source-text">    escalate_after_minutes=240,</span></span>
+<span class="source-row" id="source-employee-315"><span class="source-no">315</span><span class="source-text">    expire_after_hours=72,</span></span>
+<span class="source-row" id="source-employee-316"><span class="source-no">316</span><span class="source-text">    minutes_saved_per_action=20,</span></span>
+<span class="source-row" id="source-employee-317"><span class="source-no">317</span><span class="source-text">    autonomy=(&quot;Raises the requisition on its own when the estimated total is within the auto-approval limit and every &quot;</span></span>
+<span class="source-row" id="source-employee-318"><span class="source-no">318</span><span class="source-text">              &quot;line is within bounds.&quot;,</span></span>
+<span class="source-row" id="source-employee-319"><span class="source-no">319</span><span class="source-text">              &quot;Asks a buyer first when the total is above the limit, a quantity is far above the ERP&#x27;s suggestion or a &quot;</span></span>
+<span class="source-row" id="source-employee-320"><span class="source-no">320</span><span class="source-text">              &quot;price is far from standard cost.&quot;,</span></span>
+<span class="source-row" id="source-employee-321"><span class="source-no">321</span><span class="source-text">              &quot;Never orders: a buyer still approves the requisition and turns it into a purchase order in procurement.&quot;),</span></span>
+<span class="source-row" id="source-employee-322"><span class="source-no">322</span><span class="source-text">    view_roles=(&quot;PROCUREMENT_VIEW&quot;, &quot;INVENTORY_MANAGE&quot;, &quot;INVENTORY_VIEW&quot;),</span></span>
+<span class="source-row" id="source-employee-323"><span class="source-no">323</span><span class="source-text">    settings=settings,</span></span>
+<span class="source-row" id="source-employee-324"><span class="source-no">324</span><span class="source-text">)</span></span>
+</code></pre></div></article></section></div></div>
+</main>
+<div class="rex-lightbox" id="zoomBox" role="dialog" aria-modal="true" aria-label="Rex architecture diagram zoom viewer"><div class="zoom-toolbar"><strong id="zoomTitle">Rex architecture</strong><button type="button" class="btn btn-outline-primary btn-sm" id="zoomOut" aria-label="Zoom out"><i class="bi bi-dash-lg"></i></button><span id="zoomLevel" style="min-width:50px;text-align:center">100%</span><button type="button" class="btn btn-outline-primary btn-sm" id="zoomIn" aria-label="Zoom in"><i class="bi bi-plus-lg"></i></button><button type="button" class="btn btn-outline-secondary btn-sm" id="zoomFit">Fit</button><button type="button" class="btn btn-outline-secondary btn-sm" id="zoomActual">100%</button><button type="button" class="btn btn-danger btn-sm" id="zoomClose"><i class="bi bi-x-lg me-1"></i>Close</button></div><div class="zoom-stage" id="zoomStage"><img th:src="@{/img/replinisher.png}" src="/img/replinisher.png" id="zoomImage" alt="Detailed Replenisher architecture diagram"></div></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="none">
+(()=>{
+ const box=document.getElementById('zoomBox'),stage=document.getElementById('zoomStage'),im=document.getElementById('zoomImage'),label=document.getElementById('zoomLevel');let zoom=1;let priorFocus=null;
+ function dimensions(){const width=im.naturalWidth||1672;const height=im.naturalHeight||941;im.style.width=Math.round(width*zoom)+'px';im.style.height=Math.round(height*zoom)+'px';label.textContent=Math.round(zoom*100)+'%';}
+ function setZoom(z){zoom=Math.max(.25,Math.min(4,z));dimensions();}
+ function fit(){const w=(im.naturalWidth||1672),h=(im.naturalHeight||941);setZoom(Math.min(1,(stage.clientWidth-48)/w,(stage.clientHeight-48)/h));}
+ function open(source){
+  if(!source)return;
+  priorFocus=document.activeElement;
+  im.src=source.currentSrc||source.src;
+  im.alt=source.alt||'Rex architecture infographic';
+  document.getElementById('zoomTitle').textContent=source.dataset.rexZoom||'Rex architecture';
+  box.classList.add('open');
+  document.body.style.overflow='hidden';
+  const focusAndFit=()=>requestAnimationFrame(()=>{fit();document.getElementById('zoomClose').focus();});
+  if(im.complete&&im.naturalWidth)focusAndFit();
+  else im.addEventListener('load',focusAndFit,{once:true});
+ }
+ function close(){box.classList.remove('open');document.body.style.overflow='';if(priorFocus)priorFocus.focus();}
+ document.querySelectorAll('img[data-rex-zoom]').forEach(img=>{
+   img.addEventListener('click',()=>open(img));
+   img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img);}});
+ });
+ document.querySelectorAll('[data-rex-zoom-target]').forEach(btn=>btn.addEventListener('click',()=>open(document.getElementById(btn.dataset.rexZoomTarget))));
+ document.getElementById('zoomClose').addEventListener('click',close);document.getElementById('zoomIn').addEventListener('click',()=>setZoom(zoom*1.25));document.getElementById('zoomOut').addEventListener('click',()=>setZoom(zoom/1.25));document.getElementById('zoomFit').addEventListener('click',fit);document.getElementById('zoomActual').addEventListener('click',()=>setZoom(1));
+ stage.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1));}},{passive:false});
+ document.addEventListener('keydown',e=>{if(!box.classList.contains('open'))return;if(e.key==='Escape')close();else if(e.key==='+'||e.key==='=')setZoom(zoom*1.25);else if(e.key==='-')setZoom(zoom/1.25);});
+ document.querySelectorAll('[data-toggle-source]').forEach(b=>b.addEventListener('click',()=>document.getElementById('source-box-'+b.dataset.toggleSource).classList.toggle('expanded')));
+ document.querySelectorAll('[data-copy-source]').forEach(b=>b.addEventListener('click',()=>{const src=b.dataset.copySource;const rows=[...document.querySelectorAll('[data-source-id="'+src+'"] .source-text')];const text=rows.map(r=>r.textContent).join('\n');navigator.clipboard.writeText(text).then(()=>{const old=b.innerHTML;b.innerHTML='Copied';setTimeout(()=>b.innerHTML=old,1200);});}));
+ const filter=document.getElementById('codeFilter'),status=document.getElementById('sourceSearchStatus');filter.addEventListener('input',()=>{const q=filter.value.toLowerCase().trim();let count=0;document.querySelectorAll('.source-row').forEach(row=>{const hit=!q||row.querySelector('.source-text').textContent.toLowerCase().includes(q);row.classList.toggle('source-hidden',!hit);row.classList.toggle('source-hit',!!q&&hit);if(hit)count++;});status.textContent=q?count+' matching source lines':'All source lines shown';});
+})();
+</script>
+</body></html>

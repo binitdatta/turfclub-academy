@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('TurfBot · Python Code Deep Dive')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<style>
+:root{--tb-ink:#122d4d;--tb-blue:#155ce4;--tb-line:#d5e6f7;--tb-soft:#eff7ff}
+body{background:#f7fbff;color:var(--tb-ink)}
+.tb-hero{background:radial-gradient(circle at 90% 5%,#cfeeff 0,transparent 37%),linear-gradient(115deg,#f0f8ff,#fff 72%);border-bottom:1px solid var(--tb-line);padding:3rem 0 3.25rem}
+.tb-kicker{color:#1458be;text-transform:uppercase;letter-spacing:.15em;font-size:.75rem;font-weight:800}
+.tb-hero h1,.tb-title{font-family:Georgia,serif;color:#102b50;letter-spacing:-.045em;font-weight:700}
+.tb-hero h1{font-size:clamp(2.4rem,5vw,4.4rem);line-height:1.12}.tb-lead{font-size:1.12rem;line-height:1.8;max-width:930px;color:#42617c}
+.tb-badge{display:inline-block;padding:.32rem .7rem;border:1px solid #cce1fa;border-radius:40px;background:white;font-size:.78rem;font-weight:700;color:#195ab6}
+.tb-toc{position:sticky;top:96px;max-height:calc(100vh - 118px);overflow-y:auto;background:white;border:1px solid var(--tb-line);border-radius:16px;padding:1.2rem;box-shadow:0 6px 20px #1b5fb10b}
+.tb-toc a{display:block;font-size:.88rem;line-height:1.45;padding:.48rem .6rem;text-decoration:none;color:#24517e;border-radius:8px}.tb-toc a:hover{background:#edf5ff}
+.tb-section{margin-bottom:1.5rem;padding:clamp(1.25rem,2.3vw,2rem);border:1px solid var(--tb-line);border-radius:19px;background:#fff;box-shadow:0 8px 24px #13499909}
+.tb-anchor{scroll-margin-top:112px}.tb-step{display:flex;gap:.55rem;flex-wrap:wrap;margin:1rem 0}.tb-step span{border:1px solid #d1e5fb;background:var(--tb-soft);padding:.65rem .85rem;border-radius:10px;font-weight:700;color:#1a5bb5;font-size:.83rem}
+.tb-lesson{color:#47647f;line-height:1.75}.tb-callout{background:#edf6ff;border-left:4px solid #2468f0;border-radius:11px;padding:1rem 1.2rem;line-height:1.7}
+.tb-file{margin:.85rem 0;border:1px solid #d8e6f7;border-radius:15px;overflow:hidden;background:#fff}
+.tb-file summary{cursor:pointer;padding:1rem;background:#f8fbff;list-style:none;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}.tb-file summary::-webkit-details-marker{display:none}.tb-file summary:hover{background:#eaf4ff}
+.tb-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:#1153b4;overflow-wrap:anywhere}.tb-desc{padding:0 1rem 1rem;color:#587088;font-size:.88rem}
+.tb-file pre{white-space:pre;overflow:auto;max-height:700px;margin:0;background:#12243f;color:#e8f2ff;padding:1.2rem;font-size:.79rem;line-height:1.58;tab-size:4}
+.tb-metric{background:white;border:1px solid #d7e6f7;border-radius:16px;padding:1.1rem;height:100%}.tb-metric b{color:#165ee3;font-size:1.5rem;display:block}.tb-metric span{color:#59718a;font-size:.8rem}
+@media(max-width:991px){.tb-toc{position:static;max-height:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<header class="tb-hero"><div class="container-xxl">
+ <div class="tb-kicker mb-3">Rollingstone Turf Club · Python Application Architecture · Implementation Study</div>
+ <h1>Inside TurfBot: Flask, LangGraph, Keycloak and Enterprise ERP APIs</h1>
+ <p class="tb-lead mt-3">Explore how a role-aware conversational AI assistant is assembled from lower-level Python configuration, database access, identity and HTTP integrations, tool authorization, an Anthropic-powered LangGraph agent, streaming chat endpoints, and audit-ready usage reporting.</p>
+ <div class="d-flex flex-wrap gap-2 mt-3"><span class="tb-badge">Python 3.12</span><span class="tb-badge">Flask</span><span class="tb-badge">LangGraph</span><span class="tb-badge">Keycloak 26 · OAuth2 / OIDC</span><span class="tb-badge">MySQL 8</span><span class="tb-badge">Anthropic Messages API</span></div>
+</div></header>
+<div class="container-xxl my-4"><div class="row g-4">
+<aside class="col-lg-3"><div class="tb-toc"><div class="tb-kicker mb-3">Source code learning path</div>
+ <a href="#overview">Architecture and trust boundaries</a>
+ <a th:each="ch : ${chapters}" th:href="${'#'+ch.id}" th:text="${ch.order+' · '+ch.title}">Chapter</a>
+ <div class="border-top my-2"></div><a href="#coverage">Complete Python source inventory</a><a href="#execution">End-to-end request lifecycle</a><a href="#principles">Enterprise design principles</a>
+</div></aside>
+<main class="col-lg-9">
+<div class="alert alert-warning" th:unless="${sourceAvailable}"><strong>Local TurfBot source checkout not found.</strong> Architecture explanations remain available, but code listings require the existing <code>turfclub-erp/chatbot</code> directory. Expected path: <code th:text="${sourceRoot}">source root</code>.</div>
+<section class="tb-section tb-anchor" id="overview"><div class="tb-kicker">System map</div><h2 class="tb-title mt-2">How the layers assemble into a trusted assistant</h2>
+ <p class="tb-lesson">TurfBot is a user-initiated, read-only enterprise assistant. Each request is associated with an authenticated club user, whose roles constrain available tools. ERP facts remain in the 14 Spring Boot services, while conversation, tool-call, and usage history are stored in a separate MySQL schema.</p>
+ <div class="tb-step"><span>Configuration</span><span>→ Persistence</span><span>→ OIDC + PKCE</span><span>→ Secured ERP client</span><span>→ Role-filtered tools</span><span>→ LangGraph + Claude</span><span>→ Flask SSE</span><span>→ Audit + usage</span></div>
+ <div class="row g-3"><div class="col-md-4"><div class="tb-metric"><b>14</b><span>ERP service APIs</span></div></div><div class="col-md-4"><div class="tb-metric"><b>Read only</b><span>Agent's ERP tool authority</span></div></div><div class="col-md-4"><div class="tb-metric"><b th:text="${fileCount}">0</b><span>Source files available for inspection</span></div></div></div>
+ <div class="tb-callout mt-3"><strong>Identity and execution are separate.</strong> Browser users authenticate through Keycloak using Authorization Code + PKCE. The backend uses its own <code>svc-chatbot</code> client-credentials identity for ERP lookups. The tool registry enforces user-role visibility in addition to the backend APIs' own authorization checks.</div>
+</section>
+<section th:each="ch : ${chapters}" class="tb-section tb-anchor" th:id="${ch.id}">
+ <div class="tb-kicker" th:text="${'Chapter '+ch.order+' · Source code'}">Chapter</div><h2 class="tb-title mt-2" th:text="${ch.title}">Title</h2>
+ <p class="tb-lesson" th:text="${ch.introduction}">Explanation</p>
+ <div class="small text-secondary mb-3" th:text="${#lists.size(ch.files)+' live source files in this section'}">Files</div>
+ <div th:if="${#lists.isEmpty(ch.files)}" class="alert alert-light border">The files for this section were not found in the current local checkout. No substitute code has been invented.</div>
+ <div th:each="f : ${ch.files}" class="tb-file"><details>
+  <summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path" th:text="${f.path}">path</span><span class="small text-muted ms-auto" th:text="${f.lines+' lines'}">0 lines</span><i class="bi bi-chevron-down"></i></summary>
+  <div class="tb-desc" th:text="${f.description}">Source function</div>
+  <pre th:inline="none"><code th:text="${f.content}">Python source</code></pre>
+ </details></div>
+
+<div th:if="${ch.id == 'configuration'}">
+<div class="tb-callout mt-4" id="turfbot-create-app"><strong>Flask application factory · <code>turfbot/__init__.py:create_app()</code></strong><p class="mb-0 mt-2">This is the composition root: it constructs one Flask application and connects its dependencies. Unlike a request handler, this function runs during application startup. Expand the existing <code>turfbot/__init__.py</code> source listing above to inspect the complete implementation read from your local checkout.</p></div>
+<div class="table-responsive mt-3"><table class="table table-bordered align-middle small"><thead class="table-light"><tr><th scope="col">Order</th><th scope="col">Actual source operation</th><th scope="col">Why it matters</th></tr></thead><tbody>
+<tr><td>1</td><td><code>load_dotenv(... / '.env')</code> and <code>cfg = config or Config()</code></td><td>Loads local development settings and constructs the typed configuration; avoid displaying secrets in browser training pages.</td></tr>
+<tr><td>2</td><td><code>Flask(__name__)</code></td><td>Creates the application container used by the rest of the web application.</td></tr>
+<tr><td>3</td><td><code>app.config.update(...)</code></td><td>Sets secure session cookie behavior, session lifetime, model configuration access, and JSON behavior.</td></tr>
+<tr><td>4</td><td><code>app.config.update(overrides)</code></td><td>Allows tests to inject substitute models and API clients without changing production source.</td></tr>
+<tr><td>5</td><td><code>logging.basicConfig(...)</code></td><td>Establishes application logging; log verbosity comes from <code>LOG_LEVEL</code>.</td></tr>
+<tr><td>6</td><td><code>init_integration(app)</code></td><td>Initializes downstream identity and ERP integrations before routes start serving requests.</td></tr>
+<tr><td>7</td><td><code>register_blueprint(...)</code> for home, auth, chat and admin</td><td>Composes the HTTP surface from independently maintained Flask packages.</td></tr>
+<tr><td>8</td><td><code>@app.context_processor</code></td><td>Exposes current user, app version and model name to Jinja templates.</td></tr>
+<tr><td>9</td><td><code>@app.get('/health')</code></td><td>Provides a lightweight health endpoint, separate from model inference.</td></tr>
+<tr><td>10</td><td><code>@app.errorhandler(403/404/500)</code> and <code>return app</code></td><td>Provides JSON-aware API errors and browser error pages, then returns the configured application.</td></tr>
+</tbody></table></div>
+<p class="tb-lesson"><strong>Source-level verification:</strong> The factory above is described from the inspected TurfBot archive. The existing expandable panel remains authoritative for the current local source if it has subsequently changed. <code>run.py</code> and <code>wsgi.py</code> are the entry points that call this factory.</p>
+</div>
+<div th:if="${ch.id == 'identity'}" class="mt-4">
+ <div class="tb-kicker mb-2">Additional source files · complete package inventory</div>
+ <p class="tb-lesson">These Python files were missing from the original controller's predefined source list. Their contents below are preserved from the previously uploaded TurfBot source archive; they may differ from subsequent changes in your local checkout.</p>
+ <div class="tb-file tb-archive-file"><details>
+<summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path">turfbot/auth/__init__.py</span><span class="small text-muted ms-auto">1 lines · source archive</span><i class="bi bi-chevron-down"></i></summary>
+<div class="tb-desc">The auth package declaration explains its responsibility for OIDC Authorization Code with PKCE and signed state. <span class="badge text-bg-light border ms-1">Archive snapshot</span></div>
+<pre th:inline="none"><code class="language-python">&quot;&quot;&quot;Keycloak sign-in (authorization code + PKCE S256, stateless signed state).&quot;&quot;&quot;
+</code></pre>
+</details></div>
+ </div>
+<div th:if="${ch.id == 'tools'}" class="mt-4">
+ <div class="tb-kicker mb-2">Additional source files · complete package inventory</div>
+ <p class="tb-lesson">These Python files were missing from the original controller's predefined source list. Their contents below are preserved from the previously uploaded TurfBot source archive; they may differ from subsequent changes in your local checkout.</p>
+ <div class="tb-file tb-archive-file"><details>
+<summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path">turfbot/agent/__init__.py</span><span class="small text-muted ms-auto">1 lines · source archive</span><i class="bi bi-chevron-down"></i></summary>
+<div class="tb-desc">Package boundary for LangGraph, ERP tool authorization, Anthropic and usage recording. <span class="badge text-bg-light border ms-1">Archive snapshot</span></div>
+<pre th:inline="none"><code class="language-python">&quot;&quot;&quot;The LangGraph agent: role-filtered ERP tools, Claude via the Anthropic Messages API, usage and audit recording.&quot;&quot;&quot;
+</code></pre>
+</details></div>
+ </div>
+<div th:if="${ch.id == 'chat'}" class="mt-4">
+ <div class="tb-kicker mb-2">Additional source files · complete package inventory</div>
+ <p class="tb-lesson">These Python files were missing from the original controller's predefined source list. Their contents below are preserved from the previously uploaded TurfBot source archive; they may differ from subsequent changes in your local checkout.</p>
+ <div class="tb-file tb-archive-file"><details>
+<summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path">turfbot/chat/__init__.py</span><span class="small text-muted ms-auto">1 lines · source archive</span><i class="bi bi-chevron-down"></i></summary>
+<div class="tb-desc">Package boundary for the chat UI and streaming HTTP API. <span class="badge text-bg-light border ms-1">Archive snapshot</span></div>
+<pre th:inline="none"><code class="language-python">&quot;&quot;&quot;Chat UI and the streaming chat API.&quot;&quot;&quot;
+</code></pre>
+</details></div>
+<div class="tb-file tb-archive-file"><details>
+<summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path">turfbot/home/__init__.py</span><span class="small text-muted ms-auto">1 lines · source archive</span><i class="bi bi-chevron-down"></i></summary>
+<div class="tb-desc">Package declaration for the public landing page blueprint. <span class="badge text-bg-light border ms-1">Archive snapshot</span></div>
+<pre th:inline="none"><code class="language-python">&quot;&quot;&quot;Public landing page of TurfBot.&quot;&quot;&quot;
+</code></pre>
+</details></div>
+ </div>
+<div th:if="${ch.id == 'operations'}" class="mt-4">
+ <div class="tb-kicker mb-2">Additional source files · complete package inventory</div>
+ <p class="tb-lesson">These Python files were missing from the original controller's predefined source list. Their contents below are preserved from the previously uploaded TurfBot source archive; they may differ from subsequent changes in your local checkout.</p>
+ <div class="tb-file tb-archive-file"><details>
+<summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path">turfbot/admin/__init__.py</span><span class="small text-muted ms-auto">1 lines · source archive</span><i class="bi bi-chevron-down"></i></summary>
+<div class="tb-desc">Administrative cost and audit dashboard boundary, including the TC_ADMIN and TC_AUDITOR roles. <span class="badge text-bg-light border ms-1">Archive snapshot</span></div>
+<pre th:inline="none"><code class="language-python">&quot;&quot;&quot;LLM cost and AI audit dashboard (TC_ADMIN, TC_AUDITOR).&quot;&quot;&quot;
+</code></pre>
+</details></div>
+ </div>
+<div th:if="${ch.id == 'verification'}" class="mt-4">
+ <div class="tb-kicker mb-2">Additional source files · complete package inventory</div>
+ <p class="tb-lesson">These Python files were missing from the original controller's predefined source list. Their contents below are preserved from the previously uploaded TurfBot source archive; they may differ from subsequent changes in your local checkout.</p>
+ <div class="tb-file tb-archive-file"><details>
+<summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path">tests/__init__.py</span><span class="small text-muted ms-auto">0 lines · source archive</span><i class="bi bi-chevron-down"></i></summary>
+<div class="tb-desc">An empty Python package initializer: no executable logic, but included to account for every Python file. <span class="badge text-bg-light border ms-1">Archive snapshot</span></div>
+<pre th:inline="none"><code class="language-python"># Empty file in the inspected source archive; package marker only.</code></pre>
+</details></div>
+<div class="tb-file tb-archive-file"><details>
+<summary><i class="bi bi-file-earmark-code text-primary"></i><span class="tb-path">tests/fakes.py</span><span class="small text-muted ms-auto">74 lines · source archive</span><i class="bi bi-chevron-down"></i></summary>
+<div class="tb-desc">Deterministic fake ERP API, with seeded invoices, parties, audits, inventory, race meetings and failure simulation for tests. <span class="badge text-bg-light border ms-1">Archive snapshot</span></div>
+<pre th:inline="none"><code class="language-python">&quot;&quot;&quot;Fake ERP API with a little seed data shaped like the real /api/v1 DTOs.&quot;&quot;&quot;
+from __future__ import annotations
+
+from turfbot.integration.api import ApiError
+
+INVOICES = [
+    {&quot;id&quot;: 1, &quot;reference&quot;: &quot;AP-1&quot;, &quot;invoiceNumber&quot;: &quot;PF-1001&quot;, &quot;supplierId&quot;: 1, &quot;supplierCode&quot;: &quot;SUP-PRAIRIE&quot;,
+     &quot;supplierName&quot;: &quot;Prairie Feed &amp; Bedding Co&quot;, &quot;poNumber&quot;: &quot;PO-2026-000001&quot;, &quot;invoiceDate&quot;: &quot;2026-09-20&quot;,
+     &quot;dueDate&quot;: &quot;2026-10-20&quot;, &quot;currency&quot;: &quot;USD&quot;, &quot;grossAmount&quot;: 1250.00, &quot;balance&quot;: 1250.00, &quot;status&quot;: &quot;POSTED&quot;, &quot;lines&quot;: [], &quot;payments&quot;: []},
+    {&quot;id&quot;: 2, &quot;reference&quot;: &quot;AP-2&quot;, &quot;invoiceNumber&quot;: &quot;PF-1002&quot;, &quot;supplierId&quot;: 1, &quot;supplierCode&quot;: &quot;SUP-PRAIRIE&quot;,
+     &quot;supplierName&quot;: &quot;Prairie Feed &amp; Bedding Co&quot;, &quot;poNumber&quot;: None, &quot;invoiceDate&quot;: &quot;2026-10-10&quot;,
+     &quot;dueDate&quot;: &quot;2026-11-09&quot;, &quot;currency&quot;: &quot;USD&quot;, &quot;grossAmount&quot;: 800.00, &quot;balance&quot;: 300.00, &quot;status&quot;: &quot;PART_PAID&quot;, &quot;lines&quot;: [], &quot;payments&quot;: []},
+    {&quot;id&quot;: 3, &quot;reference&quot;: &quot;AP-3&quot;, &quot;invoiceNumber&quot;: &quot;PF-0999&quot;, &quot;supplierId&quot;: 1, &quot;supplierCode&quot;: &quot;SUP-PRAIRIE&quot;,
+     &quot;supplierName&quot;: &quot;Prairie Feed &amp; Bedding Co&quot;, &quot;poNumber&quot;: None, &quot;invoiceDate&quot;: &quot;2026-08-01&quot;,
+     &quot;dueDate&quot;: &quot;2026-08-31&quot;, &quot;currency&quot;: &quot;USD&quot;, &quot;grossAmount&quot;: 400.00, &quot;balance&quot;: 0, &quot;status&quot;: &quot;PAID&quot;, &quot;lines&quot;: [], &quot;payments&quot;: []},
+    {&quot;id&quot;: 4, &quot;reference&quot;: &quot;AP-4&quot;, &quot;invoiceNumber&quot;: &quot;LB-88412&quot;, &quot;supplierId&quot;: 2, &quot;supplierCode&quot;: &quot;LAKESHORE&quot;,
+     &quot;supplierName&quot;: &quot;Lakeshore Beverages&quot;, &quot;poNumber&quot;: None, &quot;invoiceDate&quot;: &quot;2026-10-01&quot;,
+     &quot;dueDate&quot;: &quot;2026-10-31&quot;, &quot;currency&quot;: &quot;USD&quot;, &quot;grossAmount&quot;: 450.00, &quot;balance&quot;: 450.00, &quot;status&quot;: &quot;DRAFT&quot;, &quot;lines&quot;: [], &quot;payments&quot;: []},
+]
+
+PARTIES = [
+    {&quot;id&quot;: 7, &quot;type&quot;: &quot;ORGANIZATION&quot;, &quot;displayName&quot;: &quot;Blue Ridge Bloodstock LLC&quot;, &quot;externalRef&quot;: &quot;OWN-0001&quot;,
+     &quot;email&quot;: &quot;office@blueridge.example&quot;, &quot;phone&quot;: None, &quot;status&quot;: &quot;ACTIVE&quot;, &quot;addresses&quot;: []},
+    {&quot;id&quot;: 9, &quot;type&quot;: &quot;ORGANIZATION&quot;, &quot;displayName&quot;: &quot;Prairie Feed &amp; Bedding Co&quot;, &quot;externalRef&quot;: &quot;SUP-0001&quot;,
+     &quot;email&quot;: None, &quot;phone&quot;: None, &quot;status&quot;: &quot;ACTIVE&quot;, &quot;addresses&quot;: []},
+    {&quot;id&quot;: 11, &quot;type&quot;: &quot;PERSON&quot;, &quot;displayName&quot;: &quot;Blue Moon Stables&quot;, &quot;externalRef&quot;: &quot;OWN-0007&quot;,
+     &quot;email&quot;: None, &quot;phone&quot;: None, &quot;status&quot;: &quot;ACTIVE&quot;, &quot;addresses&quot;: []},
+]
+
+AUDIT = [{&quot;id&quot;: 501, &quot;eventTime&quot;: &quot;2026-10-20T14:03:11&quot;, &quot;schema&quot;: &quot;enterprise_core&quot;, &quot;table&quot;: &quot;party_address&quot;, &quot;recordId&quot;: 31,
+          &quot;action&quot;: &quot;UPDATE&quot;, &quot;actor&quot;: &quot;coreadmin&quot;, &quot;requestId&quot;: &quot;abc&quot;,
+          &quot;changes&quot;: [{&quot;field&quot;: &quot;line1&quot;, &quot;before&quot;: &quot;12 Old Barn Rd&quot;, &quot;after&quot;: &quot;88 Ridge View Way&quot;}]}]
+
+REORDER = [{&quot;itemId&quot;: 3, &quot;sku&quot;: &quot;FEED-OATS-25&quot;, &quot;description&quot;: &quot;Oats 25 kg&quot;, &quot;uom&quot;: &quot;BAG&quot;, &quot;category&quot;: &quot;FEED&quot;,
+            &quot;onHand&quot;: 4, &quot;reorderPoint&quot;: 10, &quot;suggested&quot;: 16, &quot;standardCost&quot;: 21.5}]
+
+
+class FakeApi:
+    def __init__(self, fail_modules=()):
+        self.calls: list[tuple[str, str, dict]] = []
+        self.fail_modules = set(fail_modules)
+
+    def get(self, module, path, params=None, request_id=None):
+        params = {k: v for k, v in (params or {}).items() if v not in (None, &quot;&quot;)}
+        self.calls.append((module, path, params))
+        if module in self.fail_modules:
+            raise ApiError(f&quot;The {module} service is not running or not reachable at http://localhost:0.&quot;)
+        if (module, path) == (&quot;AP&quot;, &quot;/invoices&quot;):
+            return [i for i in INVOICES if not params.get(&quot;status&quot;) or i[&quot;status&quot;] == params[&quot;status&quot;]]
+        if (module, path) == (&quot;CORE&quot;, &quot;/parties&quot;):
+            q = (params.get(&quot;q&quot;) or &quot;&quot;).lower()
+            content = [p for p in PARTIES if q in p[&quot;displayName&quot;].lower() or q in (p[&quot;externalRef&quot;] or &quot;&quot;).lower()]
+            return {&quot;content&quot;: content, &quot;page&quot;: 0, &quot;size&quot;: 25, &quot;totalElements&quot;: len(content), &quot;totalPages&quot;: 1}
+        if module == &quot;CORE&quot; and path.startswith(&quot;/parties/&quot;) and path.endswith(&quot;/audit&quot;):
+            return AUDIT
+        if module == &quot;CORE&quot; and path.startswith(&quot;/parties/&quot;):
+            pid = int(path.split(&quot;/&quot;)[2])
+            for p in PARTIES:
+                if p[&quot;id&quot;] == pid:
+                    return p
+            raise ApiError(&quot;Enterprise Core: not found.&quot;, 404)
+        if (module, path) == (&quot;INVENTORY&quot;, &quot;/stock/below-reorder&quot;):
+            return REORDER
+        if (module, path) == (&quot;INVENTORY&quot;, &quot;/items&quot;):
+            return [{&quot;id&quot;: i, &quot;sku&quot;: f&quot;SKU-{i:04d}&quot;, &quot;description&quot;: f&quot;Item {i}&quot;, &quot;category&quot;: &quot;FEED&quot;, &quot;glClass&quot;: &quot;FEED&quot;,
+                     &quot;uom&quot;: &quot;EA&quot;, &quot;standardCost&quot;: 1.0, &quot;reorderPoint&quot;: 5, &quot;active&quot;: True} for i in range(1, 501)]
+        if (module, path) == (&quot;RACING&quot;, &quot;/meetings&quot;):
+            return [{&quot;id&quot;: 1, &quot;meetingCode&quot;: &quot;MAIN-20261107&quot;, &quot;meetingDate&quot;: &quot;2026-11-07&quot;, &quot;venueCode&quot;: &quot;MAIN&quot;,
+                     &quot;venue&quot;: &quot;Rollingstone Park&quot;, &quot;status&quot;: &quot;SCHEDULED&quot;}] if params.get(&quot;from&quot;, &quot;&quot;) &lt;= &quot;2026-11-07&quot; &lt;= params.get(&quot;to&quot;, &quot;9&quot;) else []
+        if module == &quot;RACING&quot; and path.endswith(&quot;/race-card&quot;):
+            return {&quot;meeting&quot;: {&quot;id&quot;: 1, &quot;meetingCode&quot;: &quot;MAIN-20261107&quot;, &quot;meetingDate&quot;: &quot;2026-11-07&quot;},
+                    &quot;races&quot;: [{&quot;id&quot;: 1, &quot;raceNo&quot;: 1, &quot;raceName&quot;: &quot;Prairie Feed Maiden Plate&quot;, &quot;runners&quot;: [
+                        {&quot;saddlecloth&quot;: 1, &quot;horse&quot;: &quot;Midnight Gallop&quot;, &quot;jockey&quot;: &quot;J. Rivera&quot;, &quot;trainer&quot;: &quot;T. Okafor&quot;}]}]}
+        raise ApiError(f&quot;{module}: not found ({path}).&quot;, 404)
+</code></pre>
+</details></div>
+ </div>
+</section>
+
+<section class="tb-section tb-anchor" id="coverage"><div class="tb-kicker">Complete source inventory · verified archive</div>
+<h2 class="tb-title mt-2">Source-file coverage, without silent omissions</h2>
+<p class="tb-lesson">The inspected chatbot source archive contains <strong>36 Python files</strong>. The existing Java controller lists <strong>29</strong> of those Python files for live display; this HTML adds the other <strong>7</strong> as archived code listings, including all previously omitted package initializers and <code>tests/fakes.py</code>. The original live source listings and their order are unchanged.</p>
+<div class="tb-callout"><strong>Version boundary:</strong> This is complete coverage of the <em>inspected archived Python tree</em>, not a claim that the GitHub repository or your current local checkout contains no additional or changed files. This page cannot dynamically discover new files without a controller change.</div>
+<div class="table-responsive mt-3"><table class="table table-sm table-striped align-middle"><thead><tr><th>Python file</th><th>Presentation</th></tr></thead><tbody>
+<tr><td><code>run.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>tests/__init__.py</code></td><td>Archive snapshot embedded below</td></tr>
+<tr><td><code>tests/conftest.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>tests/fake_anthropic.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>tests/fakes.py</code></td><td>Archive snapshot embedded below</td></tr>
+<tr><td><code>tests/test_app.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>tests/test_graph.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>tests/test_pkce.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>tests/test_tools.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>tests/test_usage.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/__init__.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/admin/__init__.py</code></td><td>Archive snapshot embedded below</td></tr>
+<tr><td><code>turfbot/admin/routes.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/agent/__init__.py</code></td><td>Archive snapshot embedded below</td></tr>
+<tr><td><code>turfbot/agent/executor.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/agent/graph.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/agent/prompts.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/agent/tools.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/agent/usage.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/auth/__init__.py</code></td><td>Archive snapshot embedded below</td></tr>
+<tr><td><code>turfbot/auth/pkce.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/auth/routes.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/auth/session.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/chat/__init__.py</code></td><td>Archive snapshot embedded below</td></tr>
+<tr><td><code>turfbot/chat/errors.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/chat/export.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/chat/routes.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/chat/store.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/config.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/db.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/home/__init__.py</code></td><td>Archive snapshot embedded below</td></tr>
+<tr><td><code>turfbot/home/routes.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/integration/__init__.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/integration/api.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>turfbot/integration/keycloak.py</code></td><td>Current local file, via original controller</td></tr>
+<tr><td><code>wsgi.py</code></td><td>Current local file, via original controller</td></tr>
+</tbody></table></div></section>
+<section class="tb-section tb-anchor" id="execution"><div class="tb-kicker">End-to-end flow</div><h2 class="tb-title mt-2">One club employee question, from browser to answer</h2>
+ <div class="tb-step"><span>OIDC sign-in</span><span>→ Authenticated session</span><span>→ POST /api/chat</span><span>→ Eligible tools</span><span>→ Model reasoning</span><span>→ ERP GET</span><span>→ Tool result</span><span>→ SSE response</span><span>→ Persisted evidence</span></div>
+ <p class="tb-lesson">The chat route establishes the requesting user's identity and conversation context. LangGraph builds a system message with stable rules and user-specific context, and binds only the allowed tool schemas. Claude may answer or request a tool call; the tool executor checks the requested tool again, calls a secured ERP endpoint, records the outcome, and returns a bounded result to the model. The resulting answer is streamed to the browser as Server-Sent Events and stored with its usage evidence.</p>
+ <div class="tb-callout"><strong>Two distinct responsibilities:</strong> Claude determines which eligible information to ask for and how to explain it. Deterministic code determines whether a request is allowed, what HTTP operation may execute, how much data can enter model context, and what audit evidence is retained.</div>
+</section>
+<section class="tb-section tb-anchor" id="principles"><div class="tb-kicker">Architectural takeaways</div><h2 class="tb-title mt-2">Enterprise AI is more than an LLM API call</h2>
+ <div class="row g-3"><div class="col-md-6"><div class="tb-metric"><strong>Least privilege</strong><p class="tb-lesson mb-0 mt-2">User roles filter available tools; the service identity and Spring resource servers enforce API authorization.</p></div></div><div class="col-md-6"><div class="tb-metric"><strong>State and audit</strong><p class="tb-lesson mb-0 mt-2">Conversation history, tool outcomes and model token usage are persisted independently of the model's final answer.</p></div></div><div class="col-md-6"><div class="tb-metric"><strong>Bounded reasoning</strong><p class="tb-lesson mb-0 mt-2">Tool-round budgets and truncated model-visible results prevent unbounded lookup loops and oversized responses.</p></div></div><div class="col-md-6"><div class="tb-metric"><strong>Separation of concerns</strong><p class="tb-lesson mb-0 mt-2">Authentication, secured HTTP, data access, reasoning, streaming, and administration remain independently understandable and testable.</p></div></div></div>
+ <p class="tb-lesson mt-3 mb-0">Contrast this user-initiated, read-only conversational assistant with the <a th:href="@{/agentic-ai/workforce-code-deep-dive}">AI Workforce</a>, where digital employees run scheduled jobs, propose controlled writes, and can pause for human approval.</p>
+</section>
+</main></div></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body></html>

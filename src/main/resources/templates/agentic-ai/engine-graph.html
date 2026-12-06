@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Workforce Engine LangGraph Workflow')}"></head><body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<style>
+:root{--deep:#102f60;--blue:#1764c7;--pale:#edf5ff}html{scroll-behavior:smooth}.lesson-page{background:#f5f9ff;color:#23334c;min-height:100vh}.hero{background:linear-gradient(117deg,#102f60,#235fc9);color:#fff;padding:3.4rem 0}.hero h1{font-weight:800;font-size:clamp(2rem,3vw,3rem)}.hero p{max-width:900px;color:#e5efff;font-size:1.08rem}.hero .crumb{letter-spacing:.09em;color:#a9d5ff;font-size:.8rem;font-weight:700;text-transform:uppercase}.lesson-shell{max-width:1520px;margin:auto;padding:2rem 1rem}.side{position:sticky;top:90px;max-height:calc(100vh - 120px);overflow:auto;background:#fff;border:1px solid #d9e7fa;border-radius:16px;padding:1rem}.side .nav-link{font-size:.88rem;color:#314c75;padding:.48rem .65rem;border-radius:8px}.side .nav-link:hover{background:#e9f3ff;color:#124c96}.lesson-section{background:#fff;border:1px solid #dce8f7;border-radius:18px;padding:clamp(1.1rem,2.4vw,2rem);box-shadow:0 4px 22px #133f7e0b;margin-bottom:1.4rem;scroll-margin-top:95px}.lesson-section h2{color:#123b77;font-size:1.47rem;font-weight:800;padding-bottom:.75rem;border-bottom:1px solid #dce8f7;margin-bottom:1.1rem}.lesson-section h3{font-size:1.05rem;color:#184a88;font-weight:750}.mini{border:1px solid #d5e5fa;background:#fafdff;border-radius:13px;padding:1.15rem;height:100%}.mini p:last-child{margin-bottom:0}.note{background:#eff6ff;border-left:4px solid #2475c9;padding:1rem 1.1rem;border-radius:9px}.figure-panel{border:1px solid #cbdaf0;border-radius:13px;overflow:hidden;background:#fff}.figure-open{position:relative;display:block;width:100%;background:#fff;border:0;padding:0;cursor:zoom-in}.figure-open img{display:block}.zoom-hint{position:absolute;bottom:12px;right:12px;background:#102f60ed;color:#fff;padding:.45rem .8rem;border-radius:99px;font-size:.84rem}.step{width:31px;height:31px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#145fbb;color:#fff;font-weight:800;flex-shrink:0}.node{min-height:125px}.lesson-section pre:not(.src-pre){background:#f1f6fd;padding:1rem;border-radius:11px;overflow-x:auto;font-size:.84rem}.flow-steps li{margin:0 0 .85rem}.source-box{border:1px solid #244d82;border-radius:12px;overflow:hidden}.source-head{background:#123967;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:.65rem .9rem}.source-box pre{background:#07182d;color:#d4e8ff;padding:1rem .5rem;overflow:auto;max-height:700px;margin:0;font:12.5px/1.65 Menlo,Consolas,monospace}.src-line{display:flex;white-space:pre;min-width:max-content}.ln{width:47px;flex-shrink:0;text-align:right;padding-right:12px;margin-right:13px;color:#7f9dc0;border-right:1px solid #325076;user-select:none}.lc{white-space:pre}.modal-img-viewport{height:calc(100vh - 165px);overflow:auto;background:#e5ebf3;cursor:grab;text-align:center}.modal-img-viewport img{max-width:none;display:block;margin:auto;transform-origin:top left}.modal-header,.modal-footer{background:#fff}.zoom-buttons{display:flex;gap:.4rem;flex-wrap:wrap}.modal-dialog.fullscreen{max-width:100vw;margin:0}.modal-content.fullscreen{height:100vh;border-radius:0}.small-link{color:#a6d5ff}
+
+/* Readable Python source panels: isolated from the general lesson <pre> rule. */
+.lesson-section .source-box pre.src-pre {
+  background: #101d33;
+  color: #e4efff;
+  padding: 0.85rem 0.5rem;
+  margin: 0;
+  max-height: 700px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.75;
+  border-radius: 0;
+  tab-size: 4;
+}
+.lesson-section .source-box pre.src-pre code,
+.lesson-section .source-box pre.src-pre .lc { color: #e4efff; font-family: inherit; font-size: inherit; font-weight: inherit; }
+.lesson-section .source-box pre.src-pre .ln { color: #93b4da; border-right-color: #39546f; }
+.lesson-section .source-box pre.src-pre .src-line { min-height: 1.75em; }
+</style>
+<div class="lesson-page"><header class="hero"><div class="container-xxl"><div class="crumb mb-2"><i class="bi bi-diagram-3 me-2"></i>Python Code Walkthrough · Engine Layer 03</div><h1>LangGraph: The Shared AI Workforce Execution Graph</h1><p class="mb-0">A source-grounded exploration of <code>engine/graph.py</code>: employee-scoped tools, Claude reasoning, deterministic business policy, human-in-the-loop approvals, persistent checkpoints and auditable ERP operations.</p></div></header>
+<div class="lesson-shell"><div class="row g-4"><aside class="col-lg-3 col-xl-2"><div class="side"><div class="fw-bold text-primary mb-2"><i class="bi bi-list-ul me-2"></i>Lesson contents</div><nav class="nav flex-column"><a class="nav-link" href="#purpose">01 · Purpose</a><a class="nav-link" href="#architecture">02 · Infographic</a><a class="nav-link" href="#dependencies">03 · Dependencies</a><a class="nav-link" href="#state">04 · RunState & RunContext</a><a class="nav-link" href="#llm">05 · Model and tools</a><a class="nav-link" href="#nodes">06 · Ten graph nodes</a><a class="nav-link" href="#routing">07 · Routes and edges</a><a class="nav-link" href="#governance">08 · Policy and approval</a><a class="nav-link" href="#checkpoint">09 · Checkpoints and resume</a><a class="nav-link" href="#rex">10 · Rex example</a><a class="nav-link" href="#security">11 · Enterprise safeguards</a><a class="nav-link" href="#source">12 · Complete source</a></nav></div></aside><main class="col-lg-9 col-xl-10"><section id="purpose" class="lesson-section"><h2>1. Purpose and enterprise design</h2><p><code>engine/graph.py</code> defines a <strong>single governed LangGraph workflow reused by all eight AI employees</strong>. It separates model-driven investigation from deterministic policy and ERP writes. The graph itself is created by <code>build_graph(rc)</code>; <code>runner.py</code> compiles it with a MySQL checkpointer for each run.</p><div class="row g-3"><div class="col-md-4"><div class="mini"><h3><i class="bi bi-robot"></i> AI decides what to investigate</h3><p>Claude receives only an employee-specific read-tool allowlist and the <code>submit_proposal</code> tool.</p></div></div><div class="col-md-4"><div class="mini"><h3><i class="bi bi-shield-check"></i> Code decides what may happen</h3><p><code>employee.plan()</code> evaluates the proposal against facts and determines <code>AUTO</code>, <code>APPROVAL</code> or <code>SKIP</code>.</p></div></div><div class="col-md-4"><div class="mini"><h3><i class="bi bi-database"></i> MySQL preserves accountability</h3><p>Store records facts, tool calls, token costs, approvals, actions and outcomes; LangGraph checkpoints support resumption.</p></div></div></div></section><section id="architecture" class="lesson-section"><h2>2. Architecture infographic — zoomable</h2><p>Follow the horizontally layered sequence, from the Run Now or scheduler entry point, through reasoning, policy, human approvals, and reporting.</p><div class="figure-panel"><button type="button" class="figure-open" data-bs-toggle="modal" data-bs-target="#diagramModal" title="Open zoomable architecture diagram"><img th:src="@{/img/engine-03.png}" src="/img/engine-03.png" alt="AI Workforce engine graph workflow architecture and runtime connections" class="img-fluid w-100"><span class="zoom-hint"><i class="bi bi-zoom-in"></i> Click to zoom and pan</span></button></div><p class="small text-muted mt-2">The illustration summarizes responsibilities. The actual source below is the authoritative reference for graph routes, interrupt behavior and policy handling.</p></section><section id="dependencies" class="lesson-section"><h2>3. Dependency map — lowest to highest</h2><div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Layer</th><th>Module</th><th>What the graph needs</th></tr></thead><tbody><tr><td>Employee contract</td><td><code>employees/base.py</code></td><td><code>Employee</code>, <code>Facts</code>, <code>PlannedAction</code>, <code>ActionResult</code>, and autonomy constants</td></tr><tr><td>Tools</td><td><code>platform/tools.py</code></td><td><code>ToolSpec</code> and employee-scoped <code>ToolContext</code></td></tr><tr><td>Execution boundary</td><td><code>engine/executor.py</code></td><td><code>run_tool()</code> runs model-requested read tools and shapes results</td></tr><tr><td>Persistence</td><td><code>engine/store.py</code></td><td><code>Store</code> records runs, steps, tool calls, approvals and actions</td></tr><tr><td>Cost management</td><td><code>engine/usage.py</code></td><td><code>Usage.from_message()</code> and <code>cost(cfg)</code></td></tr><tr><td>Workflow</td><td><code>engine/graph.py</code></td><td>Assembles the LangGraph nodes and route conditions</td></tr><tr><td>Lifecycle</td><td><code>engine/runner.py</code></td><td>Creates <code>RunContext</code>, compiles graph, installs MySQL checkpointer, invokes/resumes it</td></tr><tr><td>Autonomy</td><td><code>engine/scheduler.py</code></td><td>Starts runs on cron and watches; manages escalation, expiry and sweeps</td></tr></tbody></table></div></section><section id="state" class="lesson-section"><h2>4. RunState and RunContext — two different objects</h2><div class="row g-3"><div class="col-lg-6"><div class="mini"><h3><code>RunState</code> — evolving graph state</h3><p>A <code>TypedDict(total=False)</code> with <code>messages</code>, <code>rounds</code>, <code>facts</code>, <code>proposal</code>, <code>actions</code>, <code>nudged</code>, <code>outcome</code>. LangGraph merges message updates using <code>Annotated[..., add_messages]</code>.</p><pre><code class="language-python">class RunState(TypedDict, total=False):
+    messages: Annotated[list[AnyMessage], add_messages]
+    rounds: int
+    facts: dict
+    proposal: dict | None
+    actions: list[dict]
+    nudged: bool
+    outcome: str</code></pre></div></div><div class="col-lg-6"><div class="mini"><h3><code>RunContext</code> — execution dependencies</h3><p>A dataclass holding the fixed run identity and dependencies, including <code>employee</code>, <code>store</code>, <code>model</code>, <code>tool_ctx</code>, <code>exec_ctx</code>, <code>trigger</code> and <code>today</code>.</p><pre><code class="language-python">@dataclass
+class RunContext:
+    run_id: int
+    employee: Employee
+    cfg: Any
+    store: Store
+    model: Any
+    tool_ctx: ToolContext
+    exec_ctx: ExecContext
+    trigger: str
+    today: date</code></pre></div></div></div><p class="mt-3"><strong>Distinction:</strong> <code>RunState</code> changes as nodes execute and is checkpointed; <code>RunContext</code> supplies dependencies to the closures inside <code>build_graph()</code> and is reconstructed when resuming.</p></section><section id="llm" class="lesson-section"><h2>5. Model configuration, allowed tools and prompts</h2><div class="row g-3"><div class="col-lg-6"><div class="mini"><h3>Employee-specific model tools</h3><pre><code class="language-python">allowed = {t.name: t for t in e.toolbox.list()}
+schemas = anthropic_tools(
+    e.toolbox.list(), e, cfg.ANTHROPIC_PROMPT_CACHE
+)
+bound = rc.model.bind_tools(schemas)
+forced = rc.model.bind_tools(
+    schemas, tool_choice=PROPOSAL_TOOL
+)</code></pre><p>Every employee gets its own Toolbox. The schema list also contains the virtual <code>submit_proposal</code> tool, whose input schema comes from <code>employee.proposal_schema</code>.</p></div></div><div class="col-lg-6"><div class="mini"><h3>System prompt and usage reporting</h3><p><code>system_message()</code> combines the employee's <code>prompt.md</code>, common <code>WORKFORCE_RULES</code>, and run-specific date, trigger and ID. Optional Anthropic prompt-cache markers are applied to stable content.</p><p><code>agent()</code> streams Claude responses, assembles chunks into one message, extracts <code>Usage</code>, calculates cost, and calls <code>store.usage(...)</code>.</p></div></div></div><p class="note">The model can request the registered read tools and <code>submit_proposal</code>. An ERP write is never exposed as a model tool; writes enter through deterministic employee execution after policy evaluation.</p></section><section id="nodes" class="lesson-section"><h2>6. All ten LangGraph nodes — in execution order</h2><div class="row g-3"><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">1</span><h3 class="mb-0"><code>prepare</code></h3></div><p>Calls <code>employee.prepare(tool_ctx)</code> (or uses watch-supplied facts), stores the facts, updates the worklist fingerprint and skips directly to report when empty.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">2</span><h3 class="mb-0"><code>agent</code></h3></div><p>Builds system+conversation messages, calls Claude, tracks token usage and logs the response. Routes to tools if tool calls exist.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">3</span><h3 class="mb-0"><code>nudge</code></h3></div><p>If Claude responds with prose instead of a tool call, gives one correction telling it to call <code>submit_proposal</code>. If needed, proceeds to policy without a proposal.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">4</span><h3 class="mb-0"><code>tools</code></h3></div><p>Intercepts <code>submit_proposal</code>; every other requested tool runs through <code>executor.run_tool()</code> with the employee allowlist and <code>ToolContext</code>. Records tool outcomes.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">5</span><h3 class="mb-0"><code>plan</code></h3></div><p>Calls <code>employee.plan(tool_ctx, facts, proposal)</code>. Deterministic code produces <code>PlannedAction</code> objects with <code>AUTO</code>, <code>APPROVAL</code> or <code>SKIP</code>.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">6</span><h3 class="mb-0"><code>execute_auto</code></h3></div><p>Executes <code>AUTO</code> actions using the employee executor. Records SKIP actions without performing ERP writes.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">7</span><h3 class="mb-0"><code>request_approvals</code></h3></div><p>Creates database approval records for <code>APPROVAL</code> actions; sets the run to <code>WAITING_APPROVAL</code> when necessary.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">8</span><h3 class="mb-0"><code>await_approval</code></h3></div><p>Calls <code>interrupt(...)</code>. The graph pauses at a checkpoint until resumed; the approved/rejected/expired outcome is stored separately.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">9</span><h3 class="mb-0"><code>apply_decisions</code></h3></div><p>Reads approval decisions. Approved actions use any valid edited payload then execute; rejected/expired actions are recorded as not carried out. Repeats waiting if needed.</p></div></div><div class="col-md-6"><div class="mini node"><div class="d-flex align-items-center gap-2 mb-2"><span class="step">10</span><h3 class="mb-0"><code>report</code></h3></div><p>Creates final run summary and status (<code>NOTHING_TO_DO</code> or <code>COMPLETED</code>), records counts, refreshes worklist fingerprint and reaches END.</p></div></div></div></section><section id="routing" class="lesson-section"><h2>7. Conditional transitions and complete graph edges</h2><pre><code class="language-python">START → prepare
+prepare → (facts.empty ? report : agent)
+agent → (tool_calls ? tools : (nudged ? plan : nudge))
+nudge → agent
+tools → (proposal received ? plan : agent)
+plan → execute_auto → request_approvals
+request_approvals → (pending ? await_approval : report)
+await_approval → apply_decisions
+apply_decisions → (pending ? await_approval : report)
+report → END</code></pre><p><strong>Two loops:</strong> <code>agent ↔ tools</code> is the investigation loop; <code>await_approval ↔ apply_decisions</code> handles approvals that arrive over time. The no-work path goes directly from <code>prepare</code> to <code>report</code>.</p></section><section id="governance" class="lesson-section"><h2>8. Governance — AUTO / APPROVAL / SKIP</h2><div class="row g-3"><div class="col-md-4"><div class="mini"><h3 class="text-success">AUTO</h3><p>Deterministic <code>plan()</code> allows the action. <code>execute_auto()</code> calls the employee's <code>execute()</code> only after writing an action record.</p></div></div><div class="col-md-4"><div class="mini"><h3 class="text-warning-emphasis">APPROVAL</h3><p><code>Store.create_approval()</code> creates a human work item. <code>interrupt()</code> suspends the graph until a decision is recorded and the run resumes.</p></div></div><div class="col-md-4"><div class="mini"><h3 class="text-secondary">SKIP</h3><p>The proposal is rejected or intentionally left unexecuted by deterministic policy. An action record is made without performing an ERP write.</p></div></div></div><div class="note mt-3"><strong>Idempotency safeguard:</strong> <code>carry_out()</code> checks for existing action records before calling <code>employee.execute()</code>. If an action was already marked EXECUTING when a process stopped, the code records failure and requires ERP verification instead of blindly retrying the write.</div></section><section id="checkpoint" class="lesson-section"><h2>9. MySQL checkpoints and human-in-the-loop resumption</h2><p><code>graph.py</code> calls <code>interrupt({"run_id": ..., "pending": ...})</code>. The <strong>runner</strong>, not the graph module, supplies <code>PyMySQLSaver</code> during <code>build_graph(rc).compile(checkpointer=saver)</code> and configures the per-run <code>thread_id</code>. On resume, <code>Engine.resume()</code> submits a LangGraph <code>Command(resume=...)</code>.</p><div class="row g-3"><div class="col-lg-6"><div class="mini"><h3>Workflow checkpoint</h3><p>LangGraph persists state and control position, allowing a run to resume after waiting minutes or days for a manager.</p></div></div><div class="col-lg-6"><div class="mini"><h3>Business audit records</h3><p><code>Store</code> writes relational records for approval decisions, executed actions, tool calls, usage charges, and final summaries. These are separate from checkpoint state.</p></div></div></div><p class="mt-3">The Scheduler also supports approval escalation, expiry, and sweeping decisions that were persisted but not yet applied. A per-run MySQL named lock in <code>runner.py</code> prevents competing processes from advancing the same run simultaneously.</p></section><section id="rex" class="lesson-section"><h2>10. Worked example — Rex replenishment</h2><ol class="flow-steps"><li>Rex's inventory watch detects a changed below-reorder worklist and calls <code>Engine.start("replenisher", "WATCH", ...)</code> with precomputed Facts.</li><li><code>prepare</code> saves Rex's Facts describing uncovered stock requirements; empty worklists terminate early.</li><li>Claude reads <code>employees/replenisher/prompt.md</code> and investigates allowed <code>stock_on_hand</code>, <code>price_history</code>, <code>upcoming_race_meetings</code>, and related lookups.</li><li>The model calls <code>submit_proposal</code> with requisition items, quantities and reasons.</li><li>Rex's deterministic <code>plan()</code> checks item eligibility, quantity caps, cost tolerance, and the configured approval limit (default $750).</li><li>Qualifying AUTO requisitions are posted via Rex's authenticated Procurement client. Out-of-policy proposals enter the buyer approval workflow; the graph pauses and resumes after a decision.</li><li><code>report</code> persists the run summary, action statuses and errors, while prior steps recorded LLM spend and tool audit records.</li></ol><p class="text-muted small">Rex is one concrete implementation. Nova, Lena, Ava, Theo, Iris, Felix and Cleo reuse the same graph with different Employee hooks, Toolbox instances, policies and service identities.</p></section><section id="security" class="lesson-section"><h2>11. Important security and production considerations</h2><div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Concern</th><th>Current design / boundary</th></tr></thead><tbody><tr><td>Least privilege</td><td>Each employee has its own Toolbox and Keycloak client-credentials identity, supplied through <code>Platform.api_for()</code>.</td></tr><tr><td>Read vs write</td><td>Claude can select read tools and <code>submit_proposal</code>; only employee <code>execute()</code> issues governed business writes.</td></tr><tr><td>Approval editing</td><td>The web layer and employee <code>apply_edits()</code> validate human edits; on resume <code>apply_decisions()</code> uses the stored edited payload.</td></tr><tr><td>LLM spending</td><td>Each reasoning round calculates and records token spend; <code>MAX_TOOL_ROUNDS</code> limits investigative rounds.</td></tr><tr><td>Recovery</td><td>MySQL checkpointing resumes paused runs; already-begun writes are not blindly repeated.</td></tr><tr><td>ERP authorization</td><td>Read-tool scope is not a substitute for backend authorization. ERP endpoints must enforce service-account roles independently.</td></tr></tbody></table></div></section><section id="source" class="lesson-section"><h2>12. Complete Python source — line numbered</h2><p>The complete uploaded <code>workforce/engine/graph.py</code> appears below, followed by the engine package initializer. The code is for self-study, alongside the architectural explanations above.</p><div class="source-box"><div class="source-head"><strong><i class="bi bi-file-earmark-code me-2"></i>graph.py — 336 lines</strong><button class="btn btn-sm btn-outline-light" onclick="copySource('graphSource')"><i class="bi bi-clipboard"></i> Copy source</button></div><pre id="graphSource" class="src-pre" th:inline="none"><code class="language-python"><span class="src-line"><span class="ln">001</span><span class="lc">&quot;&quot;&quot;The graph every AI employee runs on (one LangGraph thread per run, checkpointed in MySQL):</span></span>
+<span class="src-line"><span class="ln">002</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">003</span><span class="lc">    START -&gt; prepare --(nothing to do)--------------------------------------------------------&gt; report -&gt; END</span></span>
+<span class="src-line"><span class="ln">004</span><span class="lc">                |</span></span>
+<span class="src-line"><span class="ln">005</span><span class="lc">                v</span></span>
+<span class="src-line"><span class="ln">006</span><span class="lc">              agent &lt;-&gt; tools          Claude investigates with the employee&#x27;s READ tools, then calls submit_proposal</span></span>
+<span class="src-line"><span class="ln">007</span><span class="lc">                |  (no tool call: one nudge, then plan without a proposal)</span></span>
+<span class="src-line"><span class="ln">008</span><span class="lc">                v</span></span>
+<span class="src-line"><span class="ln">009</span><span class="lc">              plan                     deterministic policy: AUTO / APPROVAL / SKIP for every proposed action</span></span>
+<span class="src-line"><span class="ln">010</span><span class="lc">                v</span></span>
+<span class="src-line"><span class="ln">011</span><span class="lc">              execute_auto             AUTO actions -&gt; the ERP, as the employee&#x27;s service account</span></span>
+<span class="src-line"><span class="ln">012</span><span class="lc">                v</span></span>
+<span class="src-line"><span class="ln">013</span><span class="lc">              request_approvals --(none)-------------------------------------------------------&gt; report</span></span>
+<span class="src-line"><span class="ln">014</span><span class="lc">                v</span></span>
+<span class="src-line"><span class="ln">015</span><span class="lc">              await_approval  &lt;-----+  interrupt(): the thread is saved in MySQL and the run is paused - minutes or</span></span>
+<span class="src-line"><span class="ln">016</span><span class="lc">                v                   |  days - until a person decides in the inbox (or the approval expires)</span></span>
+<span class="src-line"><span class="ln">017</span><span class="lc">              apply_decisions ------+  approved -&gt; ERP (with the approver&#x27;s edits); rejected / expired -&gt; recorded</span></span>
+<span class="src-line"><span class="ln">018</span><span class="lc">                v   (all decided)</span></span>
+<span class="src-line"><span class="ln">019</span><span class="lc">              report -&gt; END</span></span>
+<span class="src-line"><span class="ln">020</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">021</span><span class="lc">The model only ever sees read tools plus submit_proposal. Nothing it says reaches the ERP except through plan() (code)</span></span>
+<span class="src-line"><span class="ln">022</span><span class="lc">and execute() (code), and anything the policy reserves for a person waits at await_approval.</span></span>
+<span class="src-line"><span class="ln">023</span><span class="lc">&quot;&quot;&quot;</span></span>
+<span class="src-line"><span class="ln">024</span><span class="lc">from __future__ import annotations</span></span>
+<span class="src-line"><span class="ln">025</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">026</span><span class="lc">import json</span></span>
+<span class="src-line"><span class="ln">027</span><span class="lc">import logging</span></span>
+<span class="src-line"><span class="ln">028</span><span class="lc">import time</span></span>
+<span class="src-line"><span class="ln">029</span><span class="lc">from dataclasses import dataclass</span></span>
+<span class="src-line"><span class="ln">030</span><span class="lc">from datetime import date</span></span>
+<span class="src-line"><span class="ln">031</span><span class="lc">from typing import Annotated, Any, TypedDict</span></span>
+<span class="src-line"><span class="ln">032</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">033</span><span class="lc">from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage, message_chunk_to_message</span></span>
+<span class="src-line"><span class="ln">034</span><span class="lc">from langgraph.graph import END, START, StateGraph</span></span>
+<span class="src-line"><span class="ln">035</span><span class="lc">from langgraph.graph.message import add_messages</span></span>
+<span class="src-line"><span class="ln">036</span><span class="lc">from langgraph.types import interrupt</span></span>
+<span class="src-line"><span class="ln">037</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">038</span><span class="lc">from ..db import to_json</span></span>
+<span class="src-line"><span class="ln">039</span><span class="lc">from ..employees.base import APPROVAL, AUTO, SKIP, ActionResult, Employee, ExecContext, Facts, PlannedAction</span></span>
+<span class="src-line"><span class="ln">040</span><span class="lc">from ..platform.tools import ToolContext, ToolSpec</span></span>
+<span class="src-line"><span class="ln">041</span><span class="lc">from .executor import run_tool</span></span>
+<span class="src-line"><span class="ln">042</span><span class="lc">from .store import Store, utcnow</span></span>
+<span class="src-line"><span class="ln">043</span><span class="lc">from .usage import Usage</span></span>
+<span class="src-line"><span class="ln">044</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">045</span><span class="lc">log = logging.getLogger(__name__)</span></span>
+<span class="src-line"><span class="ln">046</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">047</span><span class="lc">EPHEMERAL = {&quot;type&quot;: &quot;ephemeral&quot;}</span></span>
+<span class="src-line"><span class="ln">048</span><span class="lc">PROPOSAL_TOOL = &quot;submit_proposal&quot;</span></span>
+<span class="src-line"><span class="ln">049</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">050</span><span class="lc">WORKFORCE_RULES = &quot;&quot;&quot;</span></span>
+<span class="src-line"><span class="ln">051</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">052</span><span class="lc">## How you work (all AI employees of the Rollingstone Turf Club)</span></span>
+<span class="src-line"><span class="ln">053</span><span class="lc">- You are a digital employee with your own Keycloak service account. Every lookup you make is recorded, and every</span></span>
+<span class="src-line"><span class="ln">054</span><span class="lc">  change to the ERP is made by the workforce engine after its policy - and, where required, a person - approves it.</span></span>
+<span class="src-line"><span class="ln">055</span><span class="lc">- Use only your tools. Never guess figures: every number you use must come from the worklist or a tool result.</span></span>
+<span class="src-line"><span class="ln">056</span><span class="lc">- Be efficient: a handful of well-chosen lookups, not every lookup for every row.</span></span>
+<span class="src-line"><span class="ln">057</span><span class="lc">- Finish by calling submit_proposal exactly once. Its text is read by the person who approves your work, so write it</span></span>
+<span class="src-line"><span class="ln">058</span><span class="lc">  for them: concrete, short, no markdown.</span></span>
+<span class="src-line"><span class="ln">059</span><span class="lc">&quot;&quot;&quot;</span></span>
+<span class="src-line"><span class="ln">060</span><span class="lc">BUDGET_NOTE = &quot;You have used every lookup allowed for this run. Call submit_proposal now with what you have.&quot;</span></span>
+<span class="src-line"><span class="ln">061</span><span class="lc">NUDGE = &quot;You answered in text. Call submit_proposal now with your proposal - the text answer is not used.&quot;</span></span>
+<span class="src-line"><span class="ln">062</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">063</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">064</span><span class="lc">class RunState(TypedDict, total=False):</span></span>
+<span class="src-line"><span class="ln">065</span><span class="lc">    messages: Annotated[list[AnyMessage], add_messages]</span></span>
+<span class="src-line"><span class="ln">066</span><span class="lc">    rounds: int</span></span>
+<span class="src-line"><span class="ln">067</span><span class="lc">    facts: dict</span></span>
+<span class="src-line"><span class="ln">068</span><span class="lc">    proposal: dict | None</span></span>
+<span class="src-line"><span class="ln">069</span><span class="lc">    actions: list[dict]</span></span>
+<span class="src-line"><span class="ln">070</span><span class="lc">    nudged: bool</span></span>
+<span class="src-line"><span class="ln">071</span><span class="lc">    outcome: str</span></span>
+<span class="src-line"><span class="ln">072</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">073</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">074</span><span class="lc">@dataclass</span></span>
+<span class="src-line"><span class="ln">075</span><span class="lc">class RunContext:</span></span>
+<span class="src-line"><span class="ln">076</span><span class="lc">    run_id: int</span></span>
+<span class="src-line"><span class="ln">077</span><span class="lc">    employee: Employee</span></span>
+<span class="src-line"><span class="ln">078</span><span class="lc">    cfg: Any</span></span>
+<span class="src-line"><span class="ln">079</span><span class="lc">    store: Store</span></span>
+<span class="src-line"><span class="ln">080</span><span class="lc">    model: Any</span></span>
+<span class="src-line"><span class="ln">081</span><span class="lc">    tool_ctx: ToolContext</span></span>
+<span class="src-line"><span class="ln">082</span><span class="lc">    exec_ctx: ExecContext</span></span>
+<span class="src-line"><span class="ln">083</span><span class="lc">    trigger: str</span></span>
+<span class="src-line"><span class="ln">084</span><span class="lc">    today: date</span></span>
+<span class="src-line"><span class="ln">085</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">086</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">087</span><span class="lc">def proposal_spec(employee: Employee) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">088</span><span class="lc">    return {&quot;name&quot;: PROPOSAL_TOOL,</span></span>
+<span class="src-line"><span class="ln">089</span><span class="lc">            &quot;description&quot;: &quot;Submit your finished proposal for this run. Call it exactly once, at the end. The workforce &quot;</span></span>
+<span class="src-line"><span class="ln">090</span><span class="lc">                           &quot;policy checks it and carries it out, or sends it to a person for approval.&quot;,</span></span>
+<span class="src-line"><span class="ln">091</span><span class="lc">            &quot;input_schema&quot;: employee.proposal_schema}</span></span>
+<span class="src-line"><span class="ln">092</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">093</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">094</span><span class="lc">def anthropic_tools(tools: list[ToolSpec], employee: Employee, cache: bool) -&gt; list[dict[str, Any]]:</span></span>
+<span class="src-line"><span class="ln">095</span><span class="lc">    schemas = [t.anthropic_schema() for t in sorted(tools, key=lambda t: t.name)] + [proposal_spec(employee)]</span></span>
+<span class="src-line"><span class="ln">096</span><span class="lc">    if cache:</span></span>
+<span class="src-line"><span class="ln">097</span><span class="lc">        schemas[-1] = {**schemas[-1], &quot;cache_control&quot;: EPHEMERAL}</span></span>
+<span class="src-line"><span class="ln">098</span><span class="lc">    return schemas</span></span>
+<span class="src-line"><span class="ln">099</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">100</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">101</span><span class="lc">def system_message(rc: RunContext, budget_spent: bool) -&gt; SystemMessage:</span></span>
+<span class="src-line"><span class="ln">102</span><span class="lc">    stable = {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: rc.employee.prompt.strip() + WORKFORCE_RULES}</span></span>
+<span class="src-line"><span class="ln">103</span><span class="lc">    if rc.cfg.ANTHROPIC_PROMPT_CACHE:</span></span>
+<span class="src-line"><span class="ln">104</span><span class="lc">        stable[&quot;cache_control&quot;] = EPHEMERAL</span></span>
+<span class="src-line"><span class="ln">105</span><span class="lc">    tail = (f&quot;Today is {rc.today.isoformat()} ({rc.cfg.CLUB_TIMEZONE}). This is run #{rc.run_id} of &quot;</span></span>
+<span class="src-line"><span class="ln">106</span><span class="lc">            f&quot;{rc.employee.name}, the {rc.employee.title}, started by {rc.trigger}.&quot;)</span></span>
+<span class="src-line"><span class="ln">107</span><span class="lc">    if budget_spent:</span></span>
+<span class="src-line"><span class="ln">108</span><span class="lc">        tail += &quot;\n\n&quot; + BUDGET_NOTE</span></span>
+<span class="src-line"><span class="ln">109</span><span class="lc">    return SystemMessage(content=[stable, {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: tail}])</span></span>
+<span class="src-line"><span class="ln">110</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">111</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">112</span><span class="lc">def plain(value: Any) -&gt; Any:</span></span>
+<span class="src-line"><span class="ln">113</span><span class="lc">    &quot;&quot;&quot;JSON round trip: Decimals and dates become plain JSON so the checkpoint and the audit hold the same values.&quot;&quot;&quot;</span></span>
+<span class="src-line"><span class="ln">114</span><span class="lc">    return json.loads(to_json(value))</span></span>
+<span class="src-line"><span class="ln">115</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">116</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">117</span><span class="lc">def build_graph(rc: RunContext) -&gt; StateGraph:</span></span>
+<span class="src-line"><span class="ln">118</span><span class="lc">    e, store, cfg = rc.employee, rc.store, rc.cfg</span></span>
+<span class="src-line"><span class="ln">119</span><span class="lc">    allowed = {t.name: t for t in e.toolbox.list()}</span></span>
+<span class="src-line"><span class="ln">120</span><span class="lc">    schemas = anthropic_tools(e.toolbox.list(), e, cfg.ANTHROPIC_PROMPT_CACHE)</span></span>
+<span class="src-line"><span class="ln">121</span><span class="lc">    bound = rc.model.bind_tools(schemas)</span></span>
+<span class="src-line"><span class="ln">122</span><span class="lc">    forced = rc.model.bind_tools(schemas, tool_choice=PROPOSAL_TOOL)</span></span>
+<span class="src-line"><span class="ln">123</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">124</span><span class="lc">    # ------------------------------------------------------------------ prepare</span></span>
+<span class="src-line"><span class="ln">125</span><span class="lc">    def prepare(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">126</span><span class="lc">        if state.get(&quot;facts&quot;):</span></span>
+<span class="src-line"><span class="ln">127</span><span class="lc">            facts = Facts.from_dict(state[&quot;facts&quot;])        # computed by the watch trigger that started this run</span></span>
+<span class="src-line"><span class="ln">128</span><span class="lc">        else:</span></span>
+<span class="src-line"><span class="ln">129</span><span class="lc">            facts = e.prepare(rc.tool_ctx)</span></span>
+<span class="src-line"><span class="ln">130</span><span class="lc">        data = plain(facts.to_dict())</span></span>
+<span class="src-line"><span class="ln">131</span><span class="lc">        store.set_run(rc.run_id, facts_json=to_json(data))</span></span>
+<span class="src-line"><span class="ln">132</span><span class="lc">        if facts.fingerprint is not None:   # the watch only starts a new run when the worklist changes from this one</span></span>
+<span class="src-line"><span class="ln">133</span><span class="lc">            store.set_fingerprint(e.code, facts.fingerprint)</span></span>
+<span class="src-line"><span class="ln">134</span><span class="lc">        store.step(rc.run_id, &quot;prepare&quot;, facts.headline or &quot;Worklist prepared&quot;)</span></span>
+<span class="src-line"><span class="ln">135</span><span class="lc">        if facts.empty:</span></span>
+<span class="src-line"><span class="ln">136</span><span class="lc">            return {&quot;facts&quot;: data, &quot;outcome&quot;: &quot;NOTHING_TO_DO&quot;, &quot;rounds&quot;: 0}</span></span>
+<span class="src-line"><span class="ln">137</span><span class="lc">        task = (f&quot;WORKLIST for {rc.today.isoformat()} (JSON):\n{json.dumps(data[&#x27;data&#x27;], ensure_ascii=False)}\n\n&quot;</span></span>
+<span class="src-line"><span class="ln">138</span><span class="lc">                f&quot;Investigate what you need with your tools, then call {PROPOSAL_TOOL}.&quot;)</span></span>
+<span class="src-line"><span class="ln">139</span><span class="lc">        return {&quot;facts&quot;: data, &quot;messages&quot;: [HumanMessage(content=task)], &quot;rounds&quot;: 0, &quot;nudged&quot;: False}</span></span>
+<span class="src-line"><span class="ln">140</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">141</span><span class="lc">    # ------------------------------------------------------------------ agent / tools loop</span></span>
+<span class="src-line"><span class="ln">142</span><span class="lc">    def agent(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">143</span><span class="lc">        rounds = state.get(&quot;rounds&quot;, 0)</span></span>
+<span class="src-line"><span class="ln">144</span><span class="lc">        budget_spent = rounds &gt;= cfg.MAX_TOOL_ROUNDS</span></span>
+<span class="src-line"><span class="ln">145</span><span class="lc">        model = forced if (budget_spent or state.get(&quot;nudged&quot;)) else bound</span></span>
+<span class="src-line"><span class="ln">146</span><span class="lc">        messages = [system_message(rc, budget_spent), *state[&quot;messages&quot;]]</span></span>
+<span class="src-line"><span class="ln">147</span><span class="lc">        started = time.monotonic()</span></span>
+<span class="src-line"><span class="ln">148</span><span class="lc">        merged = None</span></span>
+<span class="src-line"><span class="ln">149</span><span class="lc">        for chunk in model.stream(messages):</span></span>
+<span class="src-line"><span class="ln">150</span><span class="lc">            merged = chunk if merged is None else merged + chunk</span></span>
+<span class="src-line"><span class="ln">151</span><span class="lc">        if merged is None:</span></span>
+<span class="src-line"><span class="ln">152</span><span class="lc">            raise RuntimeError(&quot;The model returned an empty stream&quot;)</span></span>
+<span class="src-line"><span class="ln">153</span><span class="lc">        message = message_chunk_to_message(merged)</span></span>
+<span class="src-line"><span class="ln">154</span><span class="lc">        usage = Usage.from_message(message)</span></span>
+<span class="src-line"><span class="ln">155</span><span class="lc">        meta = getattr(message, &quot;response_metadata&quot;, {}) or {}</span></span>
+<span class="src-line"><span class="ln">156</span><span class="lc">        store.usage(rc.run_id, e.code, cfg.ANTHROPIC_MODEL, rounds + 1, usage, usage.cost(cfg), meta.get(&quot;stop_reason&quot;),</span></span>
+<span class="src-line"><span class="ln">157</span><span class="lc">                    message.id, int((time.monotonic() - started) * 1000))</span></span>
+<span class="src-line"><span class="ln">158</span><span class="lc">        names = [c[&quot;name&quot;] for c in message.tool_calls]</span></span>
+<span class="src-line"><span class="ln">159</span><span class="lc">        store.step(rc.run_id, &quot;agent&quot;, f&quot;Claude round {rounds + 1}: &quot; + (&quot;, &quot;.join(names) if names else &quot;answered in text&quot;),</span></span>
+<span class="src-line"><span class="ln">160</span><span class="lc">                   (message.text or &quot;&quot;).strip()[:2000] or None)</span></span>
+<span class="src-line"><span class="ln">161</span><span class="lc">        return {&quot;messages&quot;: [message]}</span></span>
+<span class="src-line"><span class="ln">162</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">163</span><span class="lc">    def route_agent(state: RunState) -&gt; str:</span></span>
+<span class="src-line"><span class="ln">164</span><span class="lc">        last = state[&quot;messages&quot;][-1]</span></span>
+<span class="src-line"><span class="ln">165</span><span class="lc">        if isinstance(last, AIMessage) and last.tool_calls:</span></span>
+<span class="src-line"><span class="ln">166</span><span class="lc">            return &quot;tools&quot;</span></span>
+<span class="src-line"><span class="ln">167</span><span class="lc">        return &quot;plan&quot; if state.get(&quot;nudged&quot;) else &quot;nudge&quot;</span></span>
+<span class="src-line"><span class="ln">168</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">169</span><span class="lc">    def nudge(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">170</span><span class="lc">        return {&quot;messages&quot;: [HumanMessage(content=NUDGE)], &quot;nudged&quot;: True}</span></span>
+<span class="src-line"><span class="ln">171</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">172</span><span class="lc">    def tools(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">173</span><span class="lc">        last = state[&quot;messages&quot;][-1]</span></span>
+<span class="src-line"><span class="ln">174</span><span class="lc">        rounds = state.get(&quot;rounds&quot;, 0) + 1</span></span>
+<span class="src-line"><span class="ln">175</span><span class="lc">        results, proposal = [], state.get(&quot;proposal&quot;)</span></span>
+<span class="src-line"><span class="ln">176</span><span class="lc">        for call in last.tool_calls:</span></span>
+<span class="src-line"><span class="ln">177</span><span class="lc">            if call[&quot;name&quot;] == PROPOSAL_TOOL:</span></span>
+<span class="src-line"><span class="ln">178</span><span class="lc">                proposal = plain(call.get(&quot;args&quot;) or {})</span></span>
+<span class="src-line"><span class="ln">179</span><span class="lc">                results.append(ToolMessage(content=&quot;Proposal received. Thank you - the workforce policy takes it from here.&quot;,</span></span>
+<span class="src-line"><span class="ln">180</span><span class="lc">                                           tool_call_id=call[&quot;id&quot;], name=PROPOSAL_TOOL))</span></span>
+<span class="src-line"><span class="ln">181</span><span class="lc">                continue</span></span>
+<span class="src-line"><span class="ln">182</span><span class="lc">            outcome = run_tool(call, allowed, rc.tool_ctx)</span></span>
+<span class="src-line"><span class="ln">183</span><span class="lc">            store.tool_call(rc.run_id, rounds, outcome)</span></span>
+<span class="src-line"><span class="ln">184</span><span class="lc">            results.append(ToolMessage(content=outcome.model_text, tool_call_id=call[&quot;id&quot;], name=call[&quot;name&quot;],</span></span>
+<span class="src-line"><span class="ln">185</span><span class="lc">                                       status=&quot;success&quot; if outcome.status == &quot;OK&quot; else &quot;error&quot;))</span></span>
+<span class="src-line"><span class="ln">186</span><span class="lc">        store.set_run(rc.run_id, rounds=rounds)</span></span>
+<span class="src-line"><span class="ln">187</span><span class="lc">        return {&quot;messages&quot;: results, &quot;rounds&quot;: rounds, &quot;proposal&quot;: proposal}</span></span>
+<span class="src-line"><span class="ln">188</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">189</span><span class="lc">    def route_tools(state: RunState) -&gt; str:</span></span>
+<span class="src-line"><span class="ln">190</span><span class="lc">        return &quot;plan&quot; if state.get(&quot;proposal&quot;) is not None else &quot;agent&quot;</span></span>
+<span class="src-line"><span class="ln">191</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">192</span><span class="lc">    # ------------------------------------------------------------------ deterministic policy and execution</span></span>
+<span class="src-line"><span class="ln">193</span><span class="lc">    def plan(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">194</span><span class="lc">        facts = Facts.from_dict(state[&quot;facts&quot;])</span></span>
+<span class="src-line"><span class="ln">195</span><span class="lc">        proposal = state.get(&quot;proposal&quot;)</span></span>
+<span class="src-line"><span class="ln">196</span><span class="lc">        actions = e.plan(rc.tool_ctx, facts, proposal)</span></span>
+<span class="src-line"><span class="ln">197</span><span class="lc">        store.set_run(rc.run_id, proposal_json=to_json(proposal) if proposal is not None else None)</span></span>
+<span class="src-line"><span class="ln">198</span><span class="lc">        counts = {m: sum(1 for a in actions if a.mode == m) for m in (AUTO, APPROVAL, SKIP)}</span></span>
+<span class="src-line"><span class="ln">199</span><span class="lc">        store.step(rc.run_id, &quot;plan&quot;, f&quot;Policy: {counts[AUTO]} automatic, {counts[APPROVAL]} for approval, {counts[SKIP]} skipped&quot;,</span></span>
+<span class="src-line"><span class="ln">200</span><span class="lc">                   &quot;\n&quot;.join(f&quot;[{a.mode}] {a.title}&quot; + (f&quot; - {&#x27;; &#x27;.join(a.reasons)}&quot; if a.reasons else &quot;&quot;) for a in actions)</span></span>
+<span class="src-line"><span class="ln">201</span><span class="lc">                   or (&quot;No proposal from the AI.&quot; if proposal is None else None))</span></span>
+<span class="src-line"><span class="ln">202</span><span class="lc">        return {&quot;actions&quot;: plain([a.to_dict() for a in actions])}</span></span>
+<span class="src-line"><span class="ln">203</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">204</span><span class="lc">    def carry_out(action: PlannedAction, mode: str, approval_id: int | None, approved_by: str | None) -&gt; None:</span></span>
+<span class="src-line"><span class="ln">205</span><span class="lc">        existing = store.action(rc.run_id, action.key)</span></span>
+<span class="src-line"><span class="ln">206</span><span class="lc">        if existing is not None:</span></span>
+<span class="src-line"><span class="ln">207</span><span class="lc">            if existing[&quot;status&quot;] == &quot;EXECUTING&quot;:   # the process stopped during the ERP call: never repeat it blindly</span></span>
+<span class="src-line"><span class="ln">208</span><span class="lc">                store.finish_action(existing[&quot;id&quot;], &quot;FAILED&quot;, None, None,</span></span>
+<span class="src-line"><span class="ln">209</span><span class="lc">                                    &quot;The process stopped during the ERP call - check the ERP before doing this by hand.&quot;)</span></span>
+<span class="src-line"><span class="ln">210</span><span class="lc">            return</span></span>
+<span class="src-line"><span class="ln">211</span><span class="lc">        action_id = store.begin_action(rc.run_id, action.key, approval_id, e.code, e.client_id, action.kind, mode, action.title,</span></span>
+<span class="src-line"><span class="ln">212</span><span class="lc">                                       action.payload, action.amount)</span></span>
+<span class="src-line"><span class="ln">213</span><span class="lc">        if action_id is None:</span></span>
+<span class="src-line"><span class="ln">214</span><span class="lc">            return</span></span>
+<span class="src-line"><span class="ln">215</span><span class="lc">        rc.exec_ctx.approved_by = approved_by</span></span>
+<span class="src-line"><span class="ln">216</span><span class="lc">        try:</span></span>
+<span class="src-line"><span class="ln">217</span><span class="lc">            result = e.execute(rc.exec_ctx, action)</span></span>
+<span class="src-line"><span class="ln">218</span><span class="lc">        except Exception as ex:  # noqa: BLE001 - a failed action is recorded, the run goes on</span></span>
+<span class="src-line"><span class="ln">219</span><span class="lc">            log.exception(&quot;Action %s of run %s failed&quot;, action.key, rc.run_id)</span></span>
+<span class="src-line"><span class="ln">220</span><span class="lc">            result = ActionResult(&quot;FAILED&quot;, error=f&quot;{ex.__class__.__name__}: {ex}&quot;[:1000])</span></span>
+<span class="src-line"><span class="ln">221</span><span class="lc">        store.finish_action(action_id, result.status, result.erp_reference, result.response, result.error)</span></span>
+<span class="src-line"><span class="ln">222</span><span class="lc">        if result.status == &quot;DONE&quot; and result.document:</span></span>
+<span class="src-line"><span class="ln">223</span><span class="lc">            store.document(rc.run_id, action_id, e.code, result.document)</span></span>
+<span class="src-line"><span class="ln">224</span><span class="lc">        store.step(rc.run_id, &quot;execute&quot;, f&quot;{&#x27;Done&#x27; if result.status == &#x27;DONE&#x27; else &#x27;FAILED&#x27;}: {action.title}&quot;,</span></span>
+<span class="src-line"><span class="ln">225</span><span class="lc">                   result.erp_reference if result.status == &quot;DONE&quot; else result.error)</span></span>
+<span class="src-line"><span class="ln">226</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">227</span><span class="lc">    def record_not_done(action: PlannedAction, mode: str, approval_id: int | None, why: str) -&gt; None:</span></span>
+<span class="src-line"><span class="ln">228</span><span class="lc">        if store.action(rc.run_id, action.key) is None:</span></span>
+<span class="src-line"><span class="ln">229</span><span class="lc">            aid = store.begin_action(rc.run_id, action.key, approval_id, e.code, e.client_id, action.kind, mode, action.title,</span></span>
+<span class="src-line"><span class="ln">230</span><span class="lc">                                     action.payload, action.amount, status=&quot;SKIPPED&quot;)</span></span>
+<span class="src-line"><span class="ln">231</span><span class="lc">            if aid is not None:</span></span>
+<span class="src-line"><span class="ln">232</span><span class="lc">                store.step(rc.run_id, &quot;execute&quot;, f&quot;{mode.title()}: {action.title}&quot;, why)</span></span>
+<span class="src-line"><span class="ln">233</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">234</span><span class="lc">    def execute_auto(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">235</span><span class="lc">        for d in state.get(&quot;actions&quot;) or []:</span></span>
+<span class="src-line"><span class="ln">236</span><span class="lc">            a = PlannedAction.from_dict(d)</span></span>
+<span class="src-line"><span class="ln">237</span><span class="lc">            if a.mode == AUTO:</span></span>
+<span class="src-line"><span class="ln">238</span><span class="lc">                carry_out(a, &quot;AUTO&quot;, None, None)</span></span>
+<span class="src-line"><span class="ln">239</span><span class="lc">            elif a.mode == SKIP:</span></span>
+<span class="src-line"><span class="ln">240</span><span class="lc">                record_not_done(a, &quot;SKIPPED&quot;, None, &quot;; &quot;.join(a.reasons) or a.summary)</span></span>
+<span class="src-line"><span class="ln">241</span><span class="lc">        return {}</span></span>
+<span class="src-line"><span class="ln">242</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">243</span><span class="lc">    def refresh_fingerprint() -&gt; None:</span></span>
+<span class="src-line"><span class="ln">244</span><span class="lc">        &quot;&quot;&quot;After acting (or asking), remember the worklist as it is NOW - items the AI deliberately left out stay on it,</span></span>
+<span class="src-line"><span class="ln">245</span><span class="lc">        and the watch must not start a new run for them every few minutes.&quot;&quot;&quot;</span></span>
+<span class="src-line"><span class="ln">246</span><span class="lc">        if not e.watch_interval(cfg):</span></span>
+<span class="src-line"><span class="ln">247</span><span class="lc">            return</span></span>
+<span class="src-line"><span class="ln">248</span><span class="lc">        try:</span></span>
+<span class="src-line"><span class="ln">249</span><span class="lc">            store.set_fingerprint(e.code, e.prepare(rc.tool_ctx).fingerprint or &quot;&quot;)</span></span>
+<span class="src-line"><span class="ln">250</span><span class="lc">        except Exception:  # noqa: BLE001 - only an optimisation of the watch</span></span>
+<span class="src-line"><span class="ln">251</span><span class="lc">            log.warning(&quot;Could not refresh the watch fingerprint of %s&quot;, e.code, exc_info=True)</span></span>
+<span class="src-line"><span class="ln">252</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">253</span><span class="lc">    def request_approvals(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">254</span><span class="lc">        created = 0</span></span>
+<span class="src-line"><span class="ln">255</span><span class="lc">        for d in state.get(&quot;actions&quot;) or []:</span></span>
+<span class="src-line"><span class="ln">256</span><span class="lc">            a = PlannedAction.from_dict(d)</span></span>
+<span class="src-line"><span class="ln">257</span><span class="lc">            if a.mode == APPROVAL:</span></span>
+<span class="src-line"><span class="ln">258</span><span class="lc">                store.create_approval(rc.run_id, e.code, a, e.approver_role, e.escalate_minutes(cfg), e.expire_hours(cfg))</span></span>
+<span class="src-line"><span class="ln">259</span><span class="lc">                created += 1</span></span>
+<span class="src-line"><span class="ln">260</span><span class="lc">        pending = store.pending_of_run(rc.run_id)</span></span>
+<span class="src-line"><span class="ln">261</span><span class="lc">        if pending:</span></span>
+<span class="src-line"><span class="ln">262</span><span class="lc">            store.set_run(rc.run_id, status=&quot;WAITING_APPROVAL&quot;)</span></span>
+<span class="src-line"><span class="ln">263</span><span class="lc">            store.step(rc.run_id, &quot;approval&quot;, f&quot;Waiting for {pending} approval(s) by a {e.approver_label}&quot;,</span></span>
+<span class="src-line"><span class="ln">264</span><span class="lc">                       f&quot;The run is paused (checkpointed in MySQL) until each is approved, rejected or expires after &quot;</span></span>
+<span class="src-line"><span class="ln">265</span><span class="lc">                       f&quot;{e.expire_hours(cfg)} hours. Escalation to TC_ADMIN after {e.escalate_minutes(cfg)} minutes.&quot;)</span></span>
+<span class="src-line"><span class="ln">266</span><span class="lc">            refresh_fingerprint()</span></span>
+<span class="src-line"><span class="ln">267</span><span class="lc">        return {}</span></span>
+<span class="src-line"><span class="ln">268</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">269</span><span class="lc">    def route_pending(state: RunState) -&gt; str:</span></span>
+<span class="src-line"><span class="ln">270</span><span class="lc">        return &quot;await_approval&quot; if store.pending_of_run(rc.run_id) else &quot;report&quot;</span></span>
+<span class="src-line"><span class="ln">271</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">272</span><span class="lc">    def await_approval(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">273</span><span class="lc">        interrupt({&quot;run_id&quot;: rc.run_id, &quot;pending&quot;: store.pending_of_run(rc.run_id)})</span></span>
+<span class="src-line"><span class="ln">274</span><span class="lc">        return {}</span></span>
+<span class="src-line"><span class="ln">275</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">276</span><span class="lc">    def apply_decisions(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">277</span><span class="lc">        store.set_run(rc.run_id, status=&quot;RUNNING&quot;)</span></span>
+<span class="src-line"><span class="ln">278</span><span class="lc">        planned = {d[&quot;key&quot;]: PlannedAction.from_dict(d) for d in state.get(&quot;actions&quot;) or []}</span></span>
+<span class="src-line"><span class="ln">279</span><span class="lc">        for ap in store.approvals_of_run(rc.run_id):</span></span>
+<span class="src-line"><span class="ln">280</span><span class="lc">            if ap[&quot;status&quot;] == &quot;PENDING&quot; or store.action(rc.run_id, ap[&quot;action_key&quot;]) is not None:</span></span>
+<span class="src-line"><span class="ln">281</span><span class="lc">                continue</span></span>
+<span class="src-line"><span class="ln">282</span><span class="lc">            a = planned.get(ap[&quot;action_key&quot;])</span></span>
+<span class="src-line"><span class="ln">283</span><span class="lc">            if a is None:</span></span>
+<span class="src-line"><span class="ln">284</span><span class="lc">                continue</span></span>
+<span class="src-line"><span class="ln">285</span><span class="lc">            if ap[&quot;status&quot;] == &quot;APPROVED&quot;:</span></span>
+<span class="src-line"><span class="ln">286</span><span class="lc">                edited = ap.get(&quot;edited_payload&quot;)</span></span>
+<span class="src-line"><span class="ln">287</span><span class="lc">                if edited:</span></span>
+<span class="src-line"><span class="ln">288</span><span class="lc">                    a.payload = edited if isinstance(edited, dict) else json.loads(edited)</span></span>
+<span class="src-line"><span class="ln">289</span><span class="lc">                    a.amount = a.payload.get(&quot;estimatedTotal&quot;, a.amount)</span></span>
+<span class="src-line"><span class="ln">290</span><span class="lc">                carry_out(a, &quot;APPROVED&quot;, ap[&quot;id&quot;], ap.get(&quot;decided_name&quot;) or ap.get(&quot;decided_by&quot;))</span></span>
+<span class="src-line"><span class="ln">291</span><span class="lc">            else:</span></span>
+<span class="src-line"><span class="ln">292</span><span class="lc">                who = ap.get(&quot;decided_name&quot;) or ap.get(&quot;decided_by&quot;) or &quot;system&quot;</span></span>
+<span class="src-line"><span class="ln">293</span><span class="lc">                record_not_done(a, ap[&quot;status&quot;], ap[&quot;id&quot;],</span></span>
+<span class="src-line"><span class="ln">294</span><span class="lc">                                f&quot;{ap[&#x27;status&#x27;].title()} by {who}&quot; + (f&quot;: {ap[&#x27;decision_comment&#x27;]}&quot; if ap.get(&quot;decision_comment&quot;) else &quot;&quot;))</span></span>
+<span class="src-line"><span class="ln">295</span><span class="lc">        if store.pending_of_run(rc.run_id):</span></span>
+<span class="src-line"><span class="ln">296</span><span class="lc">            store.set_run(rc.run_id, status=&quot;WAITING_APPROVAL&quot;)</span></span>
+<span class="src-line"><span class="ln">297</span><span class="lc">        return {}</span></span>
+<span class="src-line"><span class="ln">298</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">299</span><span class="lc">    # ------------------------------------------------------------------ report</span></span>
+<span class="src-line"><span class="ln">300</span><span class="lc">    def report(state: RunState) -&gt; dict[str, Any]:</span></span>
+<span class="src-line"><span class="ln">301</span><span class="lc">        facts = Facts.from_dict(state.get(&quot;facts&quot;))</span></span>
+<span class="src-line"><span class="ln">302</span><span class="lc">        if state.get(&quot;outcome&quot;) == &quot;NOTHING_TO_DO&quot; or facts.empty:</span></span>
+<span class="src-line"><span class="ln">303</span><span class="lc">            store.set_run(rc.run_id, status=&quot;NOTHING_TO_DO&quot;, summary=facts.headline, finished_at=utcnow())</span></span>
+<span class="src-line"><span class="ln">304</span><span class="lc">            store.step(rc.run_id, &quot;report&quot;, &quot;Nothing to do&quot;)</span></span>
+<span class="src-line"><span class="ln">305</span><span class="lc">            return {&quot;outcome&quot;: &quot;NOTHING_TO_DO&quot;}</span></span>
+<span class="src-line"><span class="ln">306</span><span class="lc">        rows = store.db.query(&quot;SELECT mode, status, title, error FROM action WHERE run_id = %s ORDER BY id&quot;, (rc.run_id,))</span></span>
+<span class="src-line"><span class="ln">307</span><span class="lc">        done = sum(1 for r in rows if r[&quot;status&quot;] == &quot;DONE&quot;)</span></span>
+<span class="src-line"><span class="ln">308</span><span class="lc">        failed = [r for r in rows if r[&quot;status&quot;] == &quot;FAILED&quot;]</span></span>
+<span class="src-line"><span class="ln">309</span><span class="lc">        not_done = sum(1 for r in rows if r[&quot;status&quot;] == &quot;SKIPPED&quot;)</span></span>
+<span class="src-line"><span class="ln">310</span><span class="lc">        proposal = state.get(&quot;proposal&quot;) or {}</span></span>
+<span class="src-line"><span class="ln">311</span><span class="lc">        text = (proposal.get(&quot;summary&quot;) or facts.headline or &quot;&quot;).strip()</span></span>
+<span class="src-line"><span class="ln">312</span><span class="lc">        tally = f&quot;{done} action(s) done, {not_done} not carried out (skipped, rejected or expired), {len(failed)} failed.&quot;</span></span>
+<span class="src-line"><span class="ln">313</span><span class="lc">        store.set_run(rc.run_id, status=&quot;COMPLETED&quot;, summary=f&quot;{text}\n\n{tally}&quot;.strip(), finished_at=utcnow(),</span></span>
+<span class="src-line"><span class="ln">314</span><span class="lc">                      error=&quot;; &quot;.join(f&quot;{r[&#x27;title&#x27;]}: {r[&#x27;error&#x27;]}&quot; for r in failed)[:1000] or None)</span></span>
+<span class="src-line"><span class="ln">315</span><span class="lc">        store.step(rc.run_id, &quot;report&quot;, &quot;Run finished&quot;, tally)</span></span>
+<span class="src-line"><span class="ln">316</span><span class="lc">        refresh_fingerprint()</span></span>
+<span class="src-line"><span class="ln">317</span><span class="lc">        return {&quot;outcome&quot;: &quot;COMPLETED&quot;}</span></span>
+<span class="src-line"><span class="ln">318</span><span class="lc"> </span></span>
+<span class="src-line"><span class="ln">319</span><span class="lc">    g = StateGraph(RunState)</span></span>
+<span class="src-line"><span class="ln">320</span><span class="lc">    for name, fn in ((&quot;prepare&quot;, prepare), (&quot;agent&quot;, agent), (&quot;nudge&quot;, nudge), (&quot;tools&quot;, tools), (&quot;plan&quot;, plan),</span></span>
+<span class="src-line"><span class="ln">321</span><span class="lc">                     (&quot;execute_auto&quot;, execute_auto), (&quot;request_approvals&quot;, request_approvals),</span></span>
+<span class="src-line"><span class="ln">322</span><span class="lc">                     (&quot;await_approval&quot;, await_approval), (&quot;apply_decisions&quot;, apply_decisions), (&quot;report&quot;, report)):</span></span>
+<span class="src-line"><span class="ln">323</span><span class="lc">        g.add_node(name, fn)</span></span>
+<span class="src-line"><span class="ln">324</span><span class="lc">    g.add_edge(START, &quot;prepare&quot;)</span></span>
+<span class="src-line"><span class="ln">325</span><span class="lc">    g.add_conditional_edges(&quot;prepare&quot;, lambda s: &quot;report&quot; if s.get(&quot;outcome&quot;) == &quot;NOTHING_TO_DO&quot; else &quot;agent&quot;,</span></span>
+<span class="src-line"><span class="ln">326</span><span class="lc">                            {&quot;report&quot;: &quot;report&quot;, &quot;agent&quot;: &quot;agent&quot;})</span></span>
+<span class="src-line"><span class="ln">327</span><span class="lc">    g.add_conditional_edges(&quot;agent&quot;, route_agent, {&quot;tools&quot;: &quot;tools&quot;, &quot;nudge&quot;: &quot;nudge&quot;, &quot;plan&quot;: &quot;plan&quot;})</span></span>
+<span class="src-line"><span class="ln">328</span><span class="lc">    g.add_edge(&quot;nudge&quot;, &quot;agent&quot;)</span></span>
+<span class="src-line"><span class="ln">329</span><span class="lc">    g.add_conditional_edges(&quot;tools&quot;, route_tools, {&quot;plan&quot;: &quot;plan&quot;, &quot;agent&quot;: &quot;agent&quot;})</span></span>
+<span class="src-line"><span class="ln">330</span><span class="lc">    g.add_edge(&quot;plan&quot;, &quot;execute_auto&quot;)</span></span>
+<span class="src-line"><span class="ln">331</span><span class="lc">    g.add_edge(&quot;execute_auto&quot;, &quot;request_approvals&quot;)</span></span>
+<span class="src-line"><span class="ln">332</span><span class="lc">    g.add_conditional_edges(&quot;request_approvals&quot;, route_pending, {&quot;await_approval&quot;: &quot;await_approval&quot;, &quot;report&quot;: &quot;report&quot;})</span></span>
+<span class="src-line"><span class="ln">333</span><span class="lc">    g.add_edge(&quot;await_approval&quot;, &quot;apply_decisions&quot;)</span></span>
+<span class="src-line"><span class="ln">334</span><span class="lc">    g.add_conditional_edges(&quot;apply_decisions&quot;, route_pending, {&quot;await_approval&quot;: &quot;await_approval&quot;, &quot;report&quot;: &quot;report&quot;})</span></span>
+<span class="src-line"><span class="ln">335</span><span class="lc">    g.add_edge(&quot;report&quot;, END)</span></span>
+<span class="src-line"><span class="ln">336</span><span class="lc">    return g</span></span></code></pre></div><div class="source-box mt-3"><div class="source-head"><strong>engine/__init__.py</strong><button class="btn btn-sm btn-outline-light" onclick="copySource('initSource')">Copy source</button></div><pre id="initSource" class="src-pre" th:inline="none"><code class="language-python"><span class="src-line"><span class="ln">001</span><span class="lc">&quot;&quot;&quot;The engine: LangGraph runs with a MySQL checkpointer, human-in-the-loop interrupts, scheduling and escalation.&quot;&quot;&quot;</span></span></code></pre></div></section></main></div></div></div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div class="modal fade" id="diagramModal" tabindex="-1" aria-label="Architecture infographic zoom viewer"><div class="modal-dialog fullscreen"><div class="modal-content fullscreen"><div class="modal-header"><h5 class="modal-title">LangGraph Workflow — Detailed Architecture</h5><div class="zoom-buttons ms-auto me-3"><button class="btn btn-outline-primary btn-sm" onclick="zoom(-.25)">− Zoom</button><button class="btn btn-outline-primary btn-sm" onclick="zoom(.25)">+ Zoom</button><button class="btn btn-outline-primary btn-sm" onclick="setZoom(1)">100%</button><button class="btn btn-outline-primary btn-sm" onclick="fitDiagram()">Fit</button><span id="zoomPct" class="badge bg-primary align-self-center">100%</span></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div id="diagramViewport" class="modal-img-viewport"><img id="diagramLarge" th:src="@{/img/engine-03.png}" src="/img/engine-03.png" alt="Architecture diagram"></div><div class="modal-footer small text-muted py-2">Zoom 25%–400%. Scroll to explore; hold Ctrl/⌘ and scroll to zoom. Escape closes.</div></div></div></div>
+<div th:replace="~{fragments/layout :: scripts}"></div><script>
+(function(){let z=1;const photo=document.getElementById('diagramLarge'),vp=document.getElementById('diagramViewport');window.setZoom=function(value){z=Math.max(.25,Math.min(4,value));photo.style.width=Math.round(photo.naturalWidth*z)+'px';photo.style.height='auto';document.getElementById('zoomPct').textContent=Math.round(z*100)+'%'};window.zoom=function(delta){setZoom(z+delta)};window.fitDiagram=function(){if(!photo.naturalWidth)return;setZoom(Math.min(1,(vp.clientWidth-24)/photo.naturalWidth));vp.scrollTop=0;vp.scrollLeft=0};document.getElementById('diagramModal').addEventListener('shown.bs.modal',function(){if(photo.complete)fitDiagram();else photo.onload=fitDiagram});vp.addEventListener('wheel',function(e){if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?.25:-.25)}},{passive:false});window.copySource=async function(id){const node=document.getElementById(id);const str=[...node.querySelectorAll('.lc')].map(x=>x.textContent).join('\n');try{await navigator.clipboard.writeText(str)}catch(e){let t=document.createElement('textarea');t.value=str;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}}})();
+</script></body></html>

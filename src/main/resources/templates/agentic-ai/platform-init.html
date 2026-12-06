@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Workforce Platform Initialization')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<style>
+:root{--pi-blue:#135ac4;--pi-navy:#102c57;--pi-ink:#273b57;--pi-line:#d9e7fa}
+.pi-wrap{max-width:1440px;margin:auto;color:var(--pi-ink)}
+.pi-hero{background:linear-gradient(115deg,#e6f2ff 0%,#f6fbff 62%,#e9f9f2 100%);border:1px solid #d2e6ff;border-radius:22px;padding:clamp(24px,4vw,52px)}
+.pi-kicker{color:var(--pi-blue);font-size:.79rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.pi-hero h1{font-size:clamp(2rem,3.5vw,3.1rem);color:var(--pi-navy);font-weight:800}
+.pi-lead{max-width:950px;font-size:1.13rem;line-height:1.7}
+.pi-card{background:#fff;border:1px solid var(--pi-line);border-radius:16px;padding:23px;height:100%;box-shadow:0 5px 18px rgba(25,83,157,.04)}
+.pi-section{padding:30px 0;border-bottom:1px solid #dbe7f6;scroll-margin-top:95px}
+.pi-section h2{color:var(--pi-navy);font-weight:800;font-size:1.65rem;margin-bottom:18px}
+.pi-section h3{color:#174983;font-weight:750;font-size:1.2rem;margin-top:18px}
+.pi-chip{font-family:ui-monospace,SFMono-Regular,monospace;background:#edf4fd;color:#1757a4;padding:3px 7px;border-radius:6px}
+.pi-step{display:flex;gap:14px;align-items:flex-start;margin:14px 0}
+.pi-step-n{background:#1769d2;color:white;font-weight:800;width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center}
+.pi-code{background:#f7faff;border:1px solid #d6e6f8;border-radius:13px;padding:18px;overflow-x:auto;color:#173459}
+.pi-code pre{margin:0;white-space:pre;font-size:.91rem}
+.pi-src{max-height:780px;overflow:auto;border:1px solid var(--pi-line);border-radius:12px}
+.pi-src table{width:100%;font-size:.83rem;line-height:1.6;white-space:pre;border-collapse:collapse}
+.pi-src td{padding:0 16px;vertical-align:top;font-family:ui-monospace,SFMono-Regular,monospace;color:#1d344d}
+.pi-src tr:nth-child(even){background:#f5f9ff}.pi-src tr:hover{background:#eaf2ff}
+.pi-ln{width:55px;text-align:right;color:#778ba8;background:#edf3fc;border-right:1px solid var(--pi-line);padding:0 12px;font-weight:500;user-select:none}
+.pi-image{display:block;width:100%;height:auto;border-radius:12px;cursor:zoom-in}
+.pi-zoom{position:fixed;inset:0;z-index:3000;background:rgba(8,18,40,.96);display:none;flex-direction:column}
+.pi-zoom.active{display:flex}.pi-zoom-bar{background:#10243e;color:#fff;padding:12px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pi-zoom-view{flex:1;overflow:auto;text-align:center;padding:16px;cursor:grab}
+.pi-zoom-view img{display:block;max-width:none;margin:auto;transform-origin:top center}
+.pi-zoom button{border:1px solid #8dadcf;color:#fff;background:#203d62;border-radius:7px;padding:7px 12px}
+.pi-link{font-weight:600;text-decoration:none}.pi-table td,.pi-table th{padding:.65rem;vertical-align:top}
+@media(prefers-reduced-motion:no-preference){.pi-zoom button{transition:background .15s}.pi-zoom button:hover{background:#376397}}
+</style>
+<main class="container-fluid px-3 px-lg-5 py-4 pi-wrap" id="platform-top">
+ <header class="pi-hero">
+  <div class="pi-kicker mb-2"><i class="bi bi-diagram-3 me-1"></i> Rollingstone Turf Club · Enterprise Agentic AI</div>
+  <h1>Platform Initialization: The Shared Infrastructure for Eight AI Employees</h1>
+  <p class="pi-lead mb-3">A source-grounded examination of <code>workforce/platform/__init__.py</code>: how the Workforce assembles Keycloak metadata, mail delivery, an employee-specific authenticated REST client factory, and a thread-safe cache. Explore the source and trace the first and subsequent calls to <code>api_for()</code>.</p>
+  <div class="d-flex flex-wrap gap-2"><a href="#infographic" class="btn btn-primary"><i class="bi bi-image me-1"></i> Architecture infographic</a><a href="#source" class="btn btn-outline-primary">Complete Python source</a><a href="#runtime" class="btn btn-outline-primary">Runtime walkthrough</a></div>
+ </header>
+ <section class="pi-section" id="infographic">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h2 class="mb-0">1. Platform architecture and runtime lifecycle</h2><button class="btn btn-outline-primary btn-sm" type="button" id="piOpen"><i class="bi bi-arrows-fullscreen me-1"></i> Open zoomable image</button></div>
+  <figure class="pi-card mb-0"><img class="pi-image" id="piDiagram" th:src="@{/img/platform_init.png}" src="/img/platform_init.png" alt="Platform initialization, exported classes, lazy per-employee API client construction, caching, and runtime integration with Keycloak and ERP APIs" tabindex="0" role="button" aria-label="Open architecture infographic with zoom controls"/><figcaption class="text-muted small mt-2">Click the diagram to enlarge it; zoom up to 400% to examine the implementation details.</figcaption></figure>
+ </section>
+ <section class="pi-section" id="purpose"><h2>2. Why does this package initializer exist?</h2>
+  <div class="row g-3"><div class="col-lg-4"><div class="pi-card"><h3><i class="bi bi-shield-check me-2"></i>Security</h3><p>Expose Keycloak discovery and service-account token providers. Each employee obtains an ERP client linked to its own OAuth2 client credentials and authorized roles.</p></div></div><div class="col-lg-4"><div class="pi-card"><h3><i class="bi bi-hdd-network me-2"></i>Integration</h3><p>Construct <code>ApiClient</code> objects lazily and reuse them by employee <code>client_id</code>. Each API call uses the associated token provider.</p></div></div><div class="col-lg-4"><div class="pi-card"><h3><i class="bi bi-envelope-check me-2"></i>Communication</h3><p>Provide one <code>Mailer</code> instance per Platform object, with the application's configured log-only or SMTP delivery behavior.</p></div></div></div>
+  <p class="mt-3">The file serves two roles: <strong>Python package interface</strong> (imports and <code>__all__</code>) and <strong>runtime infrastructure facade</strong> (the <code>Platform</code> class). A new Platform is constructed once per web or worker process under the normal startup path, not globally across processes.</p>
+ </section>
+ <section class="pi-section" id="dependencies"><h2>3. Classes imported from the lower-level modules</h2>
+ <div class="table-responsive"><table class="table table-bordered pi-table"><thead class="table-light"><tr><th>Source</th><th>Imported names</th><th>Use</th></tr></thead><tbody>
+ <tr><td><code>platform/api.py</code></td><td><code>ApiClient</code>, <code>ApiError</code></td><td>Authenticated GET/POST to ERP services, normalized API failures</td></tr>
+ <tr><td><code>platform/keycloak.py</code></td><td><code>KeycloakMetadata</code>, <code>ServiceTokenProvider</code>, <code>KeycloakError</code></td><td>OIDC discovery, JWKS verification, client-credentials access tokens</td></tr>
+ <tr><td><code>platform/mailer.py</code></td><td><code>Mailer</code>, <code>MailError</code></td><td>Log-mode or SMTP correspondence</td></tr>
+ <tr><td><code>threading</code></td><td><code>Lock</code></td><td>Serializes cache lookup and first-time client creation within this process</td></tr>
+ <tr><td><code>typing</code></td><td><code>Any</code></td><td>Annotations for injectable client factories and cached objects</td></tr>
+ </tbody></table></div>
+ <p><code>__all__</code> defines what <code>from workforce.platform import *</code> exports. It is an import convention, not an authorization boundary.</p>
+ </section>
+ <section class="pi-section" id="constructor"><h2>4. Constructor: <code>Platform(cfg, ...)</code></h2>
+ <div class="pi-code"><pre>def __init__(self, cfg, metadata: KeycloakMetadata | None = None,
+             api_factory=None, mailer: Mailer | None = None):
+    self.cfg = cfg
+    self.metadata = metadata or KeycloakMetadata(cfg.KEYCLOAK_ISSUER, cfg.HTTP_TIMEOUT)
+    self.mailer = mailer or Mailer(cfg)
+    self._factory = api_factory
+    self._clients: dict[str, Any] = {}
+    self._lock = threading.Lock()</pre></div>
+ <div class="row g-3 mt-1"><div class="col-md-6"><div class="pi-card"><h3>Production defaults</h3><p>When optional arguments are absent, the constructor creates <code>KeycloakMetadata</code> and <code>Mailer</code> using the supplied configuration. It does <strong>not</strong> immediately create an <code>ApiClient</code> for every employee or fetch every employee's token.</p></div></div><div class="col-md-6"><div class="pi-card"><h3>Dependency injection</h3><p>Tests can inject a metadata object, fake mailer or <code>api_factory(client_id, secret)</code>. This allows testing higher-level employee and Engine code without contacting real ERP APIs.</p></div></div></div>
+ </section>
+ <section class="pi-section" id="runtime"><h2>5. Step-by-step: how <code>api_for()</code> works</h2>
+ <div class="pi-code"><pre>def api_for(self, client_id: str, secret: str) -> Any:
+    with self._lock:
+        client = self._clients.get(client_id)
+        if client is None:
+            if self._factory is not None:
+                client = self._factory(client_id, secret)
+            else:
+                tokens = ServiceTokenProvider(self.metadata, client_id, secret, self.cfg.HTTP_TIMEOUT)
+                client = ApiClient(self.cfg, tokens, client_id)
+            self._clients[client_id] = client
+        return client</pre></div>
+ <div class="pi-step"><span class="pi-step-n">1</span><div><strong>The Engine requests an API client for a particular employee.</strong><p class="mb-0">For example, <code>platform.api_for("ai-replenisher", rex_secret)</code>. The method receives that employee's client ID and its configured secret.</p></div></div>
+ <div class="pi-step"><span class="pi-step-n">2</span><div><strong>Acquire the process-local lock.</strong><p class="mb-0"><code>with self._lock:</code> ensures concurrent threads do not simultaneously create duplicate clients for the same key.</p></div></div>
+ <div class="pi-step"><span class="pi-step-n">3</span><div><strong>Look up the cache.</strong><p class="mb-0"><code>self._clients.get(client_id)</code> returns an existing client if one was already constructed for that ID.</p></div></div>
+ <div class="pi-step"><span class="pi-step-n">4</span><div><strong>Choose fake or real construction on a cache miss.</strong><p class="mb-0">A supplied <code>api_factory</code> produces the test client; otherwise the code creates an employee-specific <code>ServiceTokenProvider</code> and connects it to a new <code>ApiClient</code>.</p></div></div>
+ <div class="pi-step"><span class="pi-step-n">5</span><div><strong>Cache and return the object.</strong><p class="mb-0">Store the client under <code>client_id</code>. Repeated requests in the same process reuse that object.</p></div></div>
+ <div class="pi-step"><span class="pi-step-n">6</span><div><strong>Only on a later HTTP call does token retrieval occur.</strong><p class="mb-0">When an employee's tool or executor uses <code>ApiClient</code>, the client's token provider acquires or reuses a Keycloak access token, and the ERP authorizes the request independently.</p></div></div>
+ </section>
+ <section class="pi-section" id="integration"><h2>6. Wiring into <code>create_app()</code>, Engine and employee tools</h2>
+ <div class="pi-code"><pre>cfg = Config()
+db = Database(cfg)
+platform = Platform(cfg)
+roster = load_roster()
+engine = Engine(cfg, db, platform, roster)
+
+# Later, for a selected employee during a run:
+api = engine.platform.api_for(e.client_id, e.secret(cfg))
+# api is passed to ToolContext and ExecContext</pre></div>
+ <p class="small text-muted mt-2">The code block above is an abbreviated conceptual assembly sequence based on the previously supplied <code>create_app()</code> and <code>Engine.tool_context()</code> implementations, not a verbatim replacement for those functions.</p>
+ <div class="row g-3"><div class="col-md-6"><div class="pi-card"><h3>Eight employees, separate security identities</h3><p>Nova, Lena, Ava, Theo, Iris, Felix, Rex and Cleo use the same Platform instance within a process, but receive distinct <code>ApiClient</code> objects keyed by their Keycloak client IDs.</p></div></div><div class="col-md-6"><div class="pi-card"><h3>Human approval and writes</h3><p>The Platform provides connectivity—not authorization decisions. Employee policy, human-approval workflow, deterministic execution logic and ERP authorization still govern business changes.</p></div></div></div>
+ </section>
+ <section class="pi-section" id="operational"><h2>7. Operational and security design considerations</h2>
+ <div class="table-responsive"><table class="table table-striped pi-table"><thead><tr><th>Property</th><th>What the implementation actually guarantees</th></tr></thead><tbody>
+ <tr><td>Lazy creation</td><td>Only employees that request a client have one instantiated.</td></tr>
+ <tr><td>Thread-safe cache creation</td><td><code>threading.Lock</code> protects the cache and constructor, not every subsequent HTTP session call.</td></tr>
+ <tr><td>Per-employee identity</td><td>Each distinct <code>client_id</code> gets its own token provider and ERP API client.</td></tr>
+ <tr><td>Process isolation</td><td>The web process and separate worker each have their own Platform cache; objects are not shared between processes.</td></tr>
+ <tr><td>Credential rotation</td><td>A cached client is keyed only by client ID. Changing its secret needs cache invalidation or process recreation.</td></tr>
+ <tr><td>Read/write policy</td><td>The Platform does not enforce a read-only contract by itself; the registered tool functions, deterministic executor and ERP security define the actual boundary.</td></tr>
+ </tbody></table></div>
+ </section>
+ <section class="pi-section" id="source"><div class="d-flex justify-content-between flex-wrap align-items-center gap-2"><h2 class="mb-0">8. Complete uploaded <code>platform/__init__.py</code> source</h2><button class="btn btn-outline-primary btn-sm" type="button" id="piCopy"><i class="bi bi-copy me-1"></i>Copy source</button></div>
+ <p class="text-muted mt-2">Unabridged source from the supplied Python file, with numbered lines. No secret values are embedded.</p>
+ <div class="pi-src mt-3"><table aria-label="Numbered Python source"><tbody>
+<tr><th scope="row" class="pi-ln">1</th><td><code>&quot;&quot;&quot;The shared platform every AI employee runs on: Keycloak (one service account per employee), the ERP REST client,</code></td></tr>
+<tr><th scope="row" class="pi-ln">2</th><td><code>the read-tool framework and the mailer. Built once per process (web or worker) and handed to the engine.&quot;&quot;&quot;</code></td></tr>
+<tr><th scope="row" class="pi-ln">3</th><td><code>from __future__ import annotations</code></td></tr>
+<tr><th scope="row" class="pi-ln">4</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">5</th><td><code>import threading</code></td></tr>
+<tr><th scope="row" class="pi-ln">6</th><td><code>from typing import Any</code></td></tr>
+<tr><th scope="row" class="pi-ln">7</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">8</th><td><code>from .api import ApiClient, ApiError</code></td></tr>
+<tr><th scope="row" class="pi-ln">9</th><td><code>from .keycloak import KeycloakError, KeycloakMetadata, ServiceTokenProvider</code></td></tr>
+<tr><th scope="row" class="pi-ln">10</th><td><code>from .mailer import Mailer, MailError</code></td></tr>
+<tr><th scope="row" class="pi-ln">11</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">12</th><td><code>__all__ = [&quot;ApiClient&quot;, &quot;ApiError&quot;, &quot;KeycloakError&quot;, &quot;KeycloakMetadata&quot;, &quot;ServiceTokenProvider&quot;, &quot;Mailer&quot;, &quot;MailError&quot;,</code></td></tr>
+<tr><th scope="row" class="pi-ln">13</th><td><code>           &quot;Platform&quot;]</code></td></tr>
+<tr><th scope="row" class="pi-ln">14</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">15</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">16</th><td><code>class Platform:</code></td></tr>
+<tr><th scope="row" class="pi-ln">17</th><td><code>    &quot;&quot;&quot;Keycloak metadata plus one ApiClient per AI employee (keyed by its Keycloak client id), created lazily.</code></td></tr>
+<tr><th scope="row" class="pi-ln">18</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">19</th><td><code>    `api_factory(client_id, secret)` replaces the real client in tests (a FakeApi per employee).&quot;&quot;&quot;</code></td></tr>
+<tr><th scope="row" class="pi-ln">20</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">21</th><td><code>    def __init__(self, cfg, metadata: KeycloakMetadata | None = None, api_factory=None, mailer: Mailer | None = None):</code></td></tr>
+<tr><th scope="row" class="pi-ln">22</th><td><code>        self.cfg = cfg</code></td></tr>
+<tr><th scope="row" class="pi-ln">23</th><td><code>        self.metadata = metadata or KeycloakMetadata(cfg.KEYCLOAK_ISSUER, cfg.HTTP_TIMEOUT)</code></td></tr>
+<tr><th scope="row" class="pi-ln">24</th><td><code>        self.mailer = mailer or Mailer(cfg)</code></td></tr>
+<tr><th scope="row" class="pi-ln">25</th><td><code>        self._factory = api_factory</code></td></tr>
+<tr><th scope="row" class="pi-ln">26</th><td><code>        self._clients: dict[str, Any] = {}</code></td></tr>
+<tr><th scope="row" class="pi-ln">27</th><td><code>        self._lock = threading.Lock()</code></td></tr>
+<tr><th scope="row" class="pi-ln">28</th><td><code>&nbsp;</code></td></tr>
+<tr><th scope="row" class="pi-ln">29</th><td><code>    def api_for(self, client_id: str, secret: str) -&gt; Any:</code></td></tr>
+<tr><th scope="row" class="pi-ln">30</th><td><code>        with self._lock:</code></td></tr>
+<tr><th scope="row" class="pi-ln">31</th><td><code>            client = self._clients.get(client_id)</code></td></tr>
+<tr><th scope="row" class="pi-ln">32</th><td><code>            if client is None:</code></td></tr>
+<tr><th scope="row" class="pi-ln">33</th><td><code>                if self._factory is not None:</code></td></tr>
+<tr><th scope="row" class="pi-ln">34</th><td><code>                    client = self._factory(client_id, secret)</code></td></tr>
+<tr><th scope="row" class="pi-ln">35</th><td><code>                else:</code></td></tr>
+<tr><th scope="row" class="pi-ln">36</th><td><code>                    tokens = ServiceTokenProvider(self.metadata, client_id, secret, self.cfg.HTTP_TIMEOUT)</code></td></tr>
+<tr><th scope="row" class="pi-ln">37</th><td><code>                    client = ApiClient(self.cfg, tokens, client_id)</code></td></tr>
+<tr><th scope="row" class="pi-ln">38</th><td><code>                self._clients[client_id] = client</code></td></tr>
+<tr><th scope="row" class="pi-ln">39</th><td><code>            return client</code></td></tr>
+</tbody></table></div><textarea id="piRawSource" th:inline="none" hidden>&quot;&quot;&quot;The shared platform every AI employee runs on: Keycloak (one service account per employee), the ERP REST client,
+the read-tool framework and the mailer. Built once per process (web or worker) and handed to the engine.&quot;&quot;&quot;
+from __future__ import annotations
+
+import threading
+from typing import Any
+
+from .api import ApiClient, ApiError
+from .keycloak import KeycloakError, KeycloakMetadata, ServiceTokenProvider
+from .mailer import Mailer, MailError
+
+__all__ = [&quot;ApiClient&quot;, &quot;ApiError&quot;, &quot;KeycloakError&quot;, &quot;KeycloakMetadata&quot;, &quot;ServiceTokenProvider&quot;, &quot;Mailer&quot;, &quot;MailError&quot;,
+           &quot;Platform&quot;]
+
+
+class Platform:
+    &quot;&quot;&quot;Keycloak metadata plus one ApiClient per AI employee (keyed by its Keycloak client id), created lazily.
+
+    `api_factory(client_id, secret)` replaces the real client in tests (a FakeApi per employee).&quot;&quot;&quot;
+
+    def __init__(self, cfg, metadata: KeycloakMetadata | None = None, api_factory=None, mailer: Mailer | None = None):
+        self.cfg = cfg
+        self.metadata = metadata or KeycloakMetadata(cfg.KEYCLOAK_ISSUER, cfg.HTTP_TIMEOUT)
+        self.mailer = mailer or Mailer(cfg)
+        self._factory = api_factory
+        self._clients: dict[str, Any] = {}
+        self._lock = threading.Lock()
+
+    def api_for(self, client_id: str, secret: str) -&gt; Any:
+        with self._lock:
+            client = self._clients.get(client_id)
+            if client is None:
+                if self._factory is not None:
+                    client = self._factory(client_id, secret)
+                else:
+                    tokens = ServiceTokenProvider(self.metadata, client_id, secret, self.cfg.HTTP_TIMEOUT)
+                    client = ApiClient(self.cfg, tokens, client_id)
+                self._clients[client_id] = client
+            return client
+</textarea>
+ </section>
+ <div class="py-4 text-center"><a class="pi-link" href="#platform-top"><i class="bi bi-arrow-up-circle me-1"></i>Back to top</a></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<div class="pi-zoom" id="piZoom" role="dialog" aria-modal="true" aria-label="Zoomable Platform architecture infographic" aria-hidden="true">
+ <div class="pi-zoom-bar"><strong class="me-auto">Platform architecture · Zoom viewer</strong><button type="button" id="piMinus" aria-label="Zoom out">−</button><span id="piScale" aria-live="polite">100%</span><button type="button" id="piPlus" aria-label="Zoom in">+</button><button type="button" id="piFit">Fit</button><button type="button" id="piClose" aria-label="Close viewer">Close ✕</button></div>
+ <div class="pi-zoom-view" id="piViewport"><img id="piBig" th:src="@{/img/platform_init.png}" src="/img/platform_init.png" alt="Full-size Platform initialization infographic" /></div>
+</div>
+<script>
+(()=>{
+const modal=document.getElementById('piZoom'), image=document.getElementById('piBig'), vp=document.getElementById('piViewport');
+const openButton=document.getElementById('piOpen'), trigger=document.getElementById('piDiagram');
+const scaleLabel=document.getElementById('piScale');let pct=100, prev=null;
+function apply(){const natural=image.naturalWidth||1600;image.style.width=(natural*pct/100)+'px';scaleLabel.textContent=pct+'%';}
+function open(){prev=document.activeElement;modal.classList.add('active');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';pct=100;apply();document.getElementById('piClose').focus();}
+function close(){modal.classList.remove('active');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';if(prev&&prev.focus)prev.focus();}
+openButton.addEventListener('click',open);trigger.addEventListener('click',open);trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+document.getElementById('piPlus').addEventListener('click',()=>{pct=Math.min(400,pct+25);apply();});
+document.getElementById('piMinus').addEventListener('click',()=>{pct=Math.max(25,pct-25);apply();});
+document.getElementById('piFit').addEventListener('click',()=>{const w=image.naturalWidth||1600;pct=Math.max(25,Math.min(100,Math.floor((vp.clientWidth-32)/w*100)));apply();});
+document.getElementById('piClose').addEventListener('click',close);
+modal.addEventListener('click',e=>{if(e.target===modal)close();});
+modal.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button')];const i=controls.indexOf(document.activeElement);if(e.shiftKey&&i===0){e.preventDefault();controls[controls.length-1].focus();}else if(!e.shiftKey&&i===controls.length-1){e.preventDefault();controls[0].focus();}}});
+vp.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();pct=Math.min(400,Math.max(25,pct+(e.deltaY>0?-10:10)));apply();}},{passive:false});
+const source=document.getElementById('piRawSource');document.getElementById('piCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(source.value);}catch(_){source.hidden=false;source.select();document.execCommand('copy');source.hidden=true;}const b=document.getElementById('piCopy');b.textContent='Copied';setTimeout(()=>b.innerHTML='<i class="bi bi-copy me-1"></i>Copy source',1400);});
+})();
+</script>
+</body></html>

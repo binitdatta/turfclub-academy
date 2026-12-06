@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Engine Tool Executor · Python Deep Dive')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<style>
+.xe-page{min-height:100vh;background:linear-gradient(180deg,#eaf4ff 0,#f6fbff 360px,#fff 720px);color:#153556}.xe-hero{background:linear-gradient(115deg,#06336b,#1167be);border-radius:22px;color:white;padding:2.5rem;box-shadow:0 12px 35px #174b8e30}.xe-hero .tag{color:#a9dbff;letter-spacing:.13em;font-size:.78rem;font-weight:800}.xe-card{background:#fff;border:1px solid #dce9fa;border-radius:17px;box-shadow:0 5px 22px #09376a0a}.xe-section{scroll-margin-top:90px}.xe-aside a{display:block;padding:.45rem .6rem;border-radius:9px;color:#175c9b;text-decoration:none;font-size:.93rem}.xe-aside a:hover{background:#eaf5ff}.xe-image{width:100%;border-radius:13px;border:1px solid #e1e8f4;cursor:zoom-in}.xe-step{display:flex;gap:1rem;border:1px solid #d8e9fa;border-radius:13px;padding:1rem;margin-bottom:.8rem;background:#f8fbff}.xe-step .n{border-radius:50%;width:32px;height:32px;display:grid;place-items:center;color:white;background:#1475cc;flex-shrink:0;font-weight:800}.xe-code{background:#101d33;color:#e4efff;border-radius:12px;overflow:auto;max-height:650px;padding:.7rem 0;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.xe-line{display:flex;min-width:max-content;white-space:pre}.xe-number{width:4.3rem;min-width:4.3rem;padding-right:.75rem;margin-right:.9rem;text-align:right;border-right:1px solid #35516f;color:#80a1c6;user-select:none}.xe-content{padding-right:1.2rem}.xe-note{background:#fff9e7;border-left:4px solid #e7ad31;padding:1rem;border-radius:0 10px 10px 0}.xe-good{background:#f0fff6;border-left:4px solid #21a267;padding:1rem;border-radius:0 10px 10px 0}.xe-table th{background:#e8f3ff;color:#0e457f}.xe-stage{border-radius:12px;padding:1.05rem;text-align:center;background:#eef7ff;border:1px solid #c6ddf5;height:100%}.xe-stage strong{display:block;color:#0e4e8e;margin-bottom:.4rem}.xe-modal-viewport{height:calc(100vh - 148px);overflow:auto;background:#e9f0f8}.xe-modal-viewport img{display:block;max-width:none}.xe-modal-label{min-width:58px;text-align:center}.xe-small{font-size:.9rem}.xe-list{padding-left:1.2rem}.xe-list li{margin-bottom:.55rem}code{overflow-wrap:anywhere} @media(max-width:767px){.xe-hero{padding:1.5rem}.xe-aside{position:static!important}}
+</style>
+<main class="xe-page py-4 py-lg-5"><div class="container-xxl">
+<header class="xe-hero mb-4"><div class="tag mb-2">ROLLINGSTONE TURF CLUB · AI WORKFORCE · ENGINE PACKAGE</div><h1 class="display-5 fw-bold mb-3">How AI Tool Calls Are Governed and Executed</h1><p class="lead mb-3">A source-grounded walkthrough of <code class="text-white">workforce/engine/executor.py</code>—the boundary between an AI model requesting an ERP lookup and Python deciding whether and how to execute it.</p><span class="badge bg-light text-primary me-2">All eight employees</span><span class="badge bg-light text-primary me-2">Tool allowlist</span><span class="badge bg-light text-primary me-2">ERP service identities</span><span class="badge bg-light text-primary">Auditable results</span></header>
+<div class="row g-4"><aside class="col-lg-3"><nav class="xe-card xe-aside p-3 sticky-lg-top" style="top:85px"><h2 class="h6 fw-bold mb-3">Training sections</h2><a href="#diagram">01 · Full architecture infographic</a><a href="#purpose">02 · Purpose and boundaries</a><a href="#dependencies">03 · Python module dependencies</a><a href="#outcome">04 · ToolOutcome dataclass</a><a href="#shape">05 · Result shaping</a><a href="#call">06 · run_tool() line by line</a><a href="#errors">07 · Denials and error handling</a><a href="#runtime">08 · End-to-end runtime sequence</a><a href="#rex">09 · Rex replenishment example</a><a href="#audit">10 · Store and audit records</a><a href="#security">11 · Security and limitations</a><a href="#source">12 · Complete source files</a></nav></aside>
+<div class="col-lg-9">
+<section id="diagram" class="xe-section xe-card p-3 p-lg-4 mb-4"><div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3"><div><h2 class="h4 fw-bold mb-1">Engine Executor — Complete Runtime Architecture</h2><p class="text-muted mb-0">Click the image to enlarge. Zoom from 25% to 400%, or fit it to the screen.</p></div><button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#executorImageModal"><i class="bi bi-zoom-in me-1"></i>Enlarge infographic</button></div><img th:src="@{/img/engine-02.png}" src="/img/engine-02.png" class="xe-image" alt="AI Workforce engine executor architecture: scheduler and runner, eight employees, allowed tool lookup, error handling, Keycloak REST access, audits and business policy" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#executorImageModal"><p class="text-muted small mt-2 mb-0"><code>src/main/resources/static/img/engine-02.png</code></p></section>
+<section id="purpose" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">1. Purpose: one controlled read-tool execution</h2><p>When an LLM requests a registered tool, <code>run_tool(call, allowed, ctx)</code> checks its name against the employee's permitted <code>ToolSpec</code> objects, checks unexpected keyword arguments, invokes the Python tool function, transforms its return value into a bounded representation for the model, and produces a structured <code>ToolOutcome</code>.</p><div class="xe-note"><strong>The crucial boundary:</strong> this module executes <em>read tools</em> registered for an employee. It is <strong>not</strong> the employee's deterministic business-action <code>execute(ectx, action)</code> hook. ERP writes require the subsequent policy and (where necessary) human-approval path.</div><p class="mt-3 mb-0">The executor is shared across Rex, Cleo, Ava, Theo, Nova, Lena, Iris and Felix. Each has a different set of allowed tools and a different <code>ToolContext</code> containing that employee's authenticated API client.</p></section>
+<section id="dependencies" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">2. Dependencies and ownership</h2><div class="table-responsive"><table class="table table-bordered xe-table align-middle"><thead><tr><th>Python component</th><th>Responsibility</th><th>Relationship to executor</th></tr></thead><tbody>
+<tr><td><code>platform/tools.py</code></td><td><code>ToolSpec</code>, <code>ToolContext</code>, <code>ToolInputError</code>, employee Toolbox</td><td>Defines the permitted tool contract and carries its runtime dependencies</td></tr>
+<tr><td><code>platform/api.py</code></td><td><code>ApiClient</code> and <code>ApiError</code></td><td>Tool functions use authenticated REST access; executor catches API errors</td></tr>
+<tr><td><code>employees/&lt;role&gt;/tools.py</code></td><td>Employee-specific read lookup implementations</td><td>Supplies actual functions referenced by <code>ToolSpec.fn</code></td></tr>
+<tr><td><code>engine/graph.py</code></td><td>LLM reasoning and tool-use loop</td><td>Requests execution of model-selected read tools and consumes the returned model text</td></tr>
+<tr><td><code>engine/runner.py</code></td><td><code>Engine</code>, <code>ToolContext</code>, thread pool, MySQL checkpoints</td><td>Creates each employee's runtime and invokes the LangGraph graph</td></tr>
+<tr><td><code>engine/store.py</code></td><td>Durable run, tool call, usage and action records</td><td>Persists tool outcome details through <code>Store.tool_call(...)</code></td></tr>
+<tr><td><code>engine/scheduler.py</code></td><td>Schedule, watch, escalation, recovery jobs</td><td>Starts or resumes Engine runs; does not call <code>run_tool()</code> directly</td></tr>
+</tbody></table></div></section>
+<section id="outcome" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">3. <code>ToolOutcome</code> — the result of one tool request</h2><p>The <code>@dataclass</code> declares a standard result object, regardless of whether a lookup succeeds, is denied, or raises an exception.</p><div class="table-responsive"><table class="table table-sm table-bordered xe-table"><thead><tr><th>Field</th><th>What it contains</th></tr></thead><tbody>
+<tr><td><code>tool_use_id</code></td><td>The ID supplied with the model tool call</td></tr><tr><td><code>name</code>, <code>module</code></td><td>Requested tool name and associated ERP module; unknown names receive <code>UNKNOWN</code></td></tr><tr><td><code>arguments</code></td><td>Requested keyword-argument dictionary</td></tr><tr><td><code>status</code></td><td><code>OK</code>, <code>DENIED</code>, or <code>ERROR</code></td></tr><tr><td><code>rows</code></td><td>Estimated returned row count, if successful</td></tr><tr><td><code>model_text</code></td><td>Bounded JSON text or error message sent back into the reasoning loop</td></tr><tr><td><code>stored_json</code></td><td>Full JSON for audit when within configured storage limit; otherwise a capped preview</td></tr><tr><td><code>error</code></td><td>Sanitized-for-model text is separate from diagnostic error stored in the outcome</td></tr><tr><td><code>duration_ms</code></td><td>Elapsed monotonic time in milliseconds</td></tr><tr><td><code>truncated</code></td><td>True if the model-facing result was shortened</td></tr>
+</tbody></table></div></section>
+<section id="shape" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">4. JSON encoding, row counting and response shaping</h2><div class="xe-step"><span class="n">1</span><div><strong><code>_dumps(value)</code></strong><p class="mb-0">Uses <code>json.dumps(..., ensure_ascii=False, default=str, separators=(',', ':'))</code>. It serializes Python objects compactly; unknown object types become strings instead of raising the usual TypeError.</p></div></div><div class="xe-step"><span class="n">2</span><div><strong><code>count_rows(result)</code></strong><p class="mb-0">Lists use their length. For dictionaries, the largest nonempty list of dictionaries determines the count. Other non-null scalar/dict results count as one, except <code>{"found": false}</code>, which counts as zero.</p></div></div><div class="xe-step"><span class="n">3</span><div><strong><code>_cut(value, max_rows)</code></strong><p class="mb-0">Recursively processes lists and dictionaries, keeping only the first <code>max_rows</code> items of each list, while returning a flag if any list was shortened.</p></div></div><div class="xe-step"><span class="n">4</span><div><strong><code>shape_for_model(result, max_rows, max_chars)</code></strong><p class="mb-0">Re-encodes with successively smaller row limits until it fits the character budget or reaches a five-row minimum. Oversized output is then cut at the character limit with an explicit narrowing instruction.</p></div></div><div class="xe-note">A model-facing response can be truncated <em>without</em> truncating the separately stored audit JSON. However, when stored JSON exceeds <code>STORED_RESULT_MAX_CHARS</code>, the source code stores a preview instead of the full result.</div></section>
+<section id="call" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">5. <code>run_tool()</code> — one invocation, line by line</h2><div class="xe-step"><span class="n">1</span><div><strong>Extract model-supplied identifiers</strong><p class="mb-0"><code>name = call.get('name') or ''</code>, <code>args = call.get('args') or {}</code>, <code>tool_use_id = call.get('id') or ''</code>. The function treats absent values as defaults.</p></div></div><div class="xe-step"><span class="n">2</span><div><strong>Enforce the registered allowlist</strong><p class="mb-0"><code>spec = allowed.get(name)</code>. If missing, return <code>DENIED</code> immediately; no tool function is executed.</p></div></div><div class="xe-step"><span class="n">3</span><div><strong>Measure elapsed time</strong><p class="mb-0"><code>time.monotonic()</code> records the start, and the nested <code>outcome(...)</code> helper calculates <code>duration_ms</code> for every exit path.</p></div></div><div class="xe-step"><span class="n">4</span><div><strong>Reject unexpected keyword names</strong><p class="mb-0"><code>inspect.signature(spec.fn).parameters</code> obtains callable parameter names; unknown keys in <code>args</code> return <code>ERROR</code>. Required or malformed values are checked by the function signature and the tool's own validation helpers.</p></div></div><div class="xe-step"><span class="n">5</span><div><strong>Execute the allowed Python function</strong><p class="mb-0"><code>result = spec.fn(ctx, **args)</code> passes the correct <code>ToolContext</code>, including the employee-specific authenticated ERP client. This is the point where an actual tool implementation may issue HTTP GET requests.</p></div></div><div class="xe-step"><span class="n">6</span><div><strong>Shape, store and return</strong><p class="mb-0">Apply <code>TOOL_RESULT_MAX_ROWS</code> and <code>TOOL_RESULT_MAX_CHARS</code> for <code>model_text</code>; independently encode the audit result up to <code>STORED_RESULT_MAX_CHARS</code>. Return a complete <code>ToolOutcome('OK', ...)</code>.</p></div></div></section>
+<section id="errors" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">6. Denied tools, invalid inputs and ERP failures</h2><div class="table-responsive"><table class="table table-bordered xe-table"><thead><tr><th>Condition</th><th>Outcome</th><th>Why</th></tr></thead><tbody><tr><td>Tool name not in the employee's allowlist</td><td><code>DENIED</code></td><td>Prevent invocation of a different employee's tool</td></tr><tr><td>Unknown argument name</td><td><code>ERROR</code></td><td>Reject unsupported keywords before invoking the tool</td></tr><tr><td><code>ToolInputError</code></td><td><code>ERROR</code></td><td>Give the model a useful validation message so it can correct arguments</td></tr><tr><td><code>ApiError</code></td><td><code>ERROR</code></td><td>Capture upstream HTTP/API failure</td></tr><tr><td><code>TypeError</code></td><td><code>ERROR</code></td><td>Handle missing arguments or incompatible function invocation</td></tr><tr><td>Unexpected exception</td><td><code>ERROR</code></td><td>Log traceback and return a bounded error to the reasoning loop</td></tr><tr><td>Successful lookup</td><td><code>OK</code></td><td>Return shaped model-facing content and audit evidence</td></tr></tbody></table></div></section>
+<section id="runtime" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">7. From web or scheduler to the ERP and back</h2><div class="row g-2 mb-3"><div class="col-md-4"><div class="xe-stage"><strong>Manual browser request</strong>Flask UI starts an Engine run</div></div><div class="col-md-4"><div class="xe-stage"><strong>Autonomous schedule</strong>APScheduler cron starts an Engine run</div></div><div class="col-md-4"><div class="xe-stage"><strong>ERP watch</strong>Scheduler checks changes and starts an Engine run</div></div></div><div class="text-center fs-4 text-primary mb-2"><i class="bi bi-arrow-down"></i></div><div class="xe-stage mb-2"><strong>Engine.start() → MySQL run record → ThreadPoolExecutor</strong><code>runner.py</code> constructs the per-employee <code>ToolContext</code>, <code>ExecContext</code>, model, and LangGraph runtime.</div><div class="text-center fs-4 text-primary"><i class="bi bi-arrow-down"></i></div><div class="xe-stage mb-2"><strong>LangGraph reasoning → employee tools → run_tool()</strong>The allowed-tool map is restricted to the selected employee; the executor invokes only that registered function.</div><div class="text-center fs-4 text-primary"><i class="bi bi-arrow-down"></i></div><div class="xe-stage mb-2"><strong>Per-employee Keycloak credentials → ERP REST read → ToolOutcome</strong>Results are shaped for the model and made available for audit.</div><div class="text-center fs-4 text-primary"><i class="bi bi-arrow-down"></i></div><div class="xe-stage"><strong>LLM proposes → deterministic Employee.plan() → AUTO / APPROVAL / SKIP</strong>Only the separate business executor performs an authorized ERP write. Approvals pause via LangGraph checkpoints when required.</div></section>
+<section id="rex" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">8. Example: Rex's <code>price_history</code> read tool</h2><p>Rex's employee package registers <code>price_history</code> in its own Toolbox. A model request for this tool is passed into the shared executor with Rex's allowed-tool map and authenticated <code>ToolContext</code>.</p><pre class="p-3 rounded bg-light border" th:inline="none"><code>call = {
+    "id": "toolu-example-01",
+    "name": "price_history",
+    "args": {"sku": "FEED-001", "orders_to_scan": 25}
+}
+
+outcome = run_tool(call, allowed=rex_tools_by_name, ctx=rex_context)
+# outcome.status: OK / DENIED / ERROR
+# outcome.model_text: bounded JSON or explanation
+# outcome.stored_json: audit JSON or capped preview</code></pre><p>This example is illustrative: the actual allowed-tool map and context are built by the LangGraph/Engine integration, not by the snippets above. Rex's registered function retrieves purchase-order data using his Keycloak-authenticated ERP client.</p></section>
+<section id="audit" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">9. Audit trail: <code>Store.tool_call()</code></h2><p>The executor <strong>returns</strong> a <code>ToolOutcome</code>; the Engine's graph/store integration is responsible for persisting it. The <code>Store.tool_call(run_id, round_no, outcome)</code> method inserts the tool identity, arguments, status, row count, stored result, error and elapsed time into the Workforce MySQL <code>tool_call</code> table.</p><div class="xe-good"><strong>Separation of concerns:</strong> <code>executor.py</code> creates the outcome; <code>store.py</code> records it; <code>graph.py</code> orchestrates the reasoning loop. This makes it possible to reason about validation independently of persistence and scheduling.</div></section>
+<section id="security" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">10. Governance and implementation boundaries</h2><ul class="xe-list"><li><strong>Allowlisting:</strong> unknown tool names are denied before invocation; this is stronger than relying on model instructions alone.</li><li><strong>Argument checking:</strong> the function checks unknown keyword names, but does <strong>not</strong> enforce full JSON Schema constraints itself. Registered functions and their helpers still validate values.</li><li><strong>ERP authorization:</strong> the platform binds a separate Keycloak client identity for every employee, and ERP resource servers must enforce authorization on each API call.</li><li><strong>Response size:</strong> limiting characters and list lengths reduces context consumption, but is not by itself a data-sensitivity filter; tools must avoid returning unauthorized or sensitive fields.</li><li><strong>Stored results:</strong> audit payloads may contain business information; ensure database permissions, retention rules and access controls match enterprise requirements.</li><li><strong>Write separation:</strong> the intended model tools are read-only. The <code>ToolContext</code> abstraction also exposes a <code>post()</code> method, so true read-only guarantees depend on tool implementation review and ERP authorization—not this executor alone.</li></ul></section>
+<section id="source" class="xe-section xe-card p-4 mb-4"><h2 class="h4 fw-bold">11. Complete, numbered Python source</h2><p class="text-muted">The three uploaded files are preserved in full. <code>executor.py</code> is the primary lesson; <code>runner.py</code> and <code>scheduler.py</code> are included as integration references.</p><div class="mb-3"><label for="exeFind" class="form-label fw-semibold">Find text in the primary source</label><input class="form-control" id="exeFind" placeholder="Try run_tool, DENIED, shape_for_model or ToolInputError" type="search"></div>
+<div class="accordion" id="exeSources" th:inline="none"><div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#exeMain">engine/executor.py — all 117 lines</button></h3><div id="exeMain" class="accordion-collapse collapse show" data-bs-parent="#exeSources"><div class="accordion-body p-2"><div class="d-flex justify-content-end mb-2"><button class="btn btn-sm btn-outline-primary" type="button" data-copy-source="sourceExecutor"><i class="bi bi-clipboard me-1"></i>Copy source</button></div><div class="xe-code" id="sourceExecutor" th:inline="none"><div class="xe-line"><span class="xe-number">001</span><span class="xe-content">&quot;&quot;&quot;Runs one read-tool call of an AI employee: argument check, the API call as its service account, and shaping the result</span></div>
+<div class="xe-line"><span class="xe-number">002</span><span class="xe-content">for the model (the same truncation rules as TurfBot, so a large result never blows the context window).&quot;&quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">003</span><span class="xe-content">from __future__ import annotations</span></div>
+<div class="xe-line"><span class="xe-number">004</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">005</span><span class="xe-content">import inspect</span></div>
+<div class="xe-line"><span class="xe-number">006</span><span class="xe-content">import json</span></div>
+<div class="xe-line"><span class="xe-number">007</span><span class="xe-content">import logging</span></div>
+<div class="xe-line"><span class="xe-number">008</span><span class="xe-content">import time</span></div>
+<div class="xe-line"><span class="xe-number">009</span><span class="xe-content">from dataclasses import dataclass</span></div>
+<div class="xe-line"><span class="xe-number">010</span><span class="xe-content">from typing import Any</span></div>
+<div class="xe-line"><span class="xe-number">011</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">012</span><span class="xe-content">from ..platform.api import ApiError</span></div>
+<div class="xe-line"><span class="xe-number">013</span><span class="xe-content">from ..platform.tools import ToolContext, ToolInputError, ToolSpec</span></div>
+<div class="xe-line"><span class="xe-number">014</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">015</span><span class="xe-content">log = logging.getLogger(__name__)</span></div>
+<div class="xe-line"><span class="xe-number">016</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">017</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">018</span><span class="xe-content">@dataclass</span></div>
+<div class="xe-line"><span class="xe-number">019</span><span class="xe-content">class ToolOutcome:</span></div>
+<div class="xe-line"><span class="xe-number">020</span><span class="xe-content">    tool_use_id: str</span></div>
+<div class="xe-line"><span class="xe-number">021</span><span class="xe-content">    name: str</span></div>
+<div class="xe-line"><span class="xe-number">022</span><span class="xe-content">    module: str</span></div>
+<div class="xe-line"><span class="xe-number">023</span><span class="xe-content">    arguments: dict[str, Any]</span></div>
+<div class="xe-line"><span class="xe-number">024</span><span class="xe-content">    status: str                  # OK / DENIED / ERROR</span></div>
+<div class="xe-line"><span class="xe-number">025</span><span class="xe-content">    rows: int | None</span></div>
+<div class="xe-line"><span class="xe-number">026</span><span class="xe-content">    model_text: str              # what the model sees (truncated JSON or an error sentence)</span></div>
+<div class="xe-line"><span class="xe-number">027</span><span class="xe-content">    stored_json: str | None      # full result kept for the audit</span></div>
+<div class="xe-line"><span class="xe-number">028</span><span class="xe-content">    error: str | None</span></div>
+<div class="xe-line"><span class="xe-number">029</span><span class="xe-content">    duration_ms: int</span></div>
+<div class="xe-line"><span class="xe-number">030</span><span class="xe-content">    truncated: bool = False</span></div>
+<div class="xe-line"><span class="xe-number">031</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">032</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">033</span><span class="xe-content">def _dumps(value: Any) -&gt; str:</span></div>
+<div class="xe-line"><span class="xe-number">034</span><span class="xe-content">    return json.dumps(value, ensure_ascii=False, default=str, separators=(&quot;,&quot;, &quot;:&quot;))</span></div>
+<div class="xe-line"><span class="xe-number">035</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">036</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">037</span><span class="xe-content">def count_rows(result: Any) -&gt; int:</span></div>
+<div class="xe-line"><span class="xe-number">038</span><span class="xe-content">    if isinstance(result, list):</span></div>
+<div class="xe-line"><span class="xe-number">039</span><span class="xe-content">        return len(result)</span></div>
+<div class="xe-line"><span class="xe-number">040</span><span class="xe-content">    if isinstance(result, dict):</span></div>
+<div class="xe-line"><span class="xe-number">041</span><span class="xe-content">        lists = [len(v) for v in result.values() if isinstance(v, list) and v and isinstance(v[0], dict)]</span></div>
+<div class="xe-line"><span class="xe-number">042</span><span class="xe-content">        if lists:</span></div>
+<div class="xe-line"><span class="xe-number">043</span><span class="xe-content">            return max(lists)</span></div>
+<div class="xe-line"><span class="xe-number">044</span><span class="xe-content">        return 0 if result.get(&quot;found&quot;) is False else 1</span></div>
+<div class="xe-line"><span class="xe-number">045</span><span class="xe-content">    return 0 if result is None else 1</span></div>
+<div class="xe-line"><span class="xe-number">046</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">047</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">048</span><span class="xe-content">def _cut(value: Any, max_rows: int) -&gt; tuple[Any, bool]:</span></div>
+<div class="xe-line"><span class="xe-number">049</span><span class="xe-content">    if isinstance(value, list):</span></div>
+<div class="xe-line"><span class="xe-number">050</span><span class="xe-content">        cut = len(value) &gt; max_rows</span></div>
+<div class="xe-line"><span class="xe-number">051</span><span class="xe-content">        items = []</span></div>
+<div class="xe-line"><span class="xe-number">052</span><span class="xe-content">        for v in value[:max_rows]:</span></div>
+<div class="xe-line"><span class="xe-number">053</span><span class="xe-content">            nv, c = _cut(v, max_rows)</span></div>
+<div class="xe-line"><span class="xe-number">054</span><span class="xe-content">            items.append(nv)</span></div>
+<div class="xe-line"><span class="xe-number">055</span><span class="xe-content">            cut = cut or c</span></div>
+<div class="xe-line"><span class="xe-number">056</span><span class="xe-content">        return items, cut</span></div>
+<div class="xe-line"><span class="xe-number">057</span><span class="xe-content">    if isinstance(value, dict):</span></div>
+<div class="xe-line"><span class="xe-number">058</span><span class="xe-content">        out, cut = {}, False</span></div>
+<div class="xe-line"><span class="xe-number">059</span><span class="xe-content">        for k, v in value.items():</span></div>
+<div class="xe-line"><span class="xe-number">060</span><span class="xe-content">            out[k], c = _cut(v, max_rows)</span></div>
+<div class="xe-line"><span class="xe-number">061</span><span class="xe-content">            cut = cut or c</span></div>
+<div class="xe-line"><span class="xe-number">062</span><span class="xe-content">        return out, cut</span></div>
+<div class="xe-line"><span class="xe-number">063</span><span class="xe-content">    return value, False</span></div>
+<div class="xe-line"><span class="xe-number">064</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">065</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">066</span><span class="xe-content">def shape_for_model(result: Any, max_rows: int, max_chars: int) -&gt; tuple[str, bool]:</span></div>
+<div class="xe-line"><span class="xe-number">067</span><span class="xe-content">    total = count_rows(result)</span></div>
+<div class="xe-line"><span class="xe-number">068</span><span class="xe-content">    rows = max_rows</span></div>
+<div class="xe-line"><span class="xe-number">069</span><span class="xe-content">    while True:</span></div>
+<div class="xe-line"><span class="xe-number">070</span><span class="xe-content">        shaped, cut = _cut(result, rows)</span></div>
+<div class="xe-line"><span class="xe-number">071</span><span class="xe-content">        if cut:</span></div>
+<div class="xe-line"><span class="xe-number">072</span><span class="xe-content">            shaped = {&quot;truncated&quot;: True, &quot;rowCount&quot;: total,</span></div>
+<div class="xe-line"><span class="xe-number">073</span><span class="xe-content">                      &quot;note&quot;: f&quot;Only the first {rows} rows of each list are included.&quot;, &quot;data&quot;: shaped}</span></div>
+<div class="xe-line"><span class="xe-number">074</span><span class="xe-content">        text = _dumps(shaped)</span></div>
+<div class="xe-line"><span class="xe-number">075</span><span class="xe-content">        if len(text) &lt;= max_chars or rows &lt;= 5:</span></div>
+<div class="xe-line"><span class="xe-number">076</span><span class="xe-content">            break</span></div>
+<div class="xe-line"><span class="xe-number">077</span><span class="xe-content">        rows = max(rows // 2, 5)</span></div>
+<div class="xe-line"><span class="xe-number">078</span><span class="xe-content">    if len(text) &gt; max_chars:</span></div>
+<div class="xe-line"><span class="xe-number">079</span><span class="xe-content">        return text[:max_chars] + &quot; ...[cut: the result is too large; use a narrower lookup]&quot;, True</span></div>
+<div class="xe-line"><span class="xe-number">080</span><span class="xe-content">    return text, cut</span></div>
+<div class="xe-line"><span class="xe-number">081</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">082</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">083</span><span class="xe-content">def run_tool(call: dict[str, Any], allowed: dict[str, ToolSpec], ctx: ToolContext) -&gt; ToolOutcome:</span></div>
+<div class="xe-line"><span class="xe-number">084</span><span class="xe-content">    name = call.get(&quot;name&quot;) or &quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">085</span><span class="xe-content">    args = call.get(&quot;args&quot;) or {}</span></div>
+<div class="xe-line"><span class="xe-number">086</span><span class="xe-content">    tool_use_id = call.get(&quot;id&quot;) or &quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">087</span><span class="xe-content">    spec = allowed.get(name)</span></div>
+<div class="xe-line"><span class="xe-number">088</span><span class="xe-content">    started = time.monotonic()</span></div>
+<div class="xe-line"><span class="xe-number">089</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">090</span><span class="xe-content">    def outcome(status, text, rows=None, stored=None, error=None, truncated=False):</span></div>
+<div class="xe-line"><span class="xe-number">091</span><span class="xe-content">        return ToolOutcome(tool_use_id, name, spec.module if spec else &quot;UNKNOWN&quot;, args, status, rows, text, stored, error,</span></div>
+<div class="xe-line"><span class="xe-number">092</span><span class="xe-content">                           int((time.monotonic() - started) * 1000), truncated)</span></div>
+<div class="xe-line"><span class="xe-number">093</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">094</span><span class="xe-content">    if spec is None:</span></div>
+<div class="xe-line"><span class="xe-number">095</span><span class="xe-content">        log.warning(&quot;DENIED unknown tool %s for %s&quot;, name, ctx.employee_code)</span></div>
+<div class="xe-line"><span class="xe-number">096</span><span class="xe-content">        return outcome(&quot;DENIED&quot;, f&quot;&#x27;{name}&#x27; is not one of your tools.&quot;, error=&quot;not a tool of this employee&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">097</span><span class="xe-content">    params = inspect.signature(spec.fn).parameters</span></div>
+<div class="xe-line"><span class="xe-number">098</span><span class="xe-content">    unknown = [k for k in args if k not in params]</span></div>
+<div class="xe-line"><span class="xe-number">099</span><span class="xe-content">    if unknown:</span></div>
+<div class="xe-line"><span class="xe-number">100</span><span class="xe-content">        return outcome(&quot;ERROR&quot;, f&quot;Unknown argument(s) {unknown} for {name}; allowed: {list(spec.properties)}.&quot;,</span></div>
+<div class="xe-line"><span class="xe-number">101</span><span class="xe-content">                       error=f&quot;unknown arguments {unknown}&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">102</span><span class="xe-content">    try:</span></div>
+<div class="xe-line"><span class="xe-number">103</span><span class="xe-content">        result = spec.fn(ctx, **args)</span></div>
+<div class="xe-line"><span class="xe-number">104</span><span class="xe-content">    except ToolInputError as e:</span></div>
+<div class="xe-line"><span class="xe-number">105</span><span class="xe-content">        return outcome(&quot;ERROR&quot;, f&quot;Invalid input: {e}&quot;, error=str(e))</span></div>
+<div class="xe-line"><span class="xe-number">106</span><span class="xe-content">    except ApiError as e:</span></div>
+<div class="xe-line"><span class="xe-number">107</span><span class="xe-content">        return outcome(&quot;ERROR&quot;, f&quot;The lookup failed: {e}&quot;, error=str(e))</span></div>
+<div class="xe-line"><span class="xe-number">108</span><span class="xe-content">    except TypeError as e:</span></div>
+<div class="xe-line"><span class="xe-number">109</span><span class="xe-content">        return outcome(&quot;ERROR&quot;, f&quot;Invalid arguments for {name}: {e}&quot;, error=str(e))</span></div>
+<div class="xe-line"><span class="xe-number">110</span><span class="xe-content">    except Exception as e:  # noqa: BLE001 - a broken tool must not break the run</span></div>
+<div class="xe-line"><span class="xe-number">111</span><span class="xe-content">        log.exception(&quot;Tool %s failed&quot;, name)</span></div>
+<div class="xe-line"><span class="xe-number">112</span><span class="xe-content">        return outcome(&quot;ERROR&quot;, f&quot;The lookup failed with an internal error ({e.__class__.__name__}).&quot;, error=repr(e)[:900])</span></div>
+<div class="xe-line"><span class="xe-number">113</span><span class="xe-content">    text, truncated = shape_for_model(result, ctx.cfg.TOOL_RESULT_MAX_ROWS, ctx.cfg.TOOL_RESULT_MAX_CHARS)</span></div>
+<div class="xe-line"><span class="xe-number">114</span><span class="xe-content">    stored = _dumps(result)</span></div>
+<div class="xe-line"><span class="xe-number">115</span><span class="xe-content">    if len(stored) &gt; ctx.cfg.STORED_RESULT_MAX_CHARS:</span></div>
+<div class="xe-line"><span class="xe-number">116</span><span class="xe-content">        stored = _dumps({&quot;truncated&quot;: True, &quot;note&quot;: &quot;result too large to keep&quot;, &quot;preview&quot;: text})</span></div>
+<div class="xe-line"><span class="xe-number">117</span><span class="xe-content">    return outcome(&quot;OK&quot;, text, rows=count_rows(result), stored=stored, truncated=truncated)</span></div></div></div></div></div>
+<div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#exeRunner">engine/runner.py — all 156 lines</button></h3><div id="exeRunner" class="accordion-collapse collapse" data-bs-parent="#exeSources"><div class="accordion-body p-2"><div class="d-flex justify-content-end mb-2"><button class="btn btn-sm btn-outline-primary" type="button" data-copy-source="sourceRunner">Copy source</button></div><div class="xe-code" id="sourceRunner" th:inline="none"><div class="xe-line"><span class="xe-number">001</span><span class="xe-content">&quot;&quot;&quot;The Engine starts runs and resumes paused ones. One instance per process (web or worker).</span></div>
+<div class="xe-line"><span class="xe-number">002</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">003</span><span class="xe-content">* Each run is a LangGraph thread checkpointed in MySQL (PyMySQLSaver, schema workforce), so a run paused for approval</span></div>
+<div class="xe-line"><span class="xe-number">004</span><span class="xe-content">  survives restarts and can be resumed by whichever process records the decision.</span></div>
+<div class="xe-line"><span class="xe-number">005</span><span class="xe-content">* A MySQL named lock per run (GET_LOCK) makes sure only one process advances a run at a time - two approvers deciding</span></div>
+<div class="xe-line"><span class="xe-number">006</span><span class="xe-content">  two approvals of the same run at the same moment are applied one after the other.</span></div>
+<div class="xe-line"><span class="xe-number">007</span><span class="xe-content">* Runs execute on a small thread pool, so a web request (&quot;Run now&quot;, &quot;Approve&quot;) returns at once.</span></div>
+<div class="xe-line"><span class="xe-number">008</span><span class="xe-content">&quot;&quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">009</span><span class="xe-content">from __future__ import annotations</span></div>
+<div class="xe-line"><span class="xe-number">010</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">011</span><span class="xe-content">import contextlib</span></div>
+<div class="xe-line"><span class="xe-number">012</span><span class="xe-content">import logging</span></div>
+<div class="xe-line"><span class="xe-number">013</span><span class="xe-content">from concurrent.futures import ThreadPoolExecutor</span></div>
+<div class="xe-line"><span class="xe-number">014</span><span class="xe-content">from datetime import date, datetime</span></div>
+<div class="xe-line"><span class="xe-number">015</span><span class="xe-content">from typing import Any, Callable, Iterator</span></div>
+<div class="xe-line"><span class="xe-number">016</span><span class="xe-content">from zoneinfo import ZoneInfo</span></div>
+<div class="xe-line"><span class="xe-number">017</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">018</span><span class="xe-content">from langgraph.checkpoint.mysql.pymysql import PyMySQLSaver</span></div>
+<div class="xe-line"><span class="xe-number">019</span><span class="xe-content">from langgraph.types import Command</span></div>
+<div class="xe-line"><span class="xe-number">020</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">021</span><span class="xe-content">from ..db import Database</span></div>
+<div class="xe-line"><span class="xe-number">022</span><span class="xe-content">from ..employees.base import Employee, ExecContext, Facts</span></div>
+<div class="xe-line"><span class="xe-number">023</span><span class="xe-content">from ..platform import Platform</span></div>
+<div class="xe-line"><span class="xe-number">024</span><span class="xe-content">from ..platform.tools import ToolContext</span></div>
+<div class="xe-line"><span class="xe-number">025</span><span class="xe-content">from .graph import RunContext, build_graph</span></div>
+<div class="xe-line"><span class="xe-number">026</span><span class="xe-content">from .store import Store, utcnow</span></div>
+<div class="xe-line"><span class="xe-number">027</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">028</span><span class="xe-content">log = logging.getLogger(__name__)</span></div>
+<div class="xe-line"><span class="xe-number">029</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">030</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">031</span><span class="xe-content">class RunBusy(RuntimeError):</span></div>
+<div class="xe-line"><span class="xe-number">032</span><span class="xe-content">    pass</span></div>
+<div class="xe-line"><span class="xe-number">033</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">034</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">035</span><span class="xe-content">def club_today(cfg) -&gt; date:</span></div>
+<div class="xe-line"><span class="xe-number">036</span><span class="xe-content">    return datetime.now(ZoneInfo(cfg.CLUB_TIMEZONE)).date()</span></div>
+<div class="xe-line"><span class="xe-number">037</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">038</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">039</span><span class="xe-content">def default_model_factory(cfg) -&gt; Any:</span></div>
+<div class="xe-line"><span class="xe-number">040</span><span class="xe-content">    from langchain_anthropic import ChatAnthropic</span></div>
+<div class="xe-line"><span class="xe-number">041</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">042</span><span class="xe-content">    kwargs: dict[str, Any] = dict(model=cfg.ANTHROPIC_MODEL, api_key=cfg.ANTHROPIC_API_KEY, max_tokens=cfg.ANTHROPIC_MAX_TOKENS,</span></div>
+<div class="xe-line"><span class="xe-number">043</span><span class="xe-content">                                  timeout=cfg.ANTHROPIC_TIMEOUT, max_retries=cfg.ANTHROPIC_MAX_RETRIES, stream_usage=True)</span></div>
+<div class="xe-line"><span class="xe-number">044</span><span class="xe-content">    if cfg.ANTHROPIC_BASE_URL:</span></div>
+<div class="xe-line"><span class="xe-number">045</span><span class="xe-content">        kwargs[&quot;base_url&quot;] = cfg.ANTHROPIC_BASE_URL</span></div>
+<div class="xe-line"><span class="xe-number">046</span><span class="xe-content">    if cfg.ANTHROPIC_TEMPERATURE is not None:</span></div>
+<div class="xe-line"><span class="xe-number">047</span><span class="xe-content">        kwargs[&quot;temperature&quot;] = cfg.ANTHROPIC_TEMPERATURE</span></div>
+<div class="xe-line"><span class="xe-number">048</span><span class="xe-content">    return ChatAnthropic(**kwargs)</span></div>
+<div class="xe-line"><span class="xe-number">049</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">050</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">051</span><span class="xe-content">class Engine:</span></div>
+<div class="xe-line"><span class="xe-number">052</span><span class="xe-content">    def __init__(self, cfg, db: Database, platform: Platform, roster: dict[str, Employee],</span></div>
+<div class="xe-line"><span class="xe-number">053</span><span class="xe-content">                 model_factory: Callable[[Any], Any] | None = None, checkpointer_factory: Callable[[], Any] | None = None):</span></div>
+<div class="xe-line"><span class="xe-number">054</span><span class="xe-content">        self.cfg = cfg</span></div>
+<div class="xe-line"><span class="xe-number">055</span><span class="xe-content">        self.db = db</span></div>
+<div class="xe-line"><span class="xe-number">056</span><span class="xe-content">        self.store = Store(db)</span></div>
+<div class="xe-line"><span class="xe-number">057</span><span class="xe-content">        self.platform = platform</span></div>
+<div class="xe-line"><span class="xe-number">058</span><span class="xe-content">        self.roster = roster</span></div>
+<div class="xe-line"><span class="xe-number">059</span><span class="xe-content">        self.model_factory = model_factory or default_model_factory</span></div>
+<div class="xe-line"><span class="xe-number">060</span><span class="xe-content">        self.checkpointer_factory = checkpointer_factory or (lambda: PyMySQLSaver.from_conn_string(cfg.mysql_url))</span></div>
+<div class="xe-line"><span class="xe-number">061</span><span class="xe-content">        self.pool = ThreadPoolExecutor(max_workers=cfg.RUN_THREADS, thread_name_prefix=&quot;wf-run&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">062</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">063</span><span class="xe-content">    # ------------------------------------------------------------------ setup</span></div>
+<div class="xe-line"><span class="xe-number">064</span><span class="xe-content">    def setup(self) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">065</span><span class="xe-content">        &quot;&quot;&quot;Creates LangGraph&#x27;s checkpoint tables (idempotent), registers the roster, fails runs left RUNNING by a crash.&quot;&quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">066</span><span class="xe-content">        with self.checkpointer_factory() as saver:</span></div>
+<div class="xe-line"><span class="xe-number">067</span><span class="xe-content">            saver.setup()</span></div>
+<div class="xe-line"><span class="xe-number">068</span><span class="xe-content">        self.store.ensure_roster(self.roster.values())</span></div>
+<div class="xe-line"><span class="xe-number">069</span><span class="xe-content">        stale = self.store.fail_stale_runs()</span></div>
+<div class="xe-line"><span class="xe-number">070</span><span class="xe-content">        if stale:</span></div>
+<div class="xe-line"><span class="xe-number">071</span><span class="xe-content">            log.warning(&quot;Marked %s run(s) left RUNNING by a stopped process as FAILED&quot;, stale)</span></div>
+<div class="xe-line"><span class="xe-number">072</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">073</span><span class="xe-content">    def shutdown(self) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">074</span><span class="xe-content">        self.pool.shutdown(wait=False, cancel_futures=False)</span></div>
+<div class="xe-line"><span class="xe-number">075</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">076</span><span class="xe-content">    # ------------------------------------------------------------------ contexts</span></div>
+<div class="xe-line"><span class="xe-number">077</span><span class="xe-content">    def tool_context(self, e: Employee, run_id: int | None) -&gt; ToolContext:</span></div>
+<div class="xe-line"><span class="xe-number">078</span><span class="xe-content">        api = self.platform.api_for(e.client_id, e.secret(self.cfg))</span></div>
+<div class="xe-line"><span class="xe-number">079</span><span class="xe-content">        return ToolContext(api=api, cfg=self.cfg, db=self.db, employee_code=e.code, today=club_today(self.cfg), run_id=run_id,</span></div>
+<div class="xe-line"><span class="xe-number">080</span><span class="xe-content">                           request_id=f&quot;{e.client_id}-run{run_id}&quot; if run_id else None)</span></div>
+<div class="xe-line"><span class="xe-number">081</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">082</span><span class="xe-content">    def _run_context(self, run: dict) -&gt; RunContext:</span></div>
+<div class="xe-line"><span class="xe-number">083</span><span class="xe-content">        e = self.roster[run[&quot;employee_code&quot;]]</span></div>
+<div class="xe-line"><span class="xe-number">084</span><span class="xe-content">        tctx = self.tool_context(e, run[&quot;id&quot;])</span></div>
+<div class="xe-line"><span class="xe-number">085</span><span class="xe-content">        ectx = ExecContext(api=tctx.api, cfg=self.cfg, db=self.db, mailer=self.platform.mailer, employee=e, run_id=run[&quot;id&quot;])</span></div>
+<div class="xe-line"><span class="xe-number">086</span><span class="xe-content">        trigger = {&quot;SCHEDULE&quot;: &quot;its schedule&quot;, &quot;WATCH&quot;: &quot;its watch (a change in the ERP)&quot;}.get(</span></div>
+<div class="xe-line"><span class="xe-number">087</span><span class="xe-content">            run[&quot;trigger_type&quot;], f&quot;{run[&#x27;triggered_by&#x27;]} (run now)&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">088</span><span class="xe-content">        return RunContext(run[&quot;id&quot;], e, self.cfg, self.store, self.model_factory(self.cfg), tctx, ectx, trigger, tctx.today)</span></div>
+<div class="xe-line"><span class="xe-number">089</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">090</span><span class="xe-content">    @contextlib.contextmanager</span></div>
+<div class="xe-line"><span class="xe-number">091</span><span class="xe-content">    def _run_lock(self, run_id: int, wait_seconds: int = 120) -&gt; Iterator[None]:</span></div>
+<div class="xe-line"><span class="xe-number">092</span><span class="xe-content">        conn = self.db.raw_connection(autocommit=True)</span></div>
+<div class="xe-line"><span class="xe-number">093</span><span class="xe-content">        try:</span></div>
+<div class="xe-line"><span class="xe-number">094</span><span class="xe-content">            with conn.cursor() as cur:</span></div>
+<div class="xe-line"><span class="xe-number">095</span><span class="xe-content">                cur.execute(&quot;SELECT GET_LOCK(%s, %s) AS ok&quot;, (f&quot;workforce-run-{run_id}&quot;, wait_seconds))</span></div>
+<div class="xe-line"><span class="xe-number">096</span><span class="xe-content">                if not (cur.fetchone() or {}).get(&quot;ok&quot;):</span></div>
+<div class="xe-line"><span class="xe-number">097</span><span class="xe-content">                    raise RunBusy(f&quot;Run {run_id} is being advanced by another process.&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">098</span><span class="xe-content">            yield</span></div>
+<div class="xe-line"><span class="xe-number">099</span><span class="xe-content">        finally:</span></div>
+<div class="xe-line"><span class="xe-number">100</span><span class="xe-content">            try:</span></div>
+<div class="xe-line"><span class="xe-number">101</span><span class="xe-content">                with conn.cursor() as cur:</span></div>
+<div class="xe-line"><span class="xe-number">102</span><span class="xe-content">                    cur.execute(&quot;SELECT RELEASE_LOCK(%s)&quot;, (f&quot;workforce-run-{run_id}&quot;,))</span></div>
+<div class="xe-line"><span class="xe-number">103</span><span class="xe-content">            finally:</span></div>
+<div class="xe-line"><span class="xe-number">104</span><span class="xe-content">                conn.close()</span></div>
+<div class="xe-line"><span class="xe-number">105</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">106</span><span class="xe-content">    # ------------------------------------------------------------------ start / resume</span></div>
+<div class="xe-line"><span class="xe-number">107</span><span class="xe-content">    def start(self, code: str, trigger_type: str, triggered_by: str, facts: Facts | None = None) -&gt; int:</span></div>
+<div class="xe-line"><span class="xe-number">108</span><span class="xe-content">        &quot;&quot;&quot;Creates the run and executes it (in the background unless SYNC_RUNS). Raises RunBusy if one is running.&quot;&quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">109</span><span class="xe-content">        e = self.roster[code]</span></div>
+<div class="xe-line"><span class="xe-number">110</span><span class="xe-content">        if not self.store.is_enabled(code):</span></div>
+<div class="xe-line"><span class="xe-number">111</span><span class="xe-content">            raise RunBusy(f&quot;{e.name} ({e.title}) is switched off.&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">112</span><span class="xe-content">        active = self.store.active_run(code)</span></div>
+<div class="xe-line"><span class="xe-number">113</span><span class="xe-content">        if active:</span></div>
+<div class="xe-line"><span class="xe-number">114</span><span class="xe-content">            raise RunBusy(f&quot;{e.name} is already working on run #{active[&#x27;id&#x27;]}.&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">115</span><span class="xe-content">        run_id, _ = self.store.create_run(code, trigger_type, triggered_by, self.cfg.ANTHROPIC_MODEL)</span></div>
+<div class="xe-line"><span class="xe-number">116</span><span class="xe-content">        initial = {&quot;facts&quot;: facts.to_dict()} if facts is not None else {}</span></div>
+<div class="xe-line"><span class="xe-number">117</span><span class="xe-content">        self._submit(run_id, initial)</span></div>
+<div class="xe-line"><span class="xe-number">118</span><span class="xe-content">        return run_id</span></div>
+<div class="xe-line"><span class="xe-number">119</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">120</span><span class="xe-content">    def resume(self, run_id: int, reason: str) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">121</span><span class="xe-content">        self._submit(run_id, Command(resume={&quot;reason&quot;: reason, &quot;at&quot;: utcnow().isoformat()}))</span></div>
+<div class="xe-line"><span class="xe-number">122</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">123</span><span class="xe-content">    def _submit(self, run_id: int, payload: Any) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">124</span><span class="xe-content">        if self.cfg.SYNC_RUNS:</span></div>
+<div class="xe-line"><span class="xe-number">125</span><span class="xe-content">            self._invoke(run_id, payload)</span></div>
+<div class="xe-line"><span class="xe-number">126</span><span class="xe-content">        else:</span></div>
+<div class="xe-line"><span class="xe-number">127</span><span class="xe-content">            self.pool.submit(self._invoke, run_id, payload)</span></div>
+<div class="xe-line"><span class="xe-number">128</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">129</span><span class="xe-content">    def _invoke(self, run_id: int, payload: Any) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">130</span><span class="xe-content">        is_resume = isinstance(payload, Command)</span></div>
+<div class="xe-line"><span class="xe-number">131</span><span class="xe-content">        try:</span></div>
+<div class="xe-line"><span class="xe-number">132</span><span class="xe-content">            with self._run_lock(run_id):</span></div>
+<div class="xe-line"><span class="xe-number">133</span><span class="xe-content">                run = self.store.run(run_id)</span></div>
+<div class="xe-line"><span class="xe-number">134</span><span class="xe-content">                if run is None:</span></div>
+<div class="xe-line"><span class="xe-number">135</span><span class="xe-content">                    return</span></div>
+<div class="xe-line"><span class="xe-number">136</span><span class="xe-content">                if is_resume and run[&quot;status&quot;] != &quot;WAITING_APPROVAL&quot;:</span></div>
+<div class="xe-line"><span class="xe-number">137</span><span class="xe-content">                    log.info(&quot;Run %s is %s - nothing to resume&quot;, run_id, run[&quot;status&quot;])</span></div>
+<div class="xe-line"><span class="xe-number">138</span><span class="xe-content">                    return</span></div>
+<div class="xe-line"><span class="xe-number">139</span><span class="xe-content">                rc = self._run_context(run)</span></div>
+<div class="xe-line"><span class="xe-number">140</span><span class="xe-content">                config = {&quot;configurable&quot;: {&quot;thread_id&quot;: run[&quot;thread_id&quot;]},</span></div>
+<div class="xe-line"><span class="xe-number">141</span><span class="xe-content">                          &quot;recursion_limit&quot;: 4 * self.cfg.MAX_TOOL_ROUNDS + 40}</span></div>
+<div class="xe-line"><span class="xe-number">142</span><span class="xe-content">                with self.checkpointer_factory() as saver:</span></div>
+<div class="xe-line"><span class="xe-number">143</span><span class="xe-content">                    graph = build_graph(rc).compile(checkpointer=saver)</span></div>
+<div class="xe-line"><span class="xe-number">144</span><span class="xe-content">                    if is_resume and not graph.get_state(config).next:</span></div>
+<div class="xe-line"><span class="xe-number">145</span><span class="xe-content">                        log.warning(&quot;Run %s has no paused step to resume&quot;, run_id)</span></div>
+<div class="xe-line"><span class="xe-number">146</span><span class="xe-content">                        return</span></div>
+<div class="xe-line"><span class="xe-number">147</span><span class="xe-content">                    graph.invoke(payload, config)</span></div>
+<div class="xe-line"><span class="xe-number">148</span><span class="xe-content">        except RunBusy as e:</span></div>
+<div class="xe-line"><span class="xe-number">149</span><span class="xe-content">            log.warning(&quot;%s&quot;, e)</span></div>
+<div class="xe-line"><span class="xe-number">150</span><span class="xe-content">        except Exception as e:  # noqa: BLE001 - recorded on the run; the scheduler and the web keep going</span></div>
+<div class="xe-line"><span class="xe-number">151</span><span class="xe-content">            log.exception(&quot;Run %s failed&quot;, run_id)</span></div>
+<div class="xe-line"><span class="xe-number">152</span><span class="xe-content">            try:</span></div>
+<div class="xe-line"><span class="xe-number">153</span><span class="xe-content">                self.store.set_run(run_id, status=&quot;FAILED&quot;, error=f&quot;{e.__class__.__name__}: {e}&quot;[:1000], finished_at=utcnow())</span></div>
+<div class="xe-line"><span class="xe-number">154</span><span class="xe-content">                self.store.step(run_id, &quot;error&quot;, &quot;The run failed&quot;, f&quot;{e.__class__.__name__}: {e}&quot;[:2000])</span></div>
+<div class="xe-line"><span class="xe-number">155</span><span class="xe-content">            except Exception:  # noqa: BLE001</span></div>
+<div class="xe-line"><span class="xe-number">156</span><span class="xe-content">                log.exception(&quot;Could not record the failure of run %s&quot;, run_id)</span></div></div></div></div></div>
+<div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#exeScheduler">engine/scheduler.py — all 170 lines</button></h3><div id="exeScheduler" class="accordion-collapse collapse" data-bs-parent="#exeSources"><div class="accordion-body p-2"><div class="d-flex justify-content-end mb-2"><button class="btn btn-sm btn-outline-primary" type="button" data-copy-source="sourceScheduler">Copy source</button></div><div class="xe-code" id="sourceScheduler" th:inline="none"><div class="xe-line"><span class="xe-number">001</span><span class="xe-content">&quot;&quot;&quot;24/7 scheduling (APScheduler), with exactly one scheduling process at a time.</span></div>
+<div class="xe-line"><span class="xe-number">002</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">003</span><span class="xe-content">Jobs per AI employee:</span></div>
+<div class="xe-line"><span class="xe-number">004</span><span class="xe-content">  * cron   - its working hours, e.g. the collections officer at 09:05 on weekdays (club time zone);</span></div>
+<div class="xe-line"><span class="xe-number">005</span><span class="xe-content">  * watch  - every N minutes it re-reads its worklist from the ERP (no LLM call) and starts a run only when the worklist</span></div>
+<div class="xe-line"><span class="xe-number">006</span><span class="xe-content">             changed since the last run - an event trigger built on polling, so no ERP change is needed for it.</span></div>
+<div class="xe-line"><span class="xe-number">007</span><span class="xe-content">Engine jobs:</span></div>
+<div class="xe-line"><span class="xe-number">008</span><span class="xe-content">  * escalation - pending approvals past their escalation time are flagged to TC_ADMIN; past their expiry they expire</span></div>
+<div class="xe-line"><span class="xe-number">009</span><span class="xe-content">                 and the paused run is resumed so it can record the outcome and finish;</span></div>
+<div class="xe-line"><span class="xe-number">010</span><span class="xe-content">  * sweeper    - resumes runs whose approvals were decided but not yet carried out (e.g. the web process stopped).</span></div>
+<div class="xe-line"><span class="xe-number">011</span><span class="xe-content">Leader election: the process that holds MySQL&#x27;s named lock `workforce-scheduler` runs the jobs; the others stay idle</span></div>
+<div class="xe-line"><span class="xe-number">012</span><span class="xe-content">and take over within 30 seconds if the leader stops. So `WORKFORCE_SCHEDULER=embedded` in the web process and</span></div>
+<div class="xe-line"><span class="xe-number">013</span><span class="xe-content">`python -m workforce.worker` can run side by side safely.</span></div>
+<div class="xe-line"><span class="xe-number">014</span><span class="xe-content">&quot;&quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">015</span><span class="xe-content">from __future__ import annotations</span></div>
+<div class="xe-line"><span class="xe-number">016</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">017</span><span class="xe-content">import logging</span></div>
+<div class="xe-line"><span class="xe-number">018</span><span class="xe-content">import threading</span></div>
+<div class="xe-line"><span class="xe-number">019</span><span class="xe-content">from datetime import datetime</span></div>
+<div class="xe-line"><span class="xe-number">020</span><span class="xe-content">from zoneinfo import ZoneInfo</span></div>
+<div class="xe-line"><span class="xe-number">021</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">022</span><span class="xe-content">from apscheduler.schedulers.background import BackgroundScheduler</span></div>
+<div class="xe-line"><span class="xe-number">023</span><span class="xe-content">from apscheduler.triggers.cron import CronTrigger</span></div>
+<div class="xe-line"><span class="xe-number">024</span><span class="xe-content">from apscheduler.triggers.interval import IntervalTrigger</span></div>
+<div class="xe-line"><span class="xe-number">025</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">026</span><span class="xe-content">from .runner import Engine, RunBusy</span></div>
+<div class="xe-line"><span class="xe-number">027</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">028</span><span class="xe-content">log = logging.getLogger(__name__)</span></div>
+<div class="xe-line"><span class="xe-number">029</span><span class="xe-content">LOCK_NAME = &quot;workforce-scheduler&quot;</span></div>
+<div class="xe-line"><span class="xe-number">030</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">031</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">032</span><span class="xe-content">def next_cron(expr: str, tz_name: str) -&gt; datetime | None:</span></div>
+<div class="xe-line"><span class="xe-number">033</span><span class="xe-content">    tz = ZoneInfo(tz_name)</span></div>
+<div class="xe-line"><span class="xe-number">034</span><span class="xe-content">    try:</span></div>
+<div class="xe-line"><span class="xe-number">035</span><span class="xe-content">        return CronTrigger.from_crontab(expr, timezone=tz).get_next_fire_time(None, datetime.now(tz))</span></div>
+<div class="xe-line"><span class="xe-number">036</span><span class="xe-content">    except ValueError:</span></div>
+<div class="xe-line"><span class="xe-number">037</span><span class="xe-content">        return None</span></div>
+<div class="xe-line"><span class="xe-number">038</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">039</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">040</span><span class="xe-content">class WorkforceScheduler:</span></div>
+<div class="xe-line"><span class="xe-number">041</span><span class="xe-content">    def __init__(self, engine: Engine):</span></div>
+<div class="xe-line"><span class="xe-number">042</span><span class="xe-content">        self.engine = engine</span></div>
+<div class="xe-line"><span class="xe-number">043</span><span class="xe-content">        self.cfg = engine.cfg</span></div>
+<div class="xe-line"><span class="xe-number">044</span><span class="xe-content">        self.store = engine.store</span></div>
+<div class="xe-line"><span class="xe-number">045</span><span class="xe-content">        self.leader = False</span></div>
+<div class="xe-line"><span class="xe-number">046</span><span class="xe-content">        self._conn = None</span></div>
+<div class="xe-line"><span class="xe-number">047</span><span class="xe-content">        self._lock = threading.Lock()</span></div>
+<div class="xe-line"><span class="xe-number">048</span><span class="xe-content">        self.sched: BackgroundScheduler | None = None</span></div>
+<div class="xe-line"><span class="xe-number">049</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">050</span><span class="xe-content">    # ------------------------------------------------------------------ lifecycle</span></div>
+<div class="xe-line"><span class="xe-number">051</span><span class="xe-content">    def start(self) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">052</span><span class="xe-content">        tz = ZoneInfo(self.cfg.CLUB_TIMEZONE)</span></div>
+<div class="xe-line"><span class="xe-number">053</span><span class="xe-content">        self.sched = BackgroundScheduler(timezone=tz, job_defaults={&quot;coalesce&quot;: True, &quot;max_instances&quot;: 1,</span></div>
+<div class="xe-line"><span class="xe-number">054</span><span class="xe-content">                                                                     &quot;misfire_grace_time&quot;: 900})</span></div>
+<div class="xe-line"><span class="xe-number">055</span><span class="xe-content">        for e in self.engine.roster.values():</span></div>
+<div class="xe-line"><span class="xe-number">056</span><span class="xe-content">            self.sched.add_job(self.scheduled_run, CronTrigger.from_crontab(e.cron(self.cfg), timezone=tz), args=[e.code],</span></div>
+<div class="xe-line"><span class="xe-number">057</span><span class="xe-content">                               id=f&quot;cron-{e.code}&quot;, name=f&quot;{e.title} - schedule&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">058</span><span class="xe-content">            minutes = e.watch_interval(self.cfg)</span></div>
+<div class="xe-line"><span class="xe-number">059</span><span class="xe-content">            if minutes:</span></div>
+<div class="xe-line"><span class="xe-number">060</span><span class="xe-content">                self.sched.add_job(self.watch, IntervalTrigger(minutes=minutes, timezone=tz), args=[e.code],</span></div>
+<div class="xe-line"><span class="xe-number">061</span><span class="xe-content">                                   id=f&quot;watch-{e.code}&quot;, name=f&quot;{e.title} - watch&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">062</span><span class="xe-content">        self.sched.add_job(self.escalate, IntervalTrigger(minutes=self.cfg.ESCALATION_CHECK_MINUTES, timezone=tz),</span></div>
+<div class="xe-line"><span class="xe-number">063</span><span class="xe-content">                           id=&quot;escalation&quot;, name=&quot;Approval escalation and expiry&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">064</span><span class="xe-content">        self.sched.add_job(self.sweep, IntervalTrigger(minutes=2, timezone=tz), id=&quot;sweeper&quot;, name=&quot;Resume decided runs&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">065</span><span class="xe-content">        self.sched.add_job(self.elect, IntervalTrigger(seconds=30, timezone=tz), id=&quot;leader&quot;, name=&quot;Leader election&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">066</span><span class="xe-content">        self.sched.start()</span></div>
+<div class="xe-line"><span class="xe-number">067</span><span class="xe-content">        self.elect()</span></div>
+<div class="xe-line"><span class="xe-number">068</span><span class="xe-content">        log.info(&quot;Workforce scheduler started (%s jobs, leader=%s)&quot;, len(self.sched.get_jobs()), self.leader)</span></div>
+<div class="xe-line"><span class="xe-number">069</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">070</span><span class="xe-content">    def shutdown(self) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">071</span><span class="xe-content">        if self.sched is not None:</span></div>
+<div class="xe-line"><span class="xe-number">072</span><span class="xe-content">            self.sched.shutdown(wait=False)</span></div>
+<div class="xe-line"><span class="xe-number">073</span><span class="xe-content">        with self._lock:</span></div>
+<div class="xe-line"><span class="xe-number">074</span><span class="xe-content">            if self._conn is not None:</span></div>
+<div class="xe-line"><span class="xe-number">075</span><span class="xe-content">                try:</span></div>
+<div class="xe-line"><span class="xe-number">076</span><span class="xe-content">                    self._conn.close()</span></div>
+<div class="xe-line"><span class="xe-number">077</span><span class="xe-content">                except Exception:  # noqa: BLE001</span></div>
+<div class="xe-line"><span class="xe-number">078</span><span class="xe-content">                    pass</span></div>
+<div class="xe-line"><span class="xe-number">079</span><span class="xe-content">                self._conn = None</span></div>
+<div class="xe-line"><span class="xe-number">080</span><span class="xe-content">                self.leader = False</span></div>
+<div class="xe-line"><span class="xe-number">081</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">082</span><span class="xe-content">    def elect(self) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">083</span><span class="xe-content">        &quot;&quot;&quot;Holds the named lock on a dedicated connection; a dropped connection releases it for another process.&quot;&quot;&quot;</span></div>
+<div class="xe-line"><span class="xe-number">084</span><span class="xe-content">        with self._lock:</span></div>
+<div class="xe-line"><span class="xe-number">085</span><span class="xe-content">            try:</span></div>
+<div class="xe-line"><span class="xe-number">086</span><span class="xe-content">                if self._conn is not None:</span></div>
+<div class="xe-line"><span class="xe-number">087</span><span class="xe-content">                    self._conn.ping(reconnect=False)</span></div>
+<div class="xe-line"><span class="xe-number">088</span><span class="xe-content">                    return</span></div>
+<div class="xe-line"><span class="xe-number">089</span><span class="xe-content">            except Exception:  # noqa: BLE001</span></div>
+<div class="xe-line"><span class="xe-number">090</span><span class="xe-content">                self._conn, self.leader = None, False</span></div>
+<div class="xe-line"><span class="xe-number">091</span><span class="xe-content">                log.warning(&quot;Lost the scheduler leader connection&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">092</span><span class="xe-content">            try:</span></div>
+<div class="xe-line"><span class="xe-number">093</span><span class="xe-content">                conn = self.engine.db.raw_connection(autocommit=True)</span></div>
+<div class="xe-line"><span class="xe-number">094</span><span class="xe-content">                with conn.cursor() as cur:</span></div>
+<div class="xe-line"><span class="xe-number">095</span><span class="xe-content">                    cur.execute(&quot;SELECT GET_LOCK(%s, 0) AS ok&quot;, (LOCK_NAME,))</span></div>
+<div class="xe-line"><span class="xe-number">096</span><span class="xe-content">                    ok = bool((cur.fetchone() or {}).get(&quot;ok&quot;))</span></div>
+<div class="xe-line"><span class="xe-number">097</span><span class="xe-content">                if ok:</span></div>
+<div class="xe-line"><span class="xe-number">098</span><span class="xe-content">                    self._conn, self.leader = conn, True</span></div>
+<div class="xe-line"><span class="xe-number">099</span><span class="xe-content">                    log.info(&quot;This process is now the workforce scheduler leader&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">100</span><span class="xe-content">                else:</span></div>
+<div class="xe-line"><span class="xe-number">101</span><span class="xe-content">                    conn.close()</span></div>
+<div class="xe-line"><span class="xe-number">102</span><span class="xe-content">            except Exception:  # noqa: BLE001</span></div>
+<div class="xe-line"><span class="xe-number">103</span><span class="xe-content">                log.exception(&quot;Leader election failed&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">104</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">105</span><span class="xe-content">    # ------------------------------------------------------------------ jobs</span></div>
+<div class="xe-line"><span class="xe-number">106</span><span class="xe-content">    def scheduled_run(self, code: str) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">107</span><span class="xe-content">        if not self.leader or not self.store.is_enabled(code):</span></div>
+<div class="xe-line"><span class="xe-number">108</span><span class="xe-content">            return</span></div>
+<div class="xe-line"><span class="xe-number">109</span><span class="xe-content">        try:</span></div>
+<div class="xe-line"><span class="xe-number">110</span><span class="xe-content">            run_id = self.engine.start(code, &quot;SCHEDULE&quot;, &quot;schedule&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">111</span><span class="xe-content">            log.info(&quot;Scheduled run %s of %s started&quot;, run_id, code)</span></div>
+<div class="xe-line"><span class="xe-number">112</span><span class="xe-content">        except RunBusy as e:</span></div>
+<div class="xe-line"><span class="xe-number">113</span><span class="xe-content">            log.info(&quot;Scheduled run of %s skipped: %s&quot;, code, e)</span></div>
+<div class="xe-line"><span class="xe-number">114</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">115</span><span class="xe-content">    def watch(self, code: str) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">116</span><span class="xe-content">        if not self.leader or not self.store.is_enabled(code) or self.store.active_run(code):</span></div>
+<div class="xe-line"><span class="xe-number">117</span><span class="xe-content">            return</span></div>
+<div class="xe-line"><span class="xe-number">118</span><span class="xe-content">        e = self.engine.roster[code]</span></div>
+<div class="xe-line"><span class="xe-number">119</span><span class="xe-content">        try:</span></div>
+<div class="xe-line"><span class="xe-number">120</span><span class="xe-content">            facts = e.prepare(self.engine.tool_context(e, None))</span></div>
+<div class="xe-line"><span class="xe-number">121</span><span class="xe-content">        except Exception as ex:  # noqa: BLE001 - an ERP outage must not kill the scheduler</span></div>
+<div class="xe-line"><span class="xe-number">122</span><span class="xe-content">            log.warning(&quot;Watch of %s could not read the ERP: %s&quot;, code, ex)</span></div>
+<div class="xe-line"><span class="xe-number">123</span><span class="xe-content">            return</span></div>
+<div class="xe-line"><span class="xe-number">124</span><span class="xe-content">        if facts.empty:</span></div>
+<div class="xe-line"><span class="xe-number">125</span><span class="xe-content">            self.store.set_fingerprint(code, facts.fingerprint or &quot;&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">126</span><span class="xe-content">            return</span></div>
+<div class="xe-line"><span class="xe-number">127</span><span class="xe-content">        if facts.fingerprint and facts.fingerprint == self.store.fingerprint(code):</span></div>
+<div class="xe-line"><span class="xe-number">128</span><span class="xe-content">            return</span></div>
+<div class="xe-line"><span class="xe-number">129</span><span class="xe-content">        try:</span></div>
+<div class="xe-line"><span class="xe-number">130</span><span class="xe-content">            run_id = self.engine.start(code, &quot;WATCH&quot;, &quot;watch&quot;, facts)</span></div>
+<div class="xe-line"><span class="xe-number">131</span><span class="xe-content">            log.info(&quot;Watch of %s started run %s: %s&quot;, code, run_id, facts.headline)</span></div>
+<div class="xe-line"><span class="xe-number">132</span><span class="xe-content">        except RunBusy as ex:</span></div>
+<div class="xe-line"><span class="xe-number">133</span><span class="xe-content">            log.info(&quot;Watch run of %s skipped: %s&quot;, code, ex)</span></div>
+<div class="xe-line"><span class="xe-number">134</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">135</span><span class="xe-content">    def escalate(self) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">136</span><span class="xe-content">        if not self.leader:</span></div>
+<div class="xe-line"><span class="xe-number">137</span><span class="xe-content">            return</span></div>
+<div class="xe-line"><span class="xe-number">138</span><span class="xe-content">        escalate_and_expire(self.engine)</span></div>
+<div class="xe-line"><span class="xe-number">139</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">140</span><span class="xe-content">    def sweep(self) -&gt; None:</span></div>
+<div class="xe-line"><span class="xe-number">141</span><span class="xe-content">        if not self.leader:</span></div>
+<div class="xe-line"><span class="xe-number">142</span><span class="xe-content">            return</span></div>
+<div class="xe-line"><span class="xe-number">143</span><span class="xe-content">        for run_id in self.store.runs_needing_resume():</span></div>
+<div class="xe-line"><span class="xe-number">144</span><span class="xe-content">            log.info(&quot;Resuming run %s (a decision was recorded but not carried out)&quot;, run_id)</span></div>
+<div class="xe-line"><span class="xe-number">145</span><span class="xe-content">            self.engine.resume(run_id, &quot;sweeper&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">146</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">147</span><span class="xe-content">    def jobs(self) -&gt; list[dict]:</span></div>
+<div class="xe-line"><span class="xe-number">148</span><span class="xe-content">        if self.sched is None:</span></div>
+<div class="xe-line"><span class="xe-number">149</span><span class="xe-content">            return []</span></div>
+<div class="xe-line"><span class="xe-number">150</span><span class="xe-content">        return [{&quot;id&quot;: j.id, &quot;name&quot;: j.name, &quot;next&quot;: j.next_run_time} for j in self.sched.get_jobs()]</span></div>
+<div class="xe-line"><span class="xe-number">151</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">152</span><span class="xe-content"> </span></div>
+<div class="xe-line"><span class="xe-number">153</span><span class="xe-content">def escalate_and_expire(engine: Engine) -&gt; tuple[int, int]:</span></div>
+<div class="xe-line"><span class="xe-number">154</span><span class="xe-content">    store = engine.store</span></div>
+<div class="xe-line"><span class="xe-number">155</span><span class="xe-content">    escalated = expired = 0</span></div>
+<div class="xe-line"><span class="xe-number">156</span><span class="xe-content">    for ap in store.due_for_escalation():</span></div>
+<div class="xe-line"><span class="xe-number">157</span><span class="xe-content">        if store.mark_escalated(ap[&quot;id&quot;]):</span></div>
+<div class="xe-line"><span class="xe-number">158</span><span class="xe-content">            escalated += 1</span></div>
+<div class="xe-line"><span class="xe-number">159</span><span class="xe-content">            e = engine.roster.get(ap[&quot;employee_code&quot;])</span></div>
+<div class="xe-line"><span class="xe-number">160</span><span class="xe-content">            store.activity(&quot;system&quot;, &quot;Workforce engine&quot;, &quot;ESCALATED&quot;, ap[&quot;employee_code&quot;], ap[&quot;run_id&quot;], ap[&quot;id&quot;],</span></div>
+<div class="xe-line"><span class="xe-number">161</span><span class="xe-content">                           f&quot;&#x27;{ap[&#x27;title&#x27;]}&#x27; was not decided by a {e.approver_label if e else ap[&#x27;required_role&#x27;]} in time - &quot;</span></div>
+<div class="xe-line"><span class="xe-number">162</span><span class="xe-content">                           f&quot;escalated to TC_ADMIN.&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">163</span><span class="xe-content">            store.step(ap[&quot;run_id&quot;], &quot;escalation&quot;, f&quot;Escalated to TC_ADMIN: {ap[&#x27;title&#x27;]}&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">164</span><span class="xe-content">    for ap in store.due_for_expiry():</span></div>
+<div class="xe-line"><span class="xe-number">165</span><span class="xe-content">        if store.expire(ap[&quot;id&quot;]):</span></div>
+<div class="xe-line"><span class="xe-number">166</span><span class="xe-content">            expired += 1</span></div>
+<div class="xe-line"><span class="xe-number">167</span><span class="xe-content">            store.activity(&quot;system&quot;, &quot;Workforce engine&quot;, &quot;EXPIRED&quot;, ap[&quot;employee_code&quot;], ap[&quot;run_id&quot;], ap[&quot;id&quot;],</span></div>
+<div class="xe-line"><span class="xe-number">168</span><span class="xe-content">                           f&quot;&#x27;{ap[&#x27;title&#x27;]}&#x27; expired - nobody decided in time; the AI will not carry it out.&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">169</span><span class="xe-content">            engine.resume(ap[&quot;run_id&quot;], &quot;expired&quot;)</span></div>
+<div class="xe-line"><span class="xe-number">170</span><span class="xe-content">    return escalated, expired</span></div></div></div></div></div></div></section>
+<p class="xe-small text-muted mb-5">Educational source commentary based on the supplied files. No code in this page invokes ERP, Keycloak or model services.</p>
+</div></div></div></main>
+<div class="modal fade" id="executorImageModal" tabindex="-1" aria-labelledby="exeModalHeading" aria-hidden="true"><div class="modal-dialog modal-fullscreen"><div class="modal-content"><div class="modal-header py-2"><h2 class="modal-title h6" id="exeModalHeading">Engine Executor — Architecture Infographic</h2><div class="ms-auto d-flex align-items-center gap-2 me-3"><button class="btn btn-sm btn-outline-primary" id="exeMinus" type="button" aria-label="Zoom out"><i class="bi bi-dash-lg"></i></button><strong class="xe-modal-label" id="exeZoomText">100%</strong><button class="btn btn-sm btn-outline-primary" id="exePlus" type="button" aria-label="Zoom in"><i class="bi bi-plus-lg"></i></button><button class="btn btn-sm btn-outline-primary" id="exeOne" type="button">100%</button><button class="btn btn-sm btn-primary" id="exeFit" type="button">Fit</button></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div id="exeViewport" class="xe-modal-viewport"><img id="exeZoomImage" th:src="@{/img/engine-02.png}" src="/img/engine-02.png" alt="Enlarged engine executor system infographic"></div><div class="modal-footer py-1"><span class="small text-muted">Scroll the image to pan · Use +, − or Fit · Escape to close</span></div></div></div></div>
+<div th:replace="~{fragments/layout :: footer}"></div><div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="none">(function(){'use strict';const modal=document.getElementById('executorImageModal'),img=document.getElementById('exeZoomImage'),pane=document.getElementById('exeViewport'),label=document.getElementById('exeZoomText');let scale=1;function nat(){return {w:img.naturalWidth||1600,h:img.naturalHeight||900}}function apply(){const n=nat();img.style.width=Math.round(n.w*scale)+'px';img.style.height=Math.round(n.h*scale)+'px';label.textContent=Math.round(scale*100)+'%'}function fit(){const n=nat();scale=Math.min(pane.clientWidth/n.w,pane.clientHeight/n.h,1);apply();pane.scrollLeft=0;pane.scrollTop=0}modal.addEventListener('shown.bs.modal',fit);img.addEventListener('load',()=>{if(modal.classList.contains('show'))fit()});document.getElementById('exeFit').onclick=fit;document.getElementById('exeOne').onclick=()=>{scale=1;apply()};document.getElementById('exePlus').onclick=()=>{scale=Math.min(4,scale+.25);apply()};document.getElementById('exeMinus').onclick=()=>{scale=Math.max(.25,scale-.25);apply()};document.querySelector('.xe-image').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bootstrap.Modal.getOrCreateInstance(modal).show()}});document.getElementById('exeFind').addEventListener('input',function(){const query=this.value.toLowerCase();document.querySelectorAll('#sourceExecutor .xe-line').forEach(el=>{el.style.display=(!query||el.textContent.toLowerCase().includes(query))?'':'none'})});document.querySelectorAll('[data-copy-source]').forEach(btn=>btn.addEventListener('click',async()=>{const src=document.getElementById(btn.dataset.copySource);const text=Array.from(src.querySelectorAll('.xe-content')).map(el=>el.textContent).join('\n');try{await navigator.clipboard.writeText(text);const old=btn.innerHTML;btn.textContent='Copied';setTimeout(()=>btn.innerHTML=old,1200)}catch(e){alert('Copy is unavailable; select and copy the source instead.')}}));})();</script>
+</body></html>

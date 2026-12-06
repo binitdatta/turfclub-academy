@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AI Workforce · Step-by-Step Demo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="container my-4" aria-label="AI Workforce architecture diagram">
+    <img th:src="@{/img/workforce.png}" src="/img/workforce.png"
+         alt="AI Workforce architecture showing Rex and Cleo working with Keycloak, ERP microservices, MySQL, human approvals and audit"
+         class="img-fluid w-100 rounded-3">
+</section>
+
+<header class="ai-hero">
+    <div class="container">
+        <div class="ai-kicker">Rollingstone Turf Club · Demo Guide · Enterprise AI Employees</div>
+        <h1>AI Workforce: Step-by-Step Demo</h1>
+        <p><b>Rex</b>, the AI Stores Replenisher, and <b>Cleo</b>, the AI Collections Officer, work on the ERP on their own and
+            ask a person before anything that matters. <b th:text="${stepCount}">24</b> steps in
+            <b th:text="${#lists.size(acts)}">6</b> acts - who to sign in as, which screen to open, what to click, what the
+            audience should see and what to say.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-primary rounded-pill px-4" th:href="${workforceUrl + '/employees'}" target="_blank" rel="noopener">
+                <i class="bi bi-person-workspace me-2"></i>Open the AI Workforce</a>
+            <a class="btn btn-outline-primary rounded-pill px-4" th:href="${workforceUrl + '/'}" target="_blank" rel="noopener">
+                <i class="bi bi-info-circle me-2"></i>Workforce landing page</a>
+            <a class="btn btn-outline-primary rounded-pill px-4"
+               href="https://github.com/binitdatta/turfclub-erp/blob/main/workforce/README.md" target="_blank" rel="noopener">
+                <i class="bi bi-github me-2"></i>workforce/README.md</a>
+        </div>
+    </div>
+</header>
+
+<div data-demo-guide="workforce">
+    <div class="dg-toolbar">
+        <div class="container d-flex flex-wrap align-items-center gap-3">
+            <div class="flex-grow-1" style="min-width: 220px">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-bold">Demo progress</span><span class="text-muted" data-demo-progress-text>0 done</span>
+                </div>
+                <div class="progress" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" data-demo-progress-bar style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="dg-jump">
+                <a th:each="a, it : ${acts}" th:href="${'#' + a.id()}" th:text="${it.count + '. ' + a.title()}">1. Act</a>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-demo-reset>
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+        </div>
+    </div>
+
+    <main class="container py-3">
+
+        <section class="lesson-section">
+            <div class="section-kicker">Before you start</div>
+            <h2>Set the stage</h2>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="dg-card h-100">
+                        <div class="dg-card-head"><span><i class="bi bi-terminal"></i>Have the ERP and the AI Workforce running</span></div>
+                        <div class="dg-card-body">
+                            <div th:each="c : ${setup}" class="mb-3">
+                                <div class="small text-muted mb-1" th:text="${c.label()}">label</div>
+                                <div class="dg-cmd"><span th:text="${c.command()}">cmd</span>
+                                    <button type="button" class="dg-copy" th:data-copy="${c.command()}" title="Copy">
+                                        <i class="bi bi-clipboard"></i></button></div>
+                                <div class="small text-muted mt-1">Expect: <code th:text="${c.expect()}">expect</code></div>
+                            </div>
+                            <ul class="mb-0 ps-3 small">
+                                <li class="mb-1"><code>workforce/.env</code> holds your <code>ANTHROPIC_API_KEY</code>, and Keycloak
+                                    has the AI clients (<code>.venv/bin/python scripts/keycloak_setup.py</code> - safe to run again).</li>
+                                <li class="mb-1">Use a private browser window per user, or sign out between steps - the workforce app
+                                    and the ERP share the Keycloak session.</li>
+                                <li>Rex only works when stock is low and uncovered. To repeat his part after his requisition is
+                                    ordered, issue bar or feed stock in <b>Inventory</b> until an item drops below its reorder
+                                    point - his 15-minute watch picks it up on its own.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="dg-card h-100">
+                        <div class="dg-card-head"><span><i class="bi bi-people"></i>Who plays which part</span><small>password <code>Passw0rd!</code></small></div>
+                        <table class="dg-table">
+                            <tbody>
+                            <tr th:each="u : ${users}">
+                                <td><span class="dg-user" th:text="${u.username()}">user</span></td>
+                                <td th:text="${u.access()}">access</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="takeaway"><i class="bi bi-lightbulb"></i><div><b>The story in one line:</b> code finds the work and keeps it
+                safe; Claude investigates and proposes; a person approves what matters; code carries it out as the employee's own
+                service account - and every step is recorded.</div></div>
+        </section>
+
+        <section class="lesson-section dg-anchor" th:each="a, ai : ${acts}" th:id="${a.id()}">
+            <div class="section-kicker" th:text="${'Act ' + ai.count + ' of ' + #lists.size(acts)}">Act 1 of 6</div>
+            <h2><i th:class="'bi ' + ${a.icon()} + ' me-2 text-primary'"></i><span th:text="${a.title()}">Act</span></h2>
+            <p th:text="${a.intro()}">intro</p>
+            <div class="dg-card">
+                <div class="dg-step" data-demo-row th:each="st, si : ${a.steps()}">
+                    <span class="dg-step-no" th:text="${si.count}">1</span>
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <h3 th:text="${st.title()}">Step</h3>
+                                <span class="dg-user" th:if="${st.user() != null}">
+                                    <i class="bi bi-person me-1"></i><span th:text="${st.user()}">user</span></span>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <a class="btn btn-sm btn-outline-primary rounded-pill" th:if="${st.url() != null}" th:href="${st.url()}"
+                                   target="_blank" rel="noopener">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i><span th:text="${st.linkLabel()}">Open</span></a>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input dg-check" type="checkbox"
+                                           th:id="${a.key(si.index)}" th:data-demo-step="${a.key(si.index)}">
+                                    <label class="form-check-label small" th:for="${a.key(si.index)}">Done</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <div class="dg-label"><i class="bi bi-hand-index me-1"></i>Do</div>
+                                <ol><li th:each="x : ${st.actions()}" th:text="${x}">action</li></ol>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="dg-label"><i class="bi bi-eye me-1"></i>You should see</div>
+                                <ul><li th:each="x : ${st.expect()}" th:text="${x}">expect</li></ul>
+                            </div>
+                        </div>
+                        <div class="dg-say" th:if="${st.say() != null}">
+                            <i class="bi bi-megaphone"></i><div><b></b> <span th:text="${st.say()}">talking point</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson-section">
+            <div class="section-kicker">Close</div>
+            <h2>Wrap up</h2>
+            <div class="step-grid">
+                <article class="step"><div class="step-no">01</div><h3>Autonomy where it is safe</h3>
+                    <p>Small requisitions, reminders and second notices happen without anyone.</p></article>
+                <article class="step"><div class="step-no">02</div><h3>A person where it matters</h3>
+                    <p>Big orders, final notices and account holds wait in the right manager's inbox, can be edited, escalate to
+                        TC_ADMIN and expire.</p></article>
+                <article class="step"><div class="step-no">03</div><h3>Least privilege</h3>
+                    <p>One Keycloak service account per AI employee: SVC_READ plus exactly one write role, enforced by the ERP
+                        itself.</p></article>
+                <article class="step"><div class="step-no">04</div><h3>Proof</h3>
+                    <p>The ERP's own audit names <code>service-account-ai-replenisher</code> /
+                        <code>service-account-ai-collections</code>; the workforce keeps every lookup, token, decision and
+                        action, append-only.</p></article>
+            </div>
+        </section>
+
+        <nav class="chapter-nav">
+            <a th:href="@{/demo-guide/turfbot}">&larr; TurfBot demo</a>
+            <a th:href="@{/agentic-ai/workforce}">AI Workforce architecture &rarr;</a>
+        </nav>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/demo-guide.js}"></script>
+<!-- Academy navigation safety net: preserve shared navbar behavior when Bootstrap CDN JS fails. -->
+<style>
+@media (min-width: 992px) {
+  .tc-navbar .nav-item.dropdown:hover > .dropdown-menu,
+  .tc-navbar .nav-item.dropdown:focus-within > .dropdown-menu { display: block; }
+}
+.tc-navbar .dropdown-menu.show { display:block; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.bootstrap && window.bootstrap.Dropdown) return;
+  const toggles = document.querySelectorAll('.tc-navbar [data-bs-toggle="dropdown"]');
+  toggles.forEach(function (toggle) {
+    toggle.addEventListener('click', function (event) {
+      event.preventDefault();
+      const menu = toggle.nextElementSibling;
+      if (!menu || !menu.classList.contains('dropdown-menu')) return;
+      const opening = !menu.classList.contains('show');
+      document.querySelectorAll('.tc-navbar .dropdown-menu.show').forEach(function (m) {
+        m.classList.remove('show');
+      });
+      document.querySelectorAll('.tc-navbar [data-bs-toggle="dropdown"]').forEach(function (t) {
+        t.setAttribute('aria-expanded', 'false');
+      });
+      menu.classList.toggle('show', opening);
+      toggle.setAttribute('aria-expanded', String(opening));
+    });
+  });
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('.tc-navbar .nav-item.dropdown')) return;
+    document.querySelectorAll('.tc-navbar .dropdown-menu.show').forEach(function (m) { m.classList.remove('show'); });
+    toggles.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.tc-navbar .dropdown-menu.show').forEach(function (m) { m.classList.remove('show'); });
+    toggles.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+  });
+});
+</script>
+</body>
+</html>

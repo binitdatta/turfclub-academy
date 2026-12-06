@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Workforce · Employee Base Contract')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<style>
+:root{--eb-ink:#102b4e;--eb-blue:#145fbd;--eb-line:#d6e5f5;--eb-muted:#506b87;--eb-bg:#f6faff}
+body{background:var(--eb-bg);color:var(--eb-ink)}
+.eb-hero{background:linear-gradient(110deg,#e7f3ff 0%,#fff 68%);border-bottom:1px solid var(--eb-line);padding:3.5rem 0}
+.eb-label{text-transform:uppercase;letter-spacing:.13em;font-size:.74rem;color:#1559a8;font-weight:800}
+.eb-title{font-family:Georgia,serif;font-weight:700;letter-spacing:-.035em;font-size:clamp(2.2rem,4vw,3.65rem)}
+.eb-lead{font-size:1.08rem;color:#405b78;line-height:1.8;max-width:1040px}
+.eb-pill{display:inline-block;background:#eaf4ff;color:#1558a8;border:1px solid #cee1f6;border-radius:99px;padding:.45rem .8rem;font-weight:700;font-size:.82rem}
+.eb-panel{border:1px solid var(--eb-line);border-radius:18px;background:white;padding:clamp(1.1rem,2vw,2rem);margin-bottom:1.5rem;box-shadow:0 8px 30px rgba(16,53,99,.045);scroll-margin-top:96px}
+.eb-panel h2{font-family:Georgia,serif;font-weight:700;letter-spacing:-.024em;color:#10335b;margin-bottom:1rem}
+.eb-nav{position:sticky;top:90px;max-height:calc(100vh - 104px);overflow-y:auto;border:1px solid var(--eb-line);border-radius:16px;background:#fff;padding:1.1rem}
+.eb-nav a{display:block;padding:.48rem;border-radius:9px;text-decoration:none;color:#244d76;font-size:.9rem}.eb-nav a:hover{background:#eaf4ff}
+.eb-card{background:#f8fbff;border:1px solid #d7e7f9;border-radius:14px;padding:1.05rem;height:100%}.eb-card h3{font-size:1.02rem;font-weight:800;color:#1456a1}
+.eb-card p:last-child{margin-bottom:0}.eb-note{border-left:4px solid #1e70d0;background:#eef7ff;padding:1rem 1.2rem;border-radius:10px;line-height:1.75}
+.eb-warn{border-left:4px solid #e0a327;background:#fffaed;padding:1rem 1.2rem;border-radius:10px}
+.eb-figure{border:1px solid #dce9f7;border-radius:16px;padding:.7rem;background:white}.eb-figure img{width:100%;height:auto;border-radius:8px}
+.eb-zoom-open{border:0;background:none;padding:0;cursor:zoom-in;width:100%;text-align:center}.eb-zoom-open:focus-visible{outline:3px solid #145fbd}
+.eb-steps{counter-reset:step;display:grid;gap:.85rem}.eb-step{border:1px solid #d9e8f8;background:#f9fcff;border-radius:12px;padding:1rem 1.2rem;display:flex;gap:1rem}.eb-step-num{background:#1766c3;color:white;border-radius:50%;font-weight:800;flex:0 0 33px;width:33px;height:33px;display:flex;align-items:center;justify-content:center}
+.eb-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}.eb-flow span{background:#e8f3ff;border:1px solid #c6dcf5;padding:.6rem .8rem;border-radius:10px;font-weight:700;font-size:.9rem}
+.eb-codeview{overflow-x:auto;border:1px solid #cbddf3;border-radius:12px;max-height:740px;overflow-y:auto}.eb-source{width:100%;border-collapse:collapse;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.77rem;line-height:1.6}
+.eb-source td{padding:.2rem .55rem;border-bottom:1px solid #edf3f9;vertical-align:top}.eb-num{background:#eaf4ff;color:#4779ab;text-align:right;user-select:none;width:46px;position:sticky;left:0}.eb-code{white-space:pre;min-width:670px;color:#123653}.eb-explain{font-family:system-ui,sans-serif;min-width:275px;max-width:370px;white-space:normal;color:#3e5a78;background:#f9fcff;font-size:.76rem}
+.eb-source tr:hover td{background:#eaf6ff}.eb-source tr:target td{background:#fff6d9}.eb-mini{color:var(--eb-muted);font-size:.86rem}
+.eb-viewer{position:fixed;inset:0;background:rgba(8,19,39,.95);z-index:2050;display:none;flex-direction:column}.eb-viewer.show{display:flex}
+.eb-toolbar{background:#fff;padding:.65rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.eb-viewport{flex:1;overflow:auto;padding:18px;text-align:center;background:#eef4fd}
+.eb-large{display:block;width:100%;height:auto;max-width:none;margin:0 auto;box-shadow:0 3px 12px #bbcadc}
+.eb-viewport:focus{outline:0}
+@media(max-width:992px){.eb-nav{position:static;max-height:none;margin-bottom:1.5rem}}
+</style>
+<header class="eb-hero"><div class="container-xxl">
+  <div class="eb-label mb-2">Turf Club ERP Academy · Agentic AI Workforce</div>
+  <h1 class="eb-title">Inside <code>employees/base.py</code>: The Contract for Every AI Employee</h1>
+  <p class="eb-lead">How the Workforce defines employee identity, business facts, proposed actions, deterministic policies, authorized execution, human approvals, and operating schedules—and how LangGraph and all eight domain employees depend on this contract.</p>
+  <div class="d-flex flex-wrap gap-2 mt-3"><span class="eb-pill">Python dataclasses</span><span class="eb-pill">Domain contracts</span><span class="eb-pill">AUTO / APPROVAL / SKIP</span><span class="eb-pill">LangGraph</span><span class="eb-pill">Keycloak RBAC</span></div>
+</div></header>
+<div class="container-xxl my-4"><div class="row g-4"><aside class="col-lg-3"><div class="eb-nav"><div class="eb-label mb-2">Training contents</div><a href="#intro">01 · Architecture and role</a>
+<a href="#figure">02 · Zoomable contract infographic</a>
+<a href="#contracts">03 · Core data contracts</a>
+<a href="#manifest">04 · Employee manifest and hooks</a>
+<a href="#runtime">05 · Runtime call sequence</a>
+<a href="#approval">06 · Approval and security boundaries</a>
+<a href="#settings">07 · Runtime configuration and access</a>
+<a href="#code">08 · Complete source walkthrough</a>
+<a href="#summary">09 · Architectural conclusions</a></div></aside><main class="col-lg-9">
+<section class="eb-panel" id="intro"><div class="eb-label">01 · Responsibility</div><h2>Why a shared employee base exists</h2><p>All eight AI employees need consistent business-state representations, security metadata, human-approval boundaries and execution hooks. <code>base.py</code> supplies those types; individual employee packages plug in their own <code>prepare</code>, <code>plan</code>, <code>execute</code>, approval-edit handlers, prompts and toolboxes.</p>
+<div class="row g-3"><div class="col-md-4"><div class="eb-card"><h3>Business facts</h3><p><code>Facts</code> captures a deterministic ERP worklist and supports watch-trigger change detection.</p></div></div><div class="col-md-4"><div class="eb-card"><h3>Decision boundary</h3><p><code>PlannedAction.mode</code> encodes AUTO, APPROVAL or SKIP; the policy function is written in Python.</p></div></div><div class="col-md-4"><div class="eb-card"><h3>Controlled effects</h3><p><code>ExecContext</code> supplies the employee's authorized ERP client and audit correlation to deterministic execution.</p></div></div></div>
+<div class="eb-note mt-3"><b>Important:</b> <code>Employee</code> is a dataclass holding functions, not an abstract base class. It specifies a common structural contract by composing callable hooks. The employee-specific Python implementations supply those hooks.</div></section>
+<section class="eb-panel" id="figure"><div class="eb-label">02 · Visual architecture</div><h2>How the employee base is used throughout Workforce</h2><p>This diagram maps the shared data contracts to employee packages, <code>engine/graph.py</code>, <code>engine/runner.py</code>, <code>engine/store.py</code>, the scheduler, the approval UI and the authenticated ERP platform.</p><figure class="eb-figure"><button class="eb-zoom-open" id="ebOpen" type="button" aria-label="Open full-screen zoomable employee base infographic"><img th:src="@{/img/employee_base.png}" src="/img/employee_base.png" alt="Diagram explaining employee base contracts: Facts, PlannedAction, ActionResult, EditField, ExecContext, Employee manifest; runtime interactions with engine, Keycloak, and ERP" loading="eager"></button><figcaption class="text-center text-muted small mt-2">Click the diagram to inspect full-screen · <button type="button" class="btn btn-outline-primary btn-sm ms-2" id="ebOpenButton"><i class="bi bi-arrows-fullscreen me-1"></i> Full screen &amp; zoom</button></figcaption></figure></section>
+<section class="eb-panel" id="contracts"><div class="eb-label">03 · Modelled data</div><h2>Facts, actions, results and editable approvals</h2>
+<div class="row g-3"><div class="col-md-6"><div class="eb-card"><h3><code>Facts</code></h3><p><code>empty</code> determines whether a run has work; <code>headline</code> explains the worklist; <code>data</code> carries ERP facts; <code>fingerprint</code> lets watch jobs skip unchanged worklists. <code>to_dict()</code> / <code>from_dict()</code> support checkpoint and audit serialization.</p></div></div><div class="col-md-6"><div class="eb-card"><h3><code>PlannedAction</code></h3><p><code>key</code>, <code>kind</code>, <code>title</code>, <code>summary</code>, <code>payload</code>, <code>mode</code>, <code>reasons</code> and optional <code>amount</code> describe a policy-evaluated operation. A stable key helps prevent duplicate action processing.</p></div></div><div class="col-md-6"><div class="eb-card"><h3><code>ActionResult</code></h3><p>Reports <code>DONE</code> or <code>FAILED</code> alongside an ERP reference, raw response, error text and optional generated document, such as a customer letter.</p></div></div><div class="col-md-6"><div class="eb-card"><h3><code>EditField</code> and <code>EditError</code></h3><p>Describe which values an approver may edit, their labels, input types, helper text and bounds. <code>EditError</code> signals invalid edits for a human-readable form response.</p></div></div></div>
+<div class="eb-note mt-3"><b>Dataclass nuance:</b> <code>frozen=True</code> on <code>EditField</code> blocks ordinary attribute reassignment but does not make nested mutable values deeply immutable.</div></section>
+<section class="eb-panel" id="manifest"><div class="eb-label">04 · Structural interface</div><h2><code>Employee</code> is the executable manifest</h2><p>The <code>@dataclass Employee</code> combines business identity with executable Python callback functions. The engine chooses an employee from the roster and invokes that employee's callbacks within a consistent LangGraph lifecycle.</p>
+<div class="table-responsive"><table class="table table-bordered align-middle"><thead class="table-light"><tr><th>Manifest group</th><th>Fields</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><b>Identity</b></td><td><code>code, name, title, description, icon, client_id</code></td><td>Unique employee identity, display metadata and Keycloak confidential client ID</td></tr>
+<tr><td><b>Access scope</b></td><td><code>reads, writes, write_role</code></td><td>Declared business capabilities; actual permission enforcement remains in ERP and roles</td></tr>
+<tr><td><b>Human governance</b></td><td><code>approver_role, approver_label, view_roles, autonomy</code></td><td>Review assignments, who may inspect work, and descriptive autonomy</td></tr>
+<tr><td><b>AI and tooling</b></td><td><code>toolbox, prompt_file, proposal_schema</code></td><td>Permitted lookup functions, LLM system instructions and proposal structure</td></tr>
+<tr><td><b>Business hooks</b></td><td><code>prepare, plan, execute, edit_fields, apply_edits</code></td><td>Deterministic preparation, planning, execution and safe approval edits</td></tr>
+<tr><td><b>Operating policy</b></td><td><code>default_cron, watch_minutes, escalate_after_minutes, expire_after_hours, minutes_saved_per_action, settings</code></td><td>Schedules, change watches, approval deadlines and operational metadata</td></tr></tbody></table></div>
+<div class="eb-warn"><b>Execution boundary:</b> the LLM proposes actions; <code>plan()</code> assigns a mode by deterministic Python logic; <code>execute()</code> applies an allowed action. A model response does not directly grant permission to modify the ERP.</div></section>
+<section class="eb-panel" id="runtime"><div class="eb-label">05 · End-to-end operation</div><h2>How the Engine calls an employee</h2>
+<div class="eb-steps">
+<div class="eb-step"><span class="eb-step-num">1</span><div><b>Manual Run Now or scheduled/watch trigger</b><p class="mb-0">The web UI or <code>WorkforceScheduler</code> asks <code>Engine.start(employee_code,...)</code> to begin a run.</p></div></div>
+<div class="eb-step"><span class="eb-step-num">2</span><div><b>Choose employee and bind identity</b><p class="mb-0">The engine retrieves the <code>Employee</code> from the roster, then creates <code>ToolContext</code> with <code>Platform.api_for(e.client_id, e.secret(cfg))</code>.</p></div></div>
+<div class="eb-step"><span class="eb-step-num">3</span><div><b>Prepare business worklist</b><p class="mb-0"><code>employee.prepare(tool_ctx)</code> returns <code>Facts</code>. If empty, the run reports nothing to do. Otherwise facts become the model's worklist.</p></div></div>
+<div class="eb-step"><span class="eb-step-num">4</span><div><b>Model investigates with read tools</b><p class="mb-0">The LangGraph agent node binds this employee's <code>toolbox</code> and calls allowed ERP read tools. Claude ultimately calls the <code>submit_proposal</code> tool.</p></div></div>
+<div class="eb-step"><span class="eb-step-num">5</span><div><b>Deterministic plan and policy</b><p class="mb-0"><code>employee.plan(tool_ctx, facts, proposal)</code> yields <code>PlannedAction</code> objects classified as <code>AUTO</code>, <code>APPROVAL</code> or <code>SKIP</code>.</p></div></div>
+<div class="eb-step"><span class="eb-step-num">6</span><div><b>Execute automatic actions; checkpoint approvals</b><p class="mb-0">Allowed automatic operations invoke <code>employee.execute(exec_ctx, action)</code>. Human-gated actions are recorded and pause through LangGraph <code>interrupt()</code> with MySQL checkpoints.</p></div></div>
+<div class="eb-step"><span class="eb-step-num">7</span><div><b>Apply a manager's decision</b><p class="mb-0">The approval UI checks <code>can_approve()</code>; editable payloads are validated via employee-specific <code>apply_edits</code>. An approved run resumes and executes the accepted action.</p></div></div>
+<div class="eb-step"><span class="eb-step-num">8</span><div><b>Audit results and report</b><p class="mb-0"><code>ActionResult</code> outcomes, action details, audit records and LLM usage are persisted; the run ends with a summarized status.</p></div></div>
+</div></section>
+<section class="eb-panel" id="approval"><div class="eb-label">06 · Governance and identity</div><h2>Who can view, approve and operate?</h2><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Method</th><th>Return condition</th></tr></thead><tbody>
+<tr><td><code>visible_to(user)</code></td><td>Authenticated user is admin/auditor, has approver role, or has a configured view role</td></tr>
+<tr><td><code>can_approve(user)</code></td><td>Authenticated user has the employee's <code>approver_role</code></td></tr>
+<tr><td><code>can_operate(user)</code></td><td>Authenticated user is admin or has the approver role</td></tr></tbody></table></div>
+<p>These methods gate Workforce UI operations. Separately, the employee's own Keycloak service-account token determines what the ERP will permit through its resource-server authorization policies.</p>
+<div class="eb-note"><b>Approval fields are not arbitrary edits.</b> The employee supplies both <code>edit_fields</code> and <code>apply_edits</code>; validation can reject values outside business policy through <code>EditError</code>.</div></section>
+<section class="eb-panel" id="settings"><div class="eb-label">07 · Dynamic configuration</div><h2>Secrets, schedules and per-employee settings</h2><div class="row g-3"><div class="col-md-6"><div class="eb-card"><h3><code>secret(cfg)</code></h3><p>Resolves <code>CLIENT_SECRET</code> for this employee through <code>cfg.employee()</code>. The source supplies a development fallback using <code>client_id</code>; production must supply secure credentials.</p></div></div><div class="col-md-6"><div class="eb-card"><h3><code>cron(cfg)</code> / <code>watch_interval(cfg)</code></h3><p>Resolve a 5-field cron expression and an optional watch interval. Watch jobs can use <code>Facts.fingerprint</code> to avoid rerunning unchanged worklists.</p></div></div><div class="col-md-6"><div class="eb-card"><h3><code>escalate_minutes(cfg)</code> / <code>expire_hours(cfg)</code></h3><p>Allow per-employee deadlines to override the manifest defaults: 240 minutes to escalation, 72 hours to expiry.</p></div></div><div class="col-md-6"><div class="eb-card"><h3><code>prompt</code> property</h3><p>Loads the employee's <code>prompt_file</code> as UTF-8 text on access; that content guides investigation but does not override deterministic authorization.</p></div></div></div></section>
+<section class="eb-panel" id="code"><div class="eb-label">08 · Exact uploaded source</div><h2>Complete <code>base.py</code> — 157 numbered lines</h2><p>Every line from the supplied Python file is reproduced below. The right-hand column gives contextual explanations at the start of each logical source segment. Horizontally scroll to inspect long signatures and callbacks.</p>
+<div class="d-flex flex-wrap gap-2 mb-3"><button class="btn btn-primary btn-sm" id="ebCopy" type="button"><i class="bi bi-clipboard me-1"></i>Copy full Python source</button><button class="btn btn-outline-secondary btn-sm" id="ebWrap" type="button"><i class="bi bi-text-wrap me-1"></i>Toggle line wrap</button></div>
+<div class="eb-codeview" id="ebCodeview" th:inline="none"><table class="eb-source"><tbody><tr><td class="eb-num">1</td><td class="eb-code"><code>&quot;&quot;&quot;What an AI employee is: a manifest (who it is, which service account, when it works, who approves its work) plus</code></td><td class="eb-explain">Module contract: an employee has a manifest and three callable stages—prepare, plan and execute. The model investigates with read tools and proposes, but deterministic code governs writes.</td></tr>
+<tr><td class="eb-num">2</td><td class="eb-code"><code>four plain-Python hooks the engine calls in order:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">3</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">4</td><td class="eb-code"><code>    prepare(ctx)                    -&gt; Facts            deterministic worklist from the ERP (no LLM); empty = nothing to do</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">5</td><td class="eb-code"><code>    [the LLM investigates with the employee&#x27;s read tools and calls submit_proposal]</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">6</td><td class="eb-code"><code>    plan(ctx, facts, proposal)      -&gt; [PlannedAction]  deterministic policy: validates the proposal against the facts and</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">7</td><td class="eb-code"><code>                                                        decides per action AUTO / APPROVAL (by whom) / SKIP</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">8</td><td class="eb-code"><code>    execute(ectx, action)           -&gt; ActionResult     deterministic executor: the ERP write as the employee&#x27;s account</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">9</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">10</td><td class="eb-code"><code>The model never writes to the ERP and never decides its own autonomy: it investigates and proposes; code checks the</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">11</td><td class="eb-code"><code>proposal, a person approves whatever the policy says needs a person, and code carries it out.</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">12</td><td class="eb-code"><code>&quot;&quot;&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">13</td><td class="eb-code"><code>from __future__ import annotations</code></td><td class="eb-explain">Deferred annotations; dataclass serialization and defaults; pathlib paths; typed callables; and the shared Toolbox imported from the Platform package.</td></tr>
+<tr><td class="eb-num">14</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">15</td><td class="eb-code"><code>from dataclasses import asdict, dataclass, field</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">16</td><td class="eb-code"><code>from pathlib import Path</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">17</td><td class="eb-code"><code>from typing import Any, Callable</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">18</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">19</td><td class="eb-code"><code>from ..platform.tools import Toolbox</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">20</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">21</td><td class="eb-code"><code>AUTO = &quot;AUTO&quot;</code></td><td class="eb-explain">Three mutually exclusive action decisions: AUTO, APPROVAL, SKIP. These are plain string constants, not an enum.</td></tr>
+<tr><td class="eb-num">22</td><td class="eb-code"><code>APPROVAL = &quot;APPROVAL&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">23</td><td class="eb-code"><code>SKIP = &quot;SKIP&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">24</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">25</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">26</td><td class="eb-code"><code>@dataclass</code></td><td class="eb-explain">Facts is the worklist produced by prepare(). Its empty flag short-circuits work; fingerprint supports change-detection watches; asdict and from_dict serialize state.</td></tr>
+<tr><td class="eb-num">27</td><td class="eb-code"><code>class Facts:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">28</td><td class="eb-code"><code>    &quot;&quot;&quot;The deterministic starting point of a run, given to the model as JSON and kept on the run for the audit.&quot;&quot;&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">29</td><td class="eb-code"><code>    empty: bool</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">30</td><td class="eb-code"><code>    headline: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">31</td><td class="eb-code"><code>    data: dict[str, Any] = field(default_factory=dict)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">32</td><td class="eb-code"><code>    fingerprint: str | None = None          # for watch triggers: only start a run when this changes</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">33</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">34</td><td class="eb-code"><code>    def to_dict(self) -&gt; dict[str, Any]:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">35</td><td class="eb-code"><code>        return asdict(self)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">36</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">37</td><td class="eb-code"><code>    @staticmethod</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">38</td><td class="eb-code"><code>    def from_dict(d: dict[str, Any] | None) -&gt; &quot;Facts&quot;:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">39</td><td class="eb-code"><code>        d = d or {}</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">40</td><td class="eb-code"><code>        return Facts(bool(d.get(&quot;empty&quot;)), d.get(&quot;headline&quot;) or &quot;&quot;, d.get(&quot;data&quot;) or {}, d.get(&quot;fingerprint&quot;))</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">41</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">42</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">43</td><td class="eb-code"><code>@dataclass</code></td><td class="eb-explain">PlannedAction records one proposed business operation including its stable run-local key, payload, policy mode, rationale and optional amount.</td></tr>
+<tr><td class="eb-num">44</td><td class="eb-code"><code>class PlannedAction:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">45</td><td class="eb-code"><code>    key: str                     # unique within the run: &quot;requisition&quot;, &quot;letter-1234&quot;, &quot;hold-1234&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">46</td><td class="eb-code"><code>    kind: str                    # CREATE_REQUISITION, SEND_LETTER, PLACE_HOLD ...</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">47</td><td class="eb-code"><code>    title: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">48</td><td class="eb-code"><code>    summary: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">49</td><td class="eb-code"><code>    payload: dict[str, Any]</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">50</td><td class="eb-code"><code>    mode: str                    # AUTO / APPROVAL / SKIP</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">51</td><td class="eb-code"><code>    reasons: list[str] = field(default_factory=list)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">52</td><td class="eb-code"><code>    amount: float | None = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">53</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">54</td><td class="eb-code"><code>    def to_dict(self) -&gt; dict[str, Any]:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">55</td><td class="eb-code"><code>        return asdict(self)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">56</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">57</td><td class="eb-code"><code>    @staticmethod</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">58</td><td class="eb-code"><code>    def from_dict(d: dict[str, Any]) -&gt; &quot;PlannedAction&quot;:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">59</td><td class="eb-code"><code>        return PlannedAction(d[&quot;key&quot;], d[&quot;kind&quot;], d[&quot;title&quot;], d.get(&quot;summary&quot;) or &quot;&quot;, d.get(&quot;payload&quot;) or {}, d[&quot;mode&quot;],</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">60</td><td class="eb-code"><code>                             list(d.get(&quot;reasons&quot;) or []), d.get(&quot;amount&quot;))</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">61</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">62</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">63</td><td class="eb-code"><code>@dataclass</code></td><td class="eb-explain">ActionResult records the outcome of deterministic execution, including the ERP reference, response, error and optional produced document.</td></tr>
+<tr><td class="eb-num">64</td><td class="eb-code"><code>class ActionResult:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">65</td><td class="eb-code"><code>    status: str                  # DONE / FAILED</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">66</td><td class="eb-code"><code>    erp_reference: str | None = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">67</td><td class="eb-code"><code>    response: Any = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">68</td><td class="eb-code"><code>    error: str | None = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">69</td><td class="eb-code"><code>    document: dict[str, Any] | None = None    # a letter that was sent: kind, party_id, party_name, recipient, subject, body ...</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">70</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">71</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">72</td><td class="eb-code"><code>@dataclass(frozen=True)</code></td><td class="eb-explain">EditField describes an allowed approval-form field. EditError reports rejected approver changes. Frozen prevents normal reassignment, not deep mutation.</td></tr>
+<tr><td class="eb-num">73</td><td class="eb-code"><code>class EditField:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">74</td><td class="eb-code"><code>    &quot;&quot;&quot;One field a person may change on the approval page before approving.&quot;&quot;&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">75</td><td class="eb-code"><code>    name: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">76</td><td class="eb-code"><code>    label: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">77</td><td class="eb-code"><code>    kind: str                    # text / textarea / number</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">78</td><td class="eb-code"><code>    value: Any</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">79</td><td class="eb-code"><code>    help: str | None = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">80</td><td class="eb-code"><code>    min: float | None = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">81</td><td class="eb-code"><code>    max: float | None = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">82</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">83</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">84</td><td class="eb-code"><code>class EditError(ValueError):</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">85</td><td class="eb-code"><code>    &quot;&quot;&quot;An approver&#x27;s edit is not acceptable (shown back on the form).&quot;&quot;&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">86</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">87</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">88</td><td class="eb-code"><code>@dataclass</code></td><td class="eb-explain">ExecContext gives the executor the authenticated employee API, database, config, mailer, employee, run and optional approver identity.</td></tr>
+<tr><td class="eb-num">89</td><td class="eb-code"><code>class ExecContext:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">90</td><td class="eb-code"><code>    api: Any</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">91</td><td class="eb-code"><code>    cfg: Any</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">92</td><td class="eb-code"><code>    db: Any</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">93</td><td class="eb-code"><code>    mailer: Any</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">94</td><td class="eb-code"><code>    employee: &quot;Employee&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">95</td><td class="eb-code"><code>    run_id: int</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">96</td><td class="eb-code"><code>    approved_by: str | None = None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">97</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">98</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">99</td><td class="eb-code"><code>@dataclass</code></td><td class="eb-explain">Employee is a dataclass manifest combining identity, per-employee permissions, read toolbox, model prompt, policy/execution hooks, approval configuration and schedule settings.</td></tr>
+<tr><td class="eb-num">100</td><td class="eb-code"><code>class Employee:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">101</td><td class="eb-code"><code>    code: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">102</td><td class="eb-code"><code>    name: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">103</td><td class="eb-code"><code>    title: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">104</td><td class="eb-code"><code>    description: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">105</td><td class="eb-code"><code>    icon: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">106</td><td class="eb-code"><code>    client_id: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">107</td><td class="eb-code"><code>    reads: tuple[str, ...]                    # ERP modules it reads</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">108</td><td class="eb-code"><code>    writes: tuple[str, ...]                   # plain-language list of what it may change, and through which endpoint</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">109</td><td class="eb-code"><code>    write_role: str                           # its one Keycloak write role</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">110</td><td class="eb-code"><code>    approver_role: str                        # the role that decides its approvals</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">111</td><td class="eb-code"><code>    approver_label: str</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">112</td><td class="eb-code"><code>    toolbox: Toolbox</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">113</td><td class="eb-code"><code>    prompt_file: Path</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">114</td><td class="eb-code"><code>    proposal_schema: dict[str, Any]           # input_schema of its submit_proposal tool</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">115</td><td class="eb-code"><code>    prepare: Callable[..., Facts]</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">116</td><td class="eb-code"><code>    plan: Callable[..., list[PlannedAction]]</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">117</td><td class="eb-code"><code>    execute: Callable[..., ActionResult]</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">118</td><td class="eb-code"><code>    edit_fields: Callable[[PlannedAction], list[EditField]]</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">119</td><td class="eb-code"><code>    apply_edits: Callable[[PlannedAction, dict[str, Any]], dict[str, Any]]</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">120</td><td class="eb-code"><code>    default_cron: str                         # 5-field crontab in the club&#x27;s time zone</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">121</td><td class="eb-code"><code>    watch_minutes: int | None = None          # also poll prepare() every N minutes and start a run when it changes</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">122</td><td class="eb-code"><code>    escalate_after_minutes: int = 240</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">123</td><td class="eb-code"><code>    expire_after_hours: int = 72</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">124</td><td class="eb-code"><code>    minutes_saved_per_action: int = 10</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">125</td><td class="eb-code"><code>    autonomy: tuple[str, ...] = ()            # the policy in plain language, for the roster and the landing page</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">126</td><td class="eb-code"><code>    view_roles: tuple[str, ...] = ()          # who may see its runs besides the approver, TC_ADMIN and TC_AUDITOR</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">127</td><td class="eb-code"><code>    settings: Callable[[Any], list[tuple[str, str]]] = lambda cfg: []</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">128</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">129</td><td class="eb-code"><code>    def secret(self, cfg) -&gt; str:</code></td><td class="eb-explain">Helpers resolve per-employee client secrets, cron expressions, watches, escalation and expiry values from runtime Config, with defaults from the employee manifest.</td></tr>
+<tr><td class="eb-num">130</td><td class="eb-code"><code>        return cfg.employee(self.code, &quot;CLIENT_SECRET&quot;, f&quot;{self.client_id}-secret&quot;)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">131</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">132</td><td class="eb-code"><code>    def cron(self, cfg) -&gt; str:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">133</td><td class="eb-code"><code>        return cfg.employee(self.code, &quot;CRON&quot;, self.default_cron)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">134</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">135</td><td class="eb-code"><code>    def watch_interval(self, cfg) -&gt; int | None:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">136</td><td class="eb-code"><code>        value = cfg.employee_int(self.code, &quot;WATCH_MINUTES&quot;, self.watch_minutes or 0)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">137</td><td class="eb-code"><code>        return value or None</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">138</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">139</td><td class="eb-code"><code>    def escalate_minutes(self, cfg) -&gt; int:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">140</td><td class="eb-code"><code>        return cfg.employee_int(self.code, &quot;ESCALATE_AFTER_MINUTES&quot;, self.escalate_after_minutes)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">141</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">142</td><td class="eb-code"><code>    def expire_hours(self, cfg) -&gt; int:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">143</td><td class="eb-code"><code>        return cfg.employee_int(self.code, &quot;EXPIRE_AFTER_HOURS&quot;, self.expire_after_hours)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">144</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">145</td><td class="eb-code"><code>    @property</code></td><td class="eb-explain">The prompt property reads the employee-specific prompt file each time it is accessed; this is not a cached string field.</td></tr>
+<tr><td class="eb-num">146</td><td class="eb-code"><code>    def prompt(self) -&gt; str:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">147</td><td class="eb-code"><code>        return self.prompt_file.read_text(encoding=&quot;utf-8&quot;)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">148</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">149</td><td class="eb-code"><code>    def visible_to(self, user) -&gt; bool:</code></td><td class="eb-explain">UI/authorization predicates distinguish visibility, approval rights and manual Run Now operation. ERP still authorizes API requests separately.</td></tr>
+<tr><td class="eb-num">150</td><td class="eb-code"><code>        return user is not None and (user.is_auditor_or_admin or user.has_any(self.approver_role, *self.view_roles))</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">151</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">152</td><td class="eb-code"><code>    def can_approve(self, user) -&gt; bool:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">153</td><td class="eb-code"><code>        return user is not None and user.has_any(self.approver_role)</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">154</td><td class="eb-code"><code>&nbsp;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">155</td><td class="eb-code"><code>    def can_operate(self, user) -&gt; bool:</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">156</td><td class="eb-code"><code>        &quot;&quot;&quot;Run now: the approver of its work or TC_ADMIN.&quot;&quot;&quot;</code></td><td class="eb-explain"></td></tr>
+<tr><td class="eb-num">157</td><td class="eb-code"><code>        return user is not None and (user.is_admin or user.has_any(self.approver_role))</code></td><td class="eb-explain"></td></tr></tbody></table></div>
+<template id="ebSourcePlain" th:inline="none">&quot;&quot;&quot;What an AI employee is: a manifest (who it is, which service account, when it works, who approves its work) plus
+four plain-Python hooks the engine calls in order:
+
+    prepare(ctx)                    -&gt; Facts            deterministic worklist from the ERP (no LLM); empty = nothing to do
+    [the LLM investigates with the employee&#x27;s read tools and calls submit_proposal]
+    plan(ctx, facts, proposal)      -&gt; [PlannedAction]  deterministic policy: validates the proposal against the facts and
+                                                        decides per action AUTO / APPROVAL (by whom) / SKIP
+    execute(ectx, action)           -&gt; ActionResult     deterministic executor: the ERP write as the employee&#x27;s account
+
+The model never writes to the ERP and never decides its own autonomy: it investigates and proposes; code checks the
+proposal, a person approves whatever the policy says needs a person, and code carries it out.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+from ..platform.tools import Toolbox
+
+AUTO = &quot;AUTO&quot;
+APPROVAL = &quot;APPROVAL&quot;
+SKIP = &quot;SKIP&quot;
+
+
+@dataclass
+class Facts:
+    &quot;&quot;&quot;The deterministic starting point of a run, given to the model as JSON and kept on the run for the audit.&quot;&quot;&quot;
+    empty: bool
+    headline: str
+    data: dict[str, Any] = field(default_factory=dict)
+    fingerprint: str | None = None          # for watch triggers: only start a run when this changes
+
+    def to_dict(self) -&gt; dict[str, Any]:
+        return asdict(self)
+
+    @staticmethod
+    def from_dict(d: dict[str, Any] | None) -&gt; &quot;Facts&quot;:
+        d = d or {}
+        return Facts(bool(d.get(&quot;empty&quot;)), d.get(&quot;headline&quot;) or &quot;&quot;, d.get(&quot;data&quot;) or {}, d.get(&quot;fingerprint&quot;))
+
+
+@dataclass
+class PlannedAction:
+    key: str                     # unique within the run: &quot;requisition&quot;, &quot;letter-1234&quot;, &quot;hold-1234&quot;
+    kind: str                    # CREATE_REQUISITION, SEND_LETTER, PLACE_HOLD ...
+    title: str
+    summary: str
+    payload: dict[str, Any]
+    mode: str                    # AUTO / APPROVAL / SKIP
+    reasons: list[str] = field(default_factory=list)
+    amount: float | None = None
+
+    def to_dict(self) -&gt; dict[str, Any]:
+        return asdict(self)
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -&gt; &quot;PlannedAction&quot;:
+        return PlannedAction(d[&quot;key&quot;], d[&quot;kind&quot;], d[&quot;title&quot;], d.get(&quot;summary&quot;) or &quot;&quot;, d.get(&quot;payload&quot;) or {}, d[&quot;mode&quot;],
+                             list(d.get(&quot;reasons&quot;) or []), d.get(&quot;amount&quot;))
+
+
+@dataclass
+class ActionResult:
+    status: str                  # DONE / FAILED
+    erp_reference: str | None = None
+    response: Any = None
+    error: str | None = None
+    document: dict[str, Any] | None = None    # a letter that was sent: kind, party_id, party_name, recipient, subject, body ...
+
+
+@dataclass(frozen=True)
+class EditField:
+    &quot;&quot;&quot;One field a person may change on the approval page before approving.&quot;&quot;&quot;
+    name: str
+    label: str
+    kind: str                    # text / textarea / number
+    value: Any
+    help: str | None = None
+    min: float | None = None
+    max: float | None = None
+
+
+class EditError(ValueError):
+    &quot;&quot;&quot;An approver&#x27;s edit is not acceptable (shown back on the form).&quot;&quot;&quot;
+
+
+@dataclass
+class ExecContext:
+    api: Any
+    cfg: Any
+    db: Any
+    mailer: Any
+    employee: &quot;Employee&quot;
+    run_id: int
+    approved_by: str | None = None
+
+
+@dataclass
+class Employee:
+    code: str
+    name: str
+    title: str
+    description: str
+    icon: str
+    client_id: str
+    reads: tuple[str, ...]                    # ERP modules it reads
+    writes: tuple[str, ...]                   # plain-language list of what it may change, and through which endpoint
+    write_role: str                           # its one Keycloak write role
+    approver_role: str                        # the role that decides its approvals
+    approver_label: str
+    toolbox: Toolbox
+    prompt_file: Path
+    proposal_schema: dict[str, Any]           # input_schema of its submit_proposal tool
+    prepare: Callable[..., Facts]
+    plan: Callable[..., list[PlannedAction]]
+    execute: Callable[..., ActionResult]
+    edit_fields: Callable[[PlannedAction], list[EditField]]
+    apply_edits: Callable[[PlannedAction, dict[str, Any]], dict[str, Any]]
+    default_cron: str                         # 5-field crontab in the club&#x27;s time zone
+    watch_minutes: int | None = None          # also poll prepare() every N minutes and start a run when it changes
+    escalate_after_minutes: int = 240
+    expire_after_hours: int = 72
+    minutes_saved_per_action: int = 10
+    autonomy: tuple[str, ...] = ()            # the policy in plain language, for the roster and the landing page
+    view_roles: tuple[str, ...] = ()          # who may see its runs besides the approver, TC_ADMIN and TC_AUDITOR
+    settings: Callable[[Any], list[tuple[str, str]]] = lambda cfg: []
+
+    def secret(self, cfg) -&gt; str:
+        return cfg.employee(self.code, &quot;CLIENT_SECRET&quot;, f&quot;{self.client_id}-secret&quot;)
+
+    def cron(self, cfg) -&gt; str:
+        return cfg.employee(self.code, &quot;CRON&quot;, self.default_cron)
+
+    def watch_interval(self, cfg) -&gt; int | None:
+        value = cfg.employee_int(self.code, &quot;WATCH_MINUTES&quot;, self.watch_minutes or 0)
+        return value or None
+
+    def escalate_minutes(self, cfg) -&gt; int:
+        return cfg.employee_int(self.code, &quot;ESCALATE_AFTER_MINUTES&quot;, self.escalate_after_minutes)
+
+    def expire_hours(self, cfg) -&gt; int:
+        return cfg.employee_int(self.code, &quot;EXPIRE_AFTER_HOURS&quot;, self.expire_after_hours)
+
+    @property
+    def prompt(self) -&gt; str:
+        return self.prompt_file.read_text(encoding=&quot;utf-8&quot;)
+
+    def visible_to(self, user) -&gt; bool:
+        return user is not None and (user.is_auditor_or_admin or user.has_any(self.approver_role, *self.view_roles))
+
+    def can_approve(self, user) -&gt; bool:
+        return user is not None and user.has_any(self.approver_role)
+
+    def can_operate(self, user) -&gt; bool:
+        &quot;&quot;&quot;Run now: the approver of its work or TC_ADMIN.&quot;&quot;&quot;
+        return user is not None and (user.is_admin or user.has_any(self.approver_role))
+</template></section>
+<section class="eb-panel" id="summary"><div class="eb-label">09 · Architecture recap</div><h2>What this module gives the full Workforce</h2><div class="eb-flow"><span>Platform tools</span><i class="bi bi-arrow-right"></i><span>Employee contract</span><i class="bi bi-arrow-right"></i><span>Eight employee packages</span><i class="bi bi-arrow-right"></i><span>LangGraph Engine</span><i class="bi bi-arrow-right"></i><span>Governed ERP operations</span></div><p>By separating tool access, employee data types, deterministic policy callbacks and orchestration, your application reuses one execution engine across multiple business domains without placing trust in model text as an authorization decision.</p></section>
+</main></div></div>
+<div class="eb-viewer" id="ebViewer" role="dialog" aria-modal="true" aria-label="Employee contract infographic enlarged" aria-hidden="true"><div class="eb-toolbar"><div class="fw-bold"><i class="bi bi-zoom-in me-2"></i>Employee base architecture <span class="badge text-bg-primary" id="ebZoomText">100%</span></div><div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary btn-sm" type="button" id="ebMinus" aria-label="Zoom out">−</button><button class="btn btn-outline-primary btn-sm" type="button" id="ebPlus" aria-label="Zoom in">+</button><button class="btn btn-outline-secondary btn-sm" type="button" id="ebFit">Fit</button><button class="btn btn-outline-dark btn-sm" type="button" id="ebClose"><i class="bi bi-x-lg me-1"></i>Close</button></div></div><div class="eb-viewport" id="ebViewport" tabindex="0"><img class="eb-large" id="ebZoomImage" th:src="@{/img/employee_base.png}" src="/img/employee_base.png" alt="Enlarged AI employee base contract architecture"></div></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer><th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+(()=>{'use strict';const viewer=document.getElementById('ebViewer'),img=document.getElementById('ebZoomImage'),vp=document.getElementById('ebViewport'),label=document.getElementById('ebZoomText');let zoom=100,previous=null;
+function apply(){zoom=Math.max(100,Math.min(400,zoom));img.style.width=zoom+'%';label.textContent=zoom+'%';}
+function open(){previous=document.activeElement;viewer.classList.add('show');viewer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';zoom=100;apply();document.getElementById('ebClose').focus();}
+function close(){viewer.classList.remove('show');viewer.setAttribute('aria-hidden','true');document.body.style.overflow='';if(previous&&previous.focus)previous.focus();}
+for(const id of ['ebOpen','ebOpenButton'])document.getElementById(id).addEventListener('click',open);
+document.getElementById('ebClose').addEventListener('click',close);document.getElementById('ebPlus').addEventListener('click',()=>{zoom+=25;apply();});document.getElementById('ebMinus').addEventListener('click',()=>{zoom-=25;apply();});document.getElementById('ebFit').addEventListener('click',()=>{zoom=100;apply();vp.scrollTo(0,0);});
+viewer.addEventListener('click',e=>{if(e.target===viewer)close();});document.addEventListener('keydown',e=>{if(!viewer.classList.contains('show'))return;if(e.key==='Escape')close();else if(e.key==='+'||e.key==='='){zoom+=25;apply();}else if(e.key==='-'){zoom-=25;apply();}});
+vp.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom+=e.deltaY<0?25:-25;apply();},{passive:false});
+document.getElementById('ebCopy').addEventListener('click',async()=>{const text=document.getElementById('ebSourcePlain').content.textContent;try{await navigator.clipboard.writeText(text);document.getElementById('ebCopy').textContent='Copied source';}catch{const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();}});
+document.getElementById('ebWrap').addEventListener('click',()=>{document.querySelectorAll('.eb-code').forEach(x=>{x.style.whiteSpace=x.style.whiteSpace==='pre-wrap'?'pre':'pre-wrap';});});
+})();
+</script></body></html>

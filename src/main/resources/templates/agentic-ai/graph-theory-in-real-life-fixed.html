@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Graph Theory in Everyday Life · A Bridge to LangGraph')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<style>
+:root{--gt-navy:#102e55;--gt-blue:#1167cf;--gt-cyan:#e9f6ff;--gt-line:#d6e7f9;--gt-muted:#48617f}
+.gt-page{background:linear-gradient(180deg,#eaf5ff 0,#f5faff 470px,#fff 900px);color:var(--gt-navy);min-height:100vh}
+.gt-wrap{max-width:1500px;margin:auto;padding:28px 22px 90px}
+.gt-hero{background:radial-gradient(circle at 92% 2%,#cff0ff,transparent 35%),linear-gradient(115deg,#e6f3ff,#fff 72%);border:1px solid #cce3fb;border-radius:24px;padding:clamp(24px,3.5vw,53px)}
+.gt-kicker{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:850;color:#1359af}
+.gt-title{font:800 clamp(2.15rem,4vw,3.75rem)/1.13 system-ui,sans-serif;letter-spacing:-.045em;color:#0c2b56;margin:10px 0 14px}
+.gt-lead{font-size:1.12rem;line-height:1.75;max-width:1000px;color:#36577d}
+.gt-pill{display:inline-block;border-radius:99px;background:#e6f3ff;color:#1355a5;border:1px solid #cde3f9;padding:6px 12px;font-weight:750;font-size:.8rem}
+.gt-grid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:23px;margin-top:25px;align-items:start}
+.gt-toc{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;padding:19px;background:#fff;border-radius:17px;border:1px solid var(--gt-line)}
+.gt-toc a{display:block;padding:8px 9px;color:#284e7c;text-decoration:none;font-size:.88rem;border-radius:8px}
+.gt-toc a:hover{background:#e8f3ff;color:#075bb9}
+.gt-section{background:white;border:1px solid var(--gt-line);box-shadow:0 7px 26px #204b7a0a;border-radius:18px;padding:clamp(19px,2.3vw,31px);margin-bottom:22px;scroll-margin-top:95px}
+.gt-section h2{font-size:clamp(1.4rem,2vw,1.85rem);font-weight:800;color:#113c74;margin:6px 0 17px}
+.gt-section h3{font-size:1.1rem;font-weight:780;color:#18518f;margin:18px 0 9px}
+.gt-section p,.gt-section li{line-height:1.76;color:#38516c}
+.gt-section code{color:#0756ac}
+.gt-figure{border-radius:14px;border:1px solid #d4e6fa;background:#fff;padding:11px;margin:0}
+.gt-figure img{width:100%;height:auto;display:block;border-radius:9px;cursor:zoom-in}
+.gt-box{border:1px solid #d2e4f6;background:#f8fbff;border-radius:13px;padding:17px;height:100%}
+.gt-box strong{color:#154b89}
+.gt-note{border-left:4px solid #186bc9;background:#edf7ff;padding:14px 18px;border-radius:9px}
+.gt-contrast{border-left:4px solid #e3a234;background:#fff8e8;padding:14px 18px;border-radius:9px}
+.gt-table th{background:#e7f3ff;color:#164a81}.gt-table td,.gt-table th{padding:12px;vertical-align:top}
+.gt-stage{background:#eaf5ff;border:1px solid #c3ddf6;border-radius:12px;padding:13px;text-align:center;font-weight:800;color:#17529a;min-height:52px;height:auto;display:flex;align-items:center;justify-content:center;line-height:1.4}
+/* Workflow columns must size to their own content, not stretch recursively. */
+#langgraph .gt-box{height:auto}
+#langgraph .gt-stage{height:auto;min-height:52px;flex:none}
+.gt-arrow{text-align:center;color:#1b6fca;font-size:24px;margin:5px 0}
+.gt-route{border:1px solid #d0e3fa;background:#f8fcff;border-radius:14px;padding:15px}
+.gt-route svg{width:100%;height:auto;display:block}
+.gt-option{border:1px solid #bddeff;background:#fff;border-radius:10px;padding:8px 13px;font-weight:750;color:#12529c}
+.gt-option[aria-pressed="true"]{background:#1267cb;color:#fff;border-color:#1267cb}
+.gt-compare{font-weight:750;padding:11px 14px;background:#eaf5ff;border-radius:10px;color:#124c86}
+.gt-darkcode{background:#101e35;border-radius:13px;color:#e6f0ff;padding:18px;overflow:auto;font:14px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.gt-zoom{position:fixed;inset:0;background:#0b1930;z-index:3000;display:none;flex-direction:column}
+.gt-zoom.open{display:flex}.gt-zoom-head{background:#fff;color:#15365e;padding:10px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.gt-zoom-head button{border:1px solid #bed6ef;background:#f4f9ff;color:#134e92;padding:7px 12px;border-radius:7px;font-weight:750}
+.gt-zoom-view{flex:1;overflow:auto;padding:15px;background:#eaf1f8}
+.gt-zoom-view img{max-width:none;display:block;margin:0 auto;height:auto}
+.gt-minor{font-size:.87rem;color:#587391}
+@media(max-width:1000px){.gt-grid{grid-template-columns:1fr}.gt-toc{position:static;max-height:none}.gt-toc a{display:inline-block}}
+@media(max-width:650px){.gt-wrap{padding:14px 11px 65px}.gt-section{padding:17px}}
+</style>
+<div class="gt-page"><main class="gt-wrap">
+<header class="gt-hero">
+  <div class="gt-kicker"><i class="bi bi-mortarboard me-2"></i>Rollingstone Turf Club ERP Academy · Foundations of Agentic AI</div>
+  <h1 class="gt-title">Graph Theory Was Part of Your Life<br>Long Before You Studied Computer Science</h1>
+  <p class="gt-lead">Your GPS finds a route. A delivery company chooses its stops. A metro map connects stations. Your daily errands have dependencies. Those are not mysterious ideas hidden inside software: they are everyday experiences described precisely using <strong>nodes, edges, paths, weights, cycles and directed graphs.</strong></p>
+  <div class="d-flex gap-2 flex-wrap mt-3"><span class="gt-pill">Common experience → formal vocabulary</span><span class="gt-pill">Roads · Flights · Logistics · Social Media</span><span class="gt-pill">A foundation for LangGraph</span></div>
+  <div class="mt-4 d-flex gap-2 flex-wrap"><a class="btn btn-primary" href="#visual"><i class="bi bi-image me-2"></i>Explore infographic</a><a class="btn btn-outline-primary" href="#mapping">See everyday translations</a><a class="btn btn-outline-primary" href="#langgraph">Connect to LangGraph</a></div>
+</header>
+<div class="gt-grid"><aside class="gt-toc" aria-label="Lesson contents"><div class="gt-kicker mb-2">Explore this lesson</div>
+<a href="#perspective">01 · You already know the ideas</a><a href="#visual">02 · Zoomable infographic</a><a href="#mapping">03 · Terms translated</a><a href="#navigation">04 · GPS: shortest paths</a><a href="#logistics">05 · Logistics &amp; deliveries</a><a href="#transit">06 · Transportation &amp; airlines</a><a href="#social">07 · Social and web networks</a><a href="#dependencies">08 · Everyday task dependencies</a><a href="#domains">09 · Other industries</a><a href="#algorithms">10 · Algorithms made familiar</a><a href="#langgraph">11 · Bridge to LangGraph</a><a href="#takeaway">12 · Rethinking the learning curve</a></aside>
+<div>
+<section class="gt-section" id="perspective"><div class="gt-kicker">01 · The central insight</div><h2>Computer science often names what people already do</h2>
+<p>A person leaving home for an appointment does not say, “I am searching for an optimal path through a weighted directed graph.” They ask: <strong>Which roads will get me there fastest?</strong> A supply-chain planner does not need to say “topological sort” to understand that a shipment cannot leave before it is packed. The formal term is new; the underlying reasoning often is not.</p>
+<div class="row g-3"><div class="col-md-4"><div class="gt-box"><strong>Familiar action</strong><p class="mb-0">Pick the quickest commute despite traffic.</p></div></div><div class="col-md-4"><div class="gt-box"><strong>Graph concept</strong><p class="mb-0">Choose a low-cost path across connected roads.</p></div></div><div class="col-md-4"><div class="gt-box"><strong>Software description</strong><p class="mb-0">Weighted graph and shortest-path search.</p></div></div></div>
+<p class="mt-3 mb-0">The educational advantage is to move <strong>from experience to abstraction to code</strong>. The mathematics still matters: everyday intuition creates a foundation, while rigorous definitions and algorithms handle larger, more complex networks.</p></section>
+<section class="gt-section" id="visual"><div class="d-flex justify-content-between flex-wrap align-items-center gap-2"><div><div class="gt-kicker">02 · The complete picture</div><h2 class="mb-0">Graph theory in everyday life</h2></div><button id="gtEnlarge" class="btn btn-primary btn-sm" type="button"><i class="bi bi-arrows-fullscreen me-2"></i>View full screen &amp; zoom</button></div>
+<p class="mt-3">The infographic brings graph vocabulary together with familiar road networks, social relationships, metros, airlines, GPS navigation, delivery operations, web links, utilities and supply chains.</p>
+<figure class="gt-figure"><img id="gtThumb" th:src="@{/img/graph_theory_in_real_life.png}" src="/img/graph_theory_in_real_life.png" alt="White-background infographic comparing nodes, edges, weighted routes, shortest paths, cycles and hubs with GPS, logistics, airline networks, public transit, social networks, web links and supply chains" tabindex="0" role="button"><figcaption class="text-center gt-minor mt-2">Select the image to enlarge · Zoom from 25% to 400% · Scroll to examine details</figcaption></figure>
+</section>
+<section class="gt-section" id="mapping"><div class="gt-kicker">03 · A language translation</div><h2>What the technical terms actually mean</h2>
+<div class="table-responsive"><table class="table table-bordered gt-table"><thead><tr><th>Graph theory term</th><th>Meaning in plain language</th><th>Something you already know</th><th>In a workflow</th></tr></thead><tbody>
+<tr><td><strong>Graph</strong> G = (V, E)</td><td>A collection of things and their connections</td><td>Road network, subway map, friends</td><td>The full set of possible steps and transitions</td></tr>
+<tr><td><strong>Vertex / Node</strong></td><td>A point or entity</td><td>Intersection, airport, warehouse, person</td><td>A processing step such as Investigate or Approve</td></tr>
+<tr><td><strong>Edge</strong></td><td>A relationship or connection</td><td>Road segment, rail connection, hyperlink</td><td>A permitted transition from one step to another</td></tr>
+<tr><td><strong>Directed edge</strong></td><td>Connection with an allowed direction</td><td>One-way street, reporting chain</td><td>Prepare → Evaluate → Execute</td></tr>
+<tr><td><strong>Weighted edge</strong></td><td>Connection with a number attached</td><td>Travel minutes, shipping cost, distance</td><td>Optional cost or latency metadata; not intrinsic to all LangGraph edges</td></tr>
+<tr><td><strong>Path</strong></td><td>Connected sequence of steps</td><td>Home → school → work</td><td>Actual sequence traversed during one execution</td></tr>
+<tr><td><strong>Shortest path</strong></td><td>Path minimizing a chosen total cost</td><td>Fastest drive versus shortest distance</td><td>A graph algorithm concept, not how LangGraph automatically chooses branches</td></tr>
+<tr><td><strong>Cycle</strong></td><td>A path that comes back to a previously visited node</td><td>City loop, repeat itinerary</td><td>Agent → Tools → Agent</td></tr>
+<tr><td><strong>Hub</strong></td><td>A highly connected point</td><td>Major airport or distribution center</td><td>Shared orchestration or integration service (architectural analogy)</td></tr>
+<tr><td><strong>DAG</strong></td><td>Directed acyclic graph—no directed cycle</td><td>Dependencies: pay → order → deliver</td><td>One-way workflow, unlike agent loops that revisit nodes</td></tr>
+</tbody></table></div></section>
+<section class="gt-section" id="navigation"><div class="gt-kicker">04 · Everyday route decisions</div><h2>GPS navigation: choosing a path through a weighted graph</h2>
+<p>Road intersections are nodes, permitted street segments are edges, and travel time is one possible weight. The shortest-distance route can be slower than a longer route with lighter traffic. Changing the weights changes the best route even if the roads themselves remain connected.</p>
+<div class="gt-route"><div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2"><strong>Interactive example: Home → Office</strong><div class="d-flex gap-2 flex-wrap"><button class="gt-option" id="gtNormal" type="button" aria-pressed="true">Normal traffic</button><button class="gt-option" id="gtRush" type="button" aria-pressed="false">Rush hour</button></div></div>
+<svg viewBox="0 0 800 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two possible journeys from home to office: downtown or bypass, with travel times changing under traffic">
+<rect x="3" y="3" width="794" height="249" rx="15" fill="#f7fbff"/>
+<path id="gtDowntownPath" d="M90 125 L320 52 L710 125" fill="none" stroke="#0c7bd4" stroke-width="9" stroke-linecap="round"/>
+<path id="gtBypassPath" d="M90 125 L320 210 L710 125" fill="none" stroke="#9aafc3" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/>
+<g fill="#fff" stroke="#1161b4" stroke-width="3"><circle cx="90" cy="125" r="23"/><circle cx="320" cy="52" r="23"/><circle cx="320" cy="210" r="23"/><circle cx="710" cy="125" r="23"/></g>
+<g fill="#123e74" font-family="system-ui" font-weight="750" text-anchor="middle"><text x="90" y="130" font-size="13">H</text><text x="320" y="57" font-size="13">D</text><text x="320" y="215" font-size="13">B</text><text x="710" y="130" font-size="13">O</text><text x="90" y="165" font-size="16">Home</text><text x="320" y="22" font-size="16">Downtown</text><text x="320" y="242" font-size="16">Bypass</text><text x="710" y="165" font-size="16">Office</text></g>
+<g font-family="system-ui" font-size="16" font-weight="800" fill="#185b9c"><text id="gtDowntownTime" x="485" y="47">20 min total</text><text x="490" y="215">30 min total</text></g>
+</svg>
+<div id="gtRouteResult" class="gt-compare mt-2" aria-live="polite">Normal traffic: Downtown = 20 minutes; Bypass = 30 minutes. Choose Downtown.</div></div>
+<p class="gt-minor mt-2">Illustrative network and times, not live traffic data. Actual navigation can include turn restrictions, time-varying weights, closures and more sophisticated routing algorithms.</p></section>
+<section class="gt-section" id="logistics"><div class="gt-kicker">05 · Moving physical goods</div><h2>Logistics: the same graph, a different question</h2>
+<p>A delivery route connects warehouses, distribution centers, retail stores and customer addresses. An optimization system must consider edge costs and business constraints: vehicle capacity, delivery time windows, driver hours, road limits and the number of stops.</p>
+<div class="row g-3"><div class="col-md-4"><div class="gt-box"><strong>Warehouse → Store</strong><p class="mb-0">Which permitted route gives the lowest travel time or shipping cost?</p></div></div><div class="col-md-4"><div class="gt-box"><strong>One truck, many stores</strong><p class="mb-0">In which sequence should stops be visited? This introduces vehicle-routing problems beyond ordinary point-to-point shortest paths.</p></div></div><div class="col-md-4"><div class="gt-box"><strong>Shipment dependencies</strong><p class="mb-0">Order received → pick → pack → load → ship. Each step depends on earlier work.</p></div></div></div>
+<p class="mt-3">In your Turf Club replenishment case, Rex identifies what needs to be ordered; the wider procurement and supply-chain processes connect inventory demand to suppliers, requisitions, purchases and delivery. Those relationships can be modeled using different graph structures for different analytical questions.</p></section>
+<section class="gt-section" id="transit"><div class="gt-kicker">06 · Public transportation</div><h2>Metro and airline networks make graph structure visible</h2>
+<div class="row g-3"><div class="col-lg-6"><div class="gt-box"><h3 class="mt-0">Metro and bus</h3><p>Stations are nodes. Direct service between stations is an edge. A transfer station connects lines; travel time and waiting time can be weights. Changing trains creates a path through the transit network.</p><p class="mb-0"><strong>Questions:</strong> Can I reach that station? How many transfers? What is the earliest arrival?</p></div></div><div class="col-lg-6"><div class="gt-box"><h3 class="mt-0">Airlines</h3><p>Airports are nodes. Scheduled nonstop flights form directed edges: service from A to B does not automatically imply an identical flight from B to A. Large transfer airports act as hubs.</p><p class="mb-0"><strong>Questions:</strong> Is a one-stop itinerary possible? Which layover minimizes total journey time?</p></div></div></div></section>
+<section class="gt-section" id="social"><div class="gt-kicker">07 · Connected digital life</div><h2>Social media and the web are graphs too</h2>
+<p>In a friendship network, people are nodes and friendships are edges; in a follower network, connections are directed. Community structure, mutual friends and influential accounts are graph questions. On the web, pages are nodes and hyperlinks are directed edges. Network analysis helps discover connections, but privacy settings, ranking algorithms and content relevance introduce additional rules beyond the raw graph.</p>
+<div class="gt-note"><strong>Another familiar analogy:</strong> When someone says, “I know a person who knows the hiring manager,” they are describing a two-edge path through a relationship network without needing the mathematical vocabulary.</div></section>
+<section class="gt-section" id="dependencies"><div class="gt-kicker">08 · Dependencies in ordinary life</div><h2>Before, after, and only-if: directed edges</h2>
+<p>Many activities have natural ordering constraints. You cannot bake a cake before acquiring ingredients, or deliver an online purchase before the order is picked and packed. These are dependency graphs, often DAGs when tasks do not loop back on themselves.</p>
+<div class="row g-2 align-items-stretch"><div class="col-md-3"><div class="gt-stage">Buy ingredients</div></div><div class="col-md-3"><div class="gt-stage">Prepare mixture</div></div><div class="col-md-3"><div class="gt-stage">Bake</div></div><div class="col-md-3"><div class="gt-stage">Serve</div></div></div>
+<p class="mt-3">An order-fulfillment process similarly requires <strong>receive order → pick items → pack items → dispatch</strong>. Computer scientists may call a valid ordering of dependent tasks a <em>topological ordering</em>. The name sounds technical; the everyday rule is simply: complete prerequisites first.</p>
+<div class="gt-contrast"><strong>Important distinction:</strong> Not all graphs are DAGs. A retry or review loop creates a cycle, which is perfectly valid in many workflows—including LangGraph agent reasoning loops.</div></section>
+<section class="gt-section" id="domains"><div class="gt-kicker">09 · Other familiar industries</div><h2>Once you recognize connections, graph applications appear everywhere</h2>
+<div class="table-responsive"><table class="table table-striped gt-table"><thead><tr><th>Domain</th><th>Nodes</th><th>Edges or dependencies</th><th>Everyday question</th></tr></thead><tbody>
+<tr><td>Electricity</td><td>Substations, transformers</td><td>Power transmission lines</td><td>How can power reach this neighborhood?</td></tr>
+<tr><td>Water</td><td>Junctions, pumps, reservoirs</td><td>Pipelines and valves</td><td>What areas are affected by a broken pipe?</td></tr>
+<tr><td>Telecommunications</td><td>Routers, towers, switches</td><td>Network links</td><td>Where can data travel if one link fails?</td></tr>
+<tr><td>Healthcare</td><td>Care steps, departments</td><td>Referrals and sequencing constraints</td><td>Which tests must finish before treatment?</td></tr>
+<tr><td>Banking</td><td>Accounts, institutions</td><td>Transactions and transfers</td><td>How is money moving through a network?</td></tr>
+<tr><td>Manufacturing</td><td>Tasks and equipment</td><td>Production dependencies</td><td>What assembly step must happen first?</td></tr>
+<tr><td>Family genealogy</td><td>People</td><td>Parent-child relationships</td><td>How are two relatives connected?</td></tr>
+</tbody></table></div></section>
+<section class="gt-section" id="algorithms"><div class="gt-kicker">10 · Algorithms without intimidation</div><h2>Common sense questions become algorithms at scale</h2>
+<div class="table-responsive"><table class="table table-bordered gt-table"><thead><tr><th>Question from everyday life</th><th>Graph operation</th><th>Example formal method</th></tr></thead><tbody>
+<tr><td>Can I get from here to there?</td><td>Reachability / traversal</td><td>Breadth-first search or depth-first search</td></tr>
+<tr><td>Which route uses the fewest hops?</td><td>Shortest path in an unweighted graph</td><td>Breadth-first search</td></tr>
+<tr><td>Which route is fastest when roads take different times?</td><td>Shortest weighted path (nonnegative weights)</td><td>Dijkstra's algorithm</td></tr>
+<tr><td>Which tasks may I start only after prerequisites?</td><td>Dependency ordering in a DAG</td><td>Topological sort</td></tr>
+<tr><td>Which intersections or services connect many others?</td><td>Centrality / degree analysis</td><td>Degree or other centrality measures</td></tr>
+<tr><td>Can a process return to an earlier step?</td><td>Cycle detection</td><td>DFS-based cycle analysis</td></tr>
+</tbody></table></div>
+<p class="mb-0">These algorithms are not interchangeable. Different problems need different mathematical assumptions and constraints. Their names become easier to remember when associated with a question people already understand.</p></section>
+<section class="gt-section" id="langgraph"><div class="gt-kicker">11 · From the road map to the AI workflow</div><h2>Why this foundation makes LangGraph easier to understand</h2>
+<p>LangGraph borrows graph language to model an application as <strong>processing nodes</strong> connected by <strong>transitions</strong>. Unlike a GPS routing engine, LangGraph does not automatically solve a shortest-path problem. Application code defines the transitions and conditional routing decisions.</p>
+<div class="row g-3"><div class="col-lg-6"><div class="gt-box"><h3 class="mt-0">An everyday delivery process</h3><div class="gt-stage">Check order</div><div class="gt-arrow">↓</div><div class="gt-stage">Check stock</div><div class="gt-arrow">↓</div><div class="gt-stage">Pack or request restock</div><div class="gt-arrow">↓</div><div class="gt-stage">Dispatch and report</div></div></div>
+<div class="col-lg-6"><div class="gt-box"><h3 class="mt-0">Your AI Workforce's LangGraph</h3><div class="gt-stage">prepare — ERP facts</div><div class="gt-arrow">↓</div><div class="gt-stage">agent ↔ tools — investigation loop</div><div class="gt-arrow">↓</div><div class="gt-stage">plan — deterministic policy</div><div class="gt-arrow">↓</div><div class="gt-stage">execute_auto / request_approvals</div><div class="gt-arrow">↓</div><div class="gt-stage">report — audited outcome</div></div></div></div>
+<h3>Five concept translations</h3><div class="table-responsive"><table class="table table-striped gt-table"><thead><tr><th>Graph concept</th><th>LangGraph equivalent</th><th>Example in your application</th></tr></thead><tbody>
+<tr><td>Node</td><td>Function performing a step</td><td><code>prepare</code>, <code>agent</code>, <code>tools</code>, <code>plan</code></td></tr>
+<tr><td>Directed edge</td><td>Transition to next step</td><td><code>plan → execute_auto</code></td></tr>
+<tr><td>Conditional edge</td><td>Program chooses a branch using current state</td><td>Approval pending? → wait; otherwise → report</td></tr>
+<tr><td>Cycle</td><td>Repeat one or more nodes</td><td><code>agent ↔ tools</code> until the employee submits a proposal</td></tr>
+<tr><td>State</td><td>Data carried between node executions</td><td><code>RunState</code>: messages, facts, proposal, actions</td></tr>
+</tbody></table></div>
+<div class="gt-note mt-3"><strong>Graph theory versus LangGraph:</strong> Graph theory defines general mathematical structures. LangGraph is a software framework that uses graph-shaped control flow, shared state and execution infrastructure to orchestrate applications. Understanding nodes and edges helps; learning state updates, persistence, interruptions and runtime semantics is still necessary.</div>
+<div class="mt-3"><a class="btn btn-primary" th:href="@{/agentic-ai/engine-graph}" href="/agentic-ai/engine-graph"><i class="bi bi-diagram-3 me-2"></i>Continue to the LangGraph Engine Code Walkthrough</a></div></section>
+<section class="gt-section" id="takeaway"><div class="gt-kicker">12 · A more effective learning model</div><h2>The difficulty is often in the vocabulary, not in the first intuition</h2>
+<p>People naturally reason about <strong>places and connections, sequences and prerequisites, detours and costs, choices and retries</strong>. Graph theory gives those experiences a common language that can be defined rigorously, modeled in data and implemented at scale.</p>
+<div class="row g-3"><div class="col-md-4"><div class="gt-box"><strong>1 · Recognize</strong><p class="mb-0">Start with an event you have experienced: a commute, a flight transfer, a delivery or a work approval.</p></div></div><div class="col-md-4"><div class="gt-box"><strong>2 · Name</strong><p class="mb-0">Identify the nodes, edges, direction, weights, dependencies and possible cycles.</p></div></div><div class="col-md-4"><div class="gt-box"><strong>3 · Implement</strong><p class="mb-0">Translate the familiar reasoning into data structures, algorithms and eventually a software workflow.</p></div></div></div>
+<p class="mt-3 mb-0"><strong>This approach removes unnecessary conceptual friction—not the need for technical study.</strong> It helps learners attach unfamiliar terminology to real experience first, so the subsequent Python and LangGraph implementation becomes a refinement of an idea they already understand.</p></section>
+</div></div>
+</main></div>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div class="gt-zoom" id="gtZoom" role="dialog" aria-modal="true" aria-label="Graph theory infographic zoom viewer" aria-hidden="true"><div class="gt-zoom-head"><strong class="me-auto">Graph Theory in Everyday Life</strong><button type="button" id="gtMinus">− Zoom</button><button type="button" id="gtPlus">+ Zoom</button><button type="button" id="gtFit">Fit</button><button type="button" id="gtHundred">100%</button><span id="gtPercent" class="badge bg-primary">100%</span><button type="button" id="gtClose">Close ✕</button></div><div class="gt-zoom-view" id="gtZoomView"><img id="gtLarge" th:src="@{/img/graph_theory_in_real_life.png}" src="/img/graph_theory_in_real_life.png" alt="Expanded graph theory infographic"></div></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+(function(){
+'use strict';
+const modal=document.getElementById('gtZoom'),photo=document.getElementById('gtLarge'),viewport=document.getElementById('gtZoomView');let factor=1;let lastFocus=null;
+function setScale(n){factor=Math.max(.25,Math.min(4,n));photo.style.width=Math.round(photo.naturalWidth*factor)+'px';document.getElementById('gtPercent').textContent=Math.round(factor*100)+'%';}
+function fit(){if(photo.naturalWidth){setScale(Math.min(1,(viewport.clientWidth-30)/photo.naturalWidth));viewport.scrollTop=0;viewport.scrollLeft=0;}}
+function openZoom(){lastFocus=document.activeElement;modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('gtClose').focus();if(photo.complete&&photo.naturalWidth)fit();else photo.addEventListener('load',fit,{once:true});}
+function closeZoom(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+document.getElementById('gtEnlarge').addEventListener('click',openZoom);document.getElementById('gtThumb').addEventListener('click',openZoom);
+document.getElementById('gtThumb').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom();}});
+document.getElementById('gtClose').addEventListener('click',closeZoom);document.getElementById('gtMinus').addEventListener('click',()=>setScale(factor-.25));document.getElementById('gtPlus').addEventListener('click',()=>setScale(factor+.25));document.getElementById('gtFit').addEventListener('click',fit);document.getElementById('gtHundred').addEventListener('click',()=>setScale(1));
+document.addEventListener('keydown',e=>{if(modal.classList.contains('open')&&e.key==='Escape')closeZoom();});
+viewport.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setScale(factor+(e.deltaY<0?.25:-.25));}},{passive:false});
+const normal=document.getElementById('gtNormal'),rush=document.getElementById('gtRush'),downtown=document.getElementById('gtDowntownPath'),bypass=document.getElementById('gtBypassPath');
+function traffic(isRush){normal.setAttribute('aria-pressed',String(!isRush));rush.setAttribute('aria-pressed',String(isRush));document.getElementById('gtDowntownTime').textContent=(isRush?'45':'20')+' min total';downtown.setAttribute('stroke',isRush?'#9aafc3':'#0c7bd4');downtown.setAttribute('stroke-dasharray',isRush?'12 7':'none');bypass.setAttribute('stroke',isRush?'#0c7bd4':'#9aafc3');bypass.setAttribute('stroke-dasharray',isRush?'none':'12 7');document.getElementById('gtRouteResult').textContent=isRush?'Rush hour: Downtown = 45 minutes; Bypass = 30 minutes. Choose Bypass.':'Normal traffic: Downtown = 20 minutes; Bypass = 30 minutes. Choose Downtown.';}
+normal.addEventListener('click',()=>traffic(false));rush.addEventListener('click',()=>traffic(true));
+})();
+</script>
+</body></html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AI Workforce · Python Source Code Deep Dive')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<style>
+:root{--wd-ink:#132e51;--wd-blue:#1459df;--wd-line:#d5e5f7;--wd-bg:#f6faff}
+body{background:var(--wd-bg);color:var(--wd-ink)}
+.wd-hero{background:radial-gradient(circle at 92% 12%,#cbeaff 0,transparent 35%),linear-gradient(120deg,#eef8ff,#fff 68%);padding:3.5rem 0 3rem;border-bottom:1px solid var(--wd-line)}
+.wd-kicker{text-transform:uppercase;letter-spacing:.16em;font-size:.73rem;font-weight:800;color:var(--wd-blue)}
+.wd-hero h1{font-family:Georgia,serif;letter-spacing:-.055em;font-size:clamp(2.4rem,5vw,4.25rem);font-weight:700;max-width:950px}
+.wd-lead{font-size:1.09rem;line-height:1.75;color:#42617e;max-width:920px}
+.wd-tile,.wd-section,.wd-code{background:white;border:1px solid var(--wd-line);border-radius:17px;box-shadow:0 8px 22px rgba(17,75,143,.045)}
+.wd-tile{padding:1.1rem 1.2rem;height:100%}.wd-tile b{color:#155ce0}.wd-section{padding:clamp(1.2rem,2.5vw,2rem);margin:1.2rem 0 2rem}
+.wd-heading{font-family:Georgia,serif;color:#112c50;font-weight:700;letter-spacing:-.035em}
+.wd-bar{display:flex;align-items:center;gap:.7rem;margin-bottom:1.15rem;flex-wrap:wrap}
+.wd-anchor{scroll-margin-top:110px}.wd-toc{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow:auto;padding:1.15rem;border:1px solid var(--wd-line);border-radius:16px;background:white}
+.wd-toc a{display:block;padding:.42rem .55rem;color:#245589;text-decoration:none;border-radius:8px;font-size:.87rem}.wd-toc a:hover{background:#edf5ff}
+.wd-code{overflow:hidden;margin:.8rem 0}.wd-code summary{padding:1rem 1.1rem;cursor:pointer;display:flex;align-items:center;gap:.7rem;list-style:none;background:#f7fbff}.wd-code summary::-webkit-details-marker{display:none}
+.wd-code summary:hover{background:#ebf4ff}.wd-code pre{margin:0;padding:1.2rem;font-size:.78rem;line-height:1.55;overflow:auto;max-height:650px;background:#0f213d;color:#e8f0ff;white-space:pre;tab-size:4}
+.wd-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:#0b51bc;overflow-wrap:anywhere}
+.wd-meta{color:#647990;font-size:.79rem}.wd-pill{display:inline-block;border:1px solid #c6ddf8;background:#f3f9ff;padding:.3rem .75rem;border-radius:99px;color:#1457ba;font-size:.78rem;font-weight:700}
+.wd-steps{display:flex;flex-wrap:wrap;gap:.5rem}.wd-steps span{background:#e8f2ff;color:#1552a9;border-radius:10px;padding:.58rem .85rem;font-weight:700;font-size:.82rem}
+.wd-rule{border-left:4px solid #2765ed;background:#f0f7ff;padding:1rem 1.3rem;border-radius:10px;line-height:1.7}
+.wd-employee{border:1px solid var(--wd-line);border-radius:16px;background:white;overflow:hidden;margin:1.3rem 0}.wd-employee-head{padding:1.3rem;background:linear-gradient(120deg,#eef6ff,#fff);border-bottom:1px solid var(--wd-line)}
+.wd-employee-body{padding:1.2rem}.wd-table td{padding:.65rem;border-bottom:1px solid #e6edf8;vertical-align:top}
+@media(max-width:991px){.wd-toc{position:static;max-height:none;margin-bottom:1.3rem}}
+
+.wd-code-note{border:1px solid #c7def8;background:#f2f8ff;border-radius:12px;padding:1rem 1.15rem;color:#284e77;line-height:1.7}
+.wd-factory-step{border:1px solid var(--wd-line);border-radius:13px;padding:1rem;height:100%;background:#fff}
+.wd-factory-step b{color:#1858cc}.wd-factory-step p{font-size:.92rem;line-height:1.65;margin:.4rem 0 0}
+.wd-snapshot{margin:1.1rem 0;border:1px solid #c9daf0;border-radius:16px;overflow:hidden}
+.wd-snapshot summary{cursor:pointer;background:#e9f3ff;padding:1rem 1.15rem;font-weight:700;color:#174c93}
+.wd-snapshot pre{background:#10213b;color:#e8f0ff;padding:1rem 1.2rem;max-height:680px;overflow:auto;white-space:pre;font-size:.79rem;line-height:1.65}
+.wd-section code:not(pre code){color:#154da7}
+</style>
+<header class="wd-hero">
+  <div class="container-xxl">
+    <div class="wd-kicker mb-3">Rollingstone Turf Club · Enterprise Agentic AI · Source Architecture</div>
+    <h1>Inside the AI Workforce: Python Code, LangGraph and Eight Digital Employees</h1>
+    <p class="wd-lead mt-3">A source-level examination of the Workforce application, beginning with configuration and reusable infrastructure, progressing through the durable agent engine, and culminating in the domain-specific logic of eight governed AI employees.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3"><span class="wd-pill">Python · Flask</span><span class="wd-pill">LangGraph</span><span class="wd-pill">Keycloak 26 · OAuth2 / OIDC</span><span class="wd-pill">MySQL 8</span><span class="wd-pill">Anthropic Messages API</span></div>
+  </div>
+</header>
+<div class="container-xxl my-4">
+ <div class="row g-4">
+  <aside class="col-lg-3"><div class="wd-toc"><div class="wd-kicker mb-3">Explore the implementation</div>
+   <a href="#architecture">How the layers connect</a><a href="#application-factory">01 · Flask create_app()</a><a href="#configuration">02 · Configuration</a><a href="#shared">03 · Shared workforce code</a>
+   <div class="border-top my-2"></div><div class="wd-kicker mb-2">04 · AI employee packages</div>
+   <a th:each="employee : ${employees}" th:href="${'#employee-' + employee.id}" th:text="${employee.name + ' · ' + employee.role}">Employee</a>
+   <div class="border-top my-2"></div><a href="#coverage">Source coverage</a><a href="#security">Security &amp; governance</a><a href="#outcomes">End-to-end execution</a>
+  </div></aside>
+  <main class="col-lg-9">
+   <div th:unless="${sourceAvailable}" class="alert alert-warning" role="alert"><b>Source checkout not found.</b> This page reads the current Workforce Python files from the local ERP repository. Expected checkout: <code th:text="${sourceRoot}">path</code>. The architecture narrative and employee roster remain visible; source panels appear when the checkout is available.</div>
+   <section class="wd-section wd-anchor" id="architecture"><div class="wd-kicker">Architectural model</div><h2 class="wd-heading mt-2">From Python dependencies to controlled ERP actions</h2>
+    <p>The code is organized by responsibility, rather than by the order in which HTTP requests arrive. Each higher layer reuses services and contracts defined below it. The application factory is examined first as a map of the finished system; its individual dependencies are then examined from lowest level upward.</p>
+    <div class="wd-steps my-3"><span>Configuration</span><span>↓</span><span>DB + Keycloak + ERP clients</span><span>↓</span><span>Employee contract</span><span>↓</span><span>LangGraph + policies</span><span>↓</span><span>Flask + scheduler</span><span>↓</span><span>Eight employee packages</span></div>
+    <div class="wd-rule"><b>Core boundary:</b> an LLM investigates read-only ERP facts and proposes actions. Deterministic Python policy classifies those proposals, and authorized code performs permitted writes using each employee's own Keycloak service identity. Human approvals interrupt and resume durable workflow execution.</div>
+    <div class="row g-3 mt-1"><div class="col-md-6"><div class="wd-tile"><b>Source of truth</b><p class="mb-0 mt-2">The ERP owns business rules and records. The workforce database owns runs, proposals, approvals, checkpoints, letters, and usage.</p></div></div><div class="col-md-6"><div class="wd-tile"><b>Reasoning is not authorization</b><p class="mb-0 mt-2">Model output has no direct permission to write ERP records; employee policies and service-account roles determine the permitted outcome.</p></div></div></div>
+   </section>
+
+   <section class="wd-section wd-anchor" id="application-factory">
+     <div class="wd-kicker">Part 01 · Application composition · workforce/workforce/__init__.py</div>
+     <h2 class="wd-heading mt-2">Flask <code>create_app()</code>: where the Workforce becomes one application</h2>
+     <p>The application factory is the composition root of the Python Workforce. Rather than defining a Flask web server independently of the AI execution engine, <code>create_app()</code> constructs the configured Flask instance, initializes shared runtime services, loads the employee roster, registers the orchestration engine, starts the optional scheduler, connects Flask blueprints and publishes application-wide context.</p>
+     <div class="row g-3 my-3">
+       <div class="col-md-6"><div class="wd-factory-step"><b>1 · Load configuration</b><p><code>load_dotenv()</code> resolves the local environment, while <code>Config()</code> supplies typed settings. Test-time overrides allow dependencies to be replaced without changing production code.</p></div></div>
+       <div class="col-md-6"><div class="wd-factory-step"><b>2 · Construct Flask and security controls</b><p>Session cookies, session duration, secret key, JSON settings and <code>CSRFProtect</code> establish the HTTP application boundary before routes are registered.</p></div></div>
+       <div class="col-md-6"><div class="wd-factory-step"><b>3 · Assemble database, platform and roster</b><p><code>Database</code> provides persistence; <code>Platform</code> encapsulates external integrations; <code>load_roster()</code> loads employee definitions. These are dependencies of the shared engine.</p></div></div>
+       <div class="col-md-6"><div class="wd-factory-step"><b>4 · Initialize LangGraph execution</b><p><code>Engine(...)</code> receives the configuration and concrete collaborators. <code>engine.setup()</code> prepares orchestration; Flask <code>app.extensions</code> exposes those services to the request handlers.</p></div></div>
+       <div class="col-md-6"><div class="wd-factory-step"><b>5 · Start optional autonomous scheduling</b><p>When <code>START_SCHEDULER</code> is enabled, <code>WorkforceScheduler</code> starts watches and scheduled runs. Shutdown hooks cleanly stop the scheduler and engine.</p></div></div>
+       <div class="col-md-6"><div class="wd-factory-step"><b>6 · Register Flask blueprints</b><p>Home, authentication, inbox, employee, activity and usage routes share one configured app. A context processor supplies current user, roster, inbox count and model metadata.</p></div></div>
+       <div class="col-md-6"><div class="wd-factory-step"><b>7 · Provide health and error boundaries</b><p>The <code>/health</code> endpoint reports runtime status, while CSRF, 403, 404 and 500 handlers distinguish browser views from API JSON responses.</p></div></div>
+       <div class="col-md-6"><div class="wd-factory-step"><b>8 · Return the assembled application</b><p>The resulting <code>app</code> is used by the entry point or WSGI server; individual AI employees do not have to bootstrap their own Flask application.</p></div></div>
+     </div>
+     <p class="wd-code-note"><b>Source provenance:</b> the expanded listing below is the actual <code>workforce/workforce/__init__.py</code> from the Workforce source archive previously supplied for this Academy. It is a reference snapshot, not a claim that it is byte-for-byte identical to your current checkout. The live Configuration section that follows displays the current file when it is provided by the source-reading controller.</p>
+     <details class="wd-snapshot"><summary><i class="bi bi-code-square me-2"></i>Full <code>workforce/workforce/__init__.py</code> — original source snapshot · <code>create_app()</code></summary>
+       <pre th:inline="none"><code>&quot;&quot;&quot;Rollingstone Turf Club ERP - the AI Workforce: agentic AI employees that work 24/7 on the ERP, each with its own
+Keycloak service account and least-privilege roles, and that ask a person before anything the policy reserves for one
+(human-in-the-loop approvals on LangGraph interrupts checkpointed in MySQL). Stage 10.&quot;&quot;&quot;
+from __future__ import annotations
+
+import atexit
+import logging
+import os
+from datetime import timedelta
+from pathlib import Path
+
+from dotenv import load_dotenv
+from flask import Flask, jsonify, render_template, request
+from flask_wtf.csrf import CSRFError, CSRFProtect
+
+from .config import Config
+
+__version__ = &quot;10.0.0&quot;
+
+csrf = CSRFProtect()
+
+
+def create_app(config: Config | None = None, **overrides) -&gt; Flask:
+    &quot;&quot;&quot;App factory. Keyword overrides are for tests: platform=..., model_factory=..., checkpointer_factory=...,
+    keycloak_metadata=..., START_SCHEDULER=False.&quot;&quot;&quot;
+    load_dotenv(Path(__file__).resolve().parent.parent / &quot;.env&quot;)
+    cfg = config or Config()
+
+    app = Flask(__name__, template_folder=&quot;app/templates&quot;, static_folder=&quot;app/static&quot;)
+    app.config.update(
+        WORKFORCE=cfg,
+        SECRET_KEY=cfg.SECRET_KEY,
+        SESSION_COOKIE_NAME=cfg.SESSION_COOKIE_NAME,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE=&quot;Lax&quot;,
+        SESSION_COOKIE_SECURE=cfg.BASE_URL.startswith(&quot;https://&quot;),
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=cfg.SESSION_HOURS),
+        WTF_CSRF_TIME_LIMIT=None,          # the token lives as long as the session
+        START_SCHEDULER=cfg.SCHEDULER == &quot;embedded&quot;,
+        JSON_SORT_KEYS=False,
+    )
+    app.config.update(overrides)
+
+    logging.basicConfig(level=os.environ.get(&quot;LOG_LEVEL&quot;, &quot;INFO&quot;),
+                        format=&quot;%(asctime)s %(levelname)-5s [%(name)s] %(message)s&quot;)
+    logging.getLogger(&quot;apscheduler&quot;).setLevel(logging.WARNING)
+    csrf.init_app(app)
+
+    from .db import Database
+    from .employees import load_roster
+    from .engine.runner import Engine
+    from .platform import Platform
+
+    db = Database(cfg)
+    platform = app.config.get(&quot;platform&quot;) or Platform(cfg, metadata=app.config.get(&quot;keycloak_metadata&quot;))
+    roster = load_roster()
+    engine = Engine(cfg, db, platform, roster, model_factory=app.config.get(&quot;model_factory&quot;),
+                    checkpointer_factory=app.config.get(&quot;checkpointer_factory&quot;))
+    engine.setup()
+    app.extensions[&quot;workforce.db&quot;] = db
+    app.extensions[&quot;workforce.platform&quot;] = platform
+    app.extensions[&quot;workforce.engine&quot;] = engine
+    app.extensions[&quot;workforce.scheduler&quot;] = None
+    if app.config[&quot;START_SCHEDULER&quot;]:
+        from .engine.scheduler import WorkforceScheduler
+        scheduler = WorkforceScheduler(engine)
+        scheduler.start()
+        app.extensions[&quot;workforce.scheduler&quot;] = scheduler
+        atexit.register(scheduler.shutdown)
+    atexit.register(engine.shutdown)
+
+    from .app import filters
+    filters.register(app)
+
+    from .app.activity.routes import bp as activity_bp
+    from .app.auth.routes import bp as auth_bp
+    from .app.employees.routes import bp as employees_bp
+    from .app.home.routes import bp as home_bp
+    from .app.inbox.routes import bp as inbox_bp
+    from .app.usage.routes import bp as usage_bp
+    for bp in (home_bp, auth_bp, inbox_bp, employees_bp, activity_bp, usage_bp):
+        app.register_blueprint(bp)
+
+    from .app.auth.session import current_user
+    from .app.access import pending_for
+
+    @app.context_processor
+    def inject_globals():
+        user = current_user()
+        return {&quot;user&quot;: user, &quot;app_version&quot;: __version__, &quot;model_name&quot;: cfg.ANTHROPIC_MODEL, &quot;roster&quot;: roster,
+                &quot;inbox_count&quot;: pending_for(user) if user else 0, &quot;club_tz&quot;: cfg.CLUB_TIMEZONE}
+
+    @app.get(&quot;/health&quot;)
+    def health():
+        sched = app.extensions.get(&quot;workforce.scheduler&quot;)
+        return jsonify(status=&quot;UP&quot;, service=&quot;workforce&quot;, version=__version__, model=cfg.ANTHROPIC_MODEL,
+                       employees=sorted(roster), scheduler=(&quot;leader&quot; if sched and sched.leader else
+                                                            &quot;standby&quot; if sched else &quot;off&quot;))
+
+    def _wants_json() -&gt; bool:
+        return request.path.startswith(&quot;/api/&quot;) or request.accept_mimetypes.best == &quot;application/json&quot;
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(err):
+        return render_template(&quot;error.html&quot;, code=400, title=&quot;The form expired&quot;,
+                               message=&quot;Your session or the page was too old. Go back, reload the page and try again.&quot;), 400
+
+    @app.errorhandler(403)
+    def forbidden(err):
+        if _wants_json():
+            return jsonify(error=&quot;forbidden&quot;, message=&quot;You do not have access to this.&quot;), 403
+        return render_template(&quot;error.html&quot;, code=403, title=&quot;Access denied&quot;,
+                               message=&quot;Your Keycloak roles do not include access to this page.&quot;), 403
+
+    @app.errorhandler(404)
+    def not_found(err):
+        if _wants_json():
+            return jsonify(error=&quot;not_found&quot;, message=&quot;Not found.&quot;), 404
+        return render_template(&quot;error.html&quot;, code=404, title=&quot;Not found&quot;, message=&quot;That page does not exist.&quot;), 404
+
+    @app.errorhandler(500)
+    def server_error(err):
+        app.logger.exception(&quot;Unhandled error&quot;, exc_info=getattr(err, &quot;original_exception&quot;, err))
+        if _wants_json():
+            return jsonify(error=&quot;server_error&quot;, message=&quot;Something went wrong in the workforce app.&quot;), 500
+        return render_template(&quot;error.html&quot;, code=500, title=&quot;Something went wrong&quot;,
+                               message=&quot;The workforce app hit an unexpected error. The details are in its log.&quot;), 500
+
+    return app
+</code></pre>
+     </details>
+     <p>The next sections expose the runtime source through the Academy controller. The complete file remains readable even if the installed controller still filters package initializers; complete <em>live</em> source coverage requires the source reader to include them.</p>
+   </section>
+   <section class="wd-section wd-anchor" id="configuration"><div class="wd-kicker">Part 02 · Configuration</div><h2 class="wd-heading mt-2">Settings, dependencies and application startup</h2>
+    <p>Start with the Python package dependencies and <code>Config</code> dataclass. Follow environment-variable accessors, service URLs, Keycloak issuer/client settings, MySQL connection properties, model limits, scheduler mode, and outbound mail configuration. Then inspect the bootstrapping entry points and Keycloak provisioning script.</p>
+    <div class="wd-rule mb-3"><b>Credential handling:</b> real <code>.env</code> values are intentionally never read or displayed. The walkthrough uses committed Python source only. Local development defaults visible in source are not production credential recommendations.</div>
+    <div th:each="layer : ${configuration}"><p class="wd-meta" th:text="${layer.description}"></p>
+      <div th:each="file : ${layer.files}" class="wd-code"><details><summary><i class="bi bi-file-earmark-code text-primary"></i><span class="wd-path" th:text="${file.path}">path</span><small class="wd-meta ms-auto" th:text="${file.lines + ' lines'}"></small><i class="bi bi-chevron-down"></i></summary><div class="px-3 pt-3 pb-2 small" style="color:#395571"><b>Purpose:</b> <span th:text="${file.explanation}"></span><div th:if="${!#strings.isEmpty(file.symbols)}" class="mt-2"><b>Classes and functions:</b> <span class="wd-path" th:text="${file.symbols}"></span></div></div><pre th:inline="none"><code th:text="${file.content}">code</code></pre></details></div>
+    </div>
+   </section>
+   <section class="wd-section wd-anchor" id="shared"><div class="wd-kicker">Part 03 · Reusable core</div><h2 class="wd-heading mt-2">Code shared by every AI employee</h2>
+    <p>The eight employees have distinct domain tasks, but share one security model, persistence foundation, HTTP integration layer, deterministic policy contract, LangGraph lifecycle, scheduler, human approval mechanism and Flask web application.</p>
+    <section th:each="layer : ${shared}" class="mb-4 wd-anchor" th:id="${layer.id}"><div class="wd-bar"><span class="wd-pill" th:text="${layer.title}">Layer</span></div><p th:text="${layer.description}"></p>
+      <div th:if="${#lists.isEmpty(layer.files)}" class="wd-meta">No files found in this layer in the checked-out source.</div>
+      <div th:each="file : ${layer.files}" class="wd-code"><details><summary><i class="bi bi-file-earmark-code text-primary"></i><span class="wd-path" th:text="${file.path}">path</span><small class="wd-meta ms-auto" th:text="${file.lines + ' lines'}"></small><i class="bi bi-chevron-down"></i></summary><div class="px-3 pt-3 pb-2 small" style="color:#395571"><b>Purpose:</b> <span th:text="${file.explanation}"></span><div th:if="${!#strings.isEmpty(file.symbols)}" class="mt-2"><b>Classes and functions:</b> <span class="wd-path" th:text="${file.symbols}"></span></div></div><pre th:inline="none"><code th:text="${file.content}">code</code></pre></details></div>
+    </section>
+   </section>
+   <section class="wd-section wd-anchor" id="employees"><div class="wd-kicker">Part 04 · Domain implementations</div><h2 class="wd-heading mt-2">Eight employees, eight business responsibilities</h2>
+    <p>Each employee package specializes the shared contract with a domain worklist, supported read tools, model instructions, proposed actions, deterministic decision policy and narrowly scoped execution logic. The source panels below are populated from the current local Python files, including employee-specific prompts where present.</p>
+    <article th:each="employee, stat : ${employees}" class="wd-employee wd-anchor" th:id="${'employee-' + employee.id}">
+      <div class="wd-employee-head"><div class="wd-kicker" th:text="${'Employee ' + stat.count + ' of 8 · ' + employee.domain}">Employee</div><h3 class="wd-heading mt-2 mb-1" th:text="${employee.name + ' · ' + employee.role}">Employee</h3>
+       <span class="wd-path" th:text="${'workforce/employees/' + employee.packageName}"></span></div>
+      <div class="wd-employee-body"><div class="row g-3 mb-3"><div class="col-md-6"><div class="wd-tile"><b>Autonomous within policy</b><p class="mb-0 mt-2" th:text="${employee.autonomy}">Autonomous work</p></div></div><div class="col-md-6"><div class="wd-tile"><b>Human approval boundary</b><p class="mb-0 mt-2" th:text="${employee.approval}">Approval</p></div></div></div>
+       <div th:if="${#lists.isEmpty(employee.files)}" class="alert alert-light border">This employee package was not located under its expected name in the current local checkout. The employee's business responsibility is documented, but source code is not fabricated. Check the repository's <code>workforce/workforce/employees/</code> directory.</div>
+       <p th:unless="${#lists.isEmpty(employee.files)}" class="wd-meta">Source files are presented directly from the local checkout; open a panel to inspect the actual implementation.</p>
+       <div th:each="file : ${employee.files}" class="wd-code"><details><summary><i class="bi bi-file-earmark-code text-primary"></i><span class="wd-path" th:text="${file.path}">path</span><small class="wd-meta ms-auto" th:text="${file.lines + ' lines'}"></small><i class="bi bi-chevron-down"></i></summary><div class="px-3 pt-3 pb-2 small" style="color:#395571"><b>Purpose:</b> <span th:text="${file.explanation}"></span><div th:if="${!#strings.isEmpty(file.symbols)}" class="mt-2"><b>Classes and functions:</b> <span class="wd-path" th:text="${file.symbols}"></span></div></div><pre th:inline="none"><code th:text="${file.content}">code</code></pre></details></div>
+      </div>
+    </article>
+   </section>
+
+   <section class="wd-section wd-anchor" id="coverage">
+     <div class="wd-kicker">Source inventory · Completeness</div>
+     <h2 class="wd-heading mt-2">Every Python package should be accounted for</h2>
+     <p>A source-level walkthrough should expose application entry points, <code>__init__.py</code> package initializers, reusable modules, all eight employee implementations and auxiliary scripts. No package initializer should be excluded merely because its filename starts with underscores.</p>
+     <p class="wd-code-note"><b>Live listing limitations:</b> this HTML can render only the files that the Academy controller supplies through <code>configuration</code>, <code>shared</code> and <code>employees</code>. It cannot read local Python files on its own. If an installed controller excludes a file, that file will not appear in the dynamic listings. The full archived application-factory source above is deliberately embedded to prevent this critical topic from disappearing.</p>
+     <div class="row g-3 mt-1">
+       <div class="col-md-4"><div class="wd-tile"><b>Configuration listings</b><div class="fs-3 fw-bold mt-2" th:text="${#aggregates.sum(configuration.![files.size()])}">0</div><small class="wd-meta">Files provided by the controller</small></div></div>
+       <div class="col-md-4"><div class="wd-tile"><b>Shared code listings</b><div class="fs-3 fw-bold mt-2" th:text="${#aggregates.sum(shared.![files.size()])}">0</div><small class="wd-meta">Includes other scripts only if discovered</small></div></div>
+       <div class="col-md-4"><div class="wd-tile"><b>Employee implementations</b><div class="fs-3 fw-bold mt-2" th:text="${#lists.size(employees)}">8</div><small class="wd-meta">Employee sections, not a file-completeness claim</small></div></div>
+     </div>
+     <div class="mt-3" th:each="employee : ${employees}">
+       <span class="wd-path" th:text="${employee.name + ' · workforce/employees/' + employee.packageName}">Employee package</span>
+       <span class="wd-meta ms-2" th:text="${#lists.size(employee.files) + ' visible source files'}">0 visible source files</span>
+     </div>
+   </section>
+   <section class="wd-section wd-anchor" id="security"><div class="wd-kicker">Enterprise security</div><h2 class="wd-heading mt-2">The governance boundary is implemented in code</h2>
+    <div class="row g-3"><div class="col-md-6"><div class="wd-tile"><b>Human identity</b><p class="mt-2 mb-0">Flask browser sign-in uses the Keycloak OIDC authorization flow with PKCE. The authenticated manager's permissions determine which approval tasks they can decide.</p></div></div><div class="col-md-6"><div class="wd-tile"><b>Employee identity</b><p class="mt-2 mb-0">A separate confidential Keycloak client supplies the service token for each employee's ERP API operations. Only the required write role is granted.</p></div></div><div class="col-md-6"><div class="wd-tile"><b>Policy enforcement</b><p class="mt-2 mb-0">Read tools and proposal submission are separated from action execution. Invalid, risky or out-of-policy actions cannot be authorized by a model response alone.</p></div></div><div class="col-md-6"><div class="wd-tile"><b>Durability and audit</b><p class="mt-2 mb-0">Approvals, graph checkpoints, tool calls, decisions, usage and ERP-side audit events make behavior explainable after execution.</p></div></div></div>
+   </section>
+   <section class="wd-section wd-anchor" id="outcomes"><div class="wd-kicker">Execution lifecycle</div><h2 class="wd-heading mt-2">One work item, end to end</h2>
+    <div class="wd-steps mb-3"><span>Schedule / watch / manual run</span><span>→ ERP facts</span><span>→ read tools</span><span>→ LLM proposal</span><span>→ deterministic policy</span><span>→ auto action or approval</span><span>→ secured ERP write</span><span>→ audit + usage</span></div>
+    <p>The most important architectural distinction is between <b>understanding a business situation</b> and <b>having authority to act</b>. The workforce combines flexible LLM interpretation with predictable, tested controls for real enterprise transactions.</p>
+    <a class="btn btn-outline-primary rounded-pill" th:href="@{/demo-guide/workforce-repeatable}"><i class="bi bi-list-check me-1"></i>Explore the complete business workflows</a>
+   </section>
+  </main>
+ </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body></html>

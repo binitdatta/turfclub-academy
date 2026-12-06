@@ -49,6 +49,18 @@ public class NavigationAdvice {
         return "http://" + properties.erpHost() + ":8101/";
     }
 
+    /** TurfBot, the read-only ERP chatbot - linked from the Demo Guides menu. */
+    @ModelAttribute("turfbotAppUrl")
+    public String turfbotAppUrl() {
+        return "http://" + properties.erpHost() + ":8120/chat";
+    }
+
+    /** The AI Workforce (Rex and Cleo) - linked from the Demo Guides menu. */
+    @ModelAttribute("workforceAppUrl")
+    public String workforceAppUrl() {
+        return "http://" + properties.erpHost() + ":8121/inbox";
+    }
+
     @ModelAttribute("keycloakAdminUrl")
     public String keycloakAdminUrl() {
         return properties.keycloakUrl() + "/admin/master/console/#/turfclub";

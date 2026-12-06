@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Workforce · AI Employee Tools Framework')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<style>
+:root{--et-navy:#12305a;--et-blue:#0757c6;--et-cyan:#dcefff;--et-line:#d4e4f6;--et-bg:#f6faff}
+body{background:var(--et-bg);color:var(--et-navy)}
+.et-hero{background:radial-gradient(circle at 91% 8%,#d1eaff,transparent 34%),linear-gradient(118deg,#edf7ff,#fff 70%);padding:3.25rem 0 2.65rem;border-bottom:1px solid var(--et-line)}
+.et-kicker{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:800;color:var(--et-blue)}
+.et-title{font-family:Georgia,serif;font-size:clamp(2.25rem,4vw,3.8rem);font-weight:700;letter-spacing:-.045em;color:#0f2e55}
+.et-lead{font-size:1.07rem;line-height:1.78;color:#3e5e80;max-width:1000px}
+.et-chip{display:inline-block;background:#e9f4ff;border:1px solid #c8e0fb;border-radius:99px;padding:.36rem .76rem;color:#1151a7;font-weight:700;font-size:.77rem}
+.et-section{background:#fff;border:1px solid var(--et-line);border-radius:18px;padding:clamp(1.1rem,2.5vw,2rem);margin-bottom:1.5rem;box-shadow:0 5px 22px rgba(9,56,106,.045);scroll-margin-top:100px}
+.et-section h2{font-family:Georgia,serif;letter-spacing:-.03em;color:#12345b;font-weight:700;margin:.3rem 0 1rem}
+.et-toc{position:sticky;top:90px;background:#fff;border:1px solid var(--et-line);border-radius:16px;padding:1.2rem;max-height:calc(100vh - 105px);overflow-y:auto}
+.et-toc a{display:block;color:#26527d;text-decoration:none;padding:.43rem .5rem;border-radius:8px;font-size:.87rem}.et-toc a:hover{background:#e9f5ff;color:#084fc1}
+.et-figure{border:1px solid #d5e4f5;border-radius:17px;background:#fff;padding:.75rem;box-shadow:0 10px 30px rgba(17,54,90,.06)}
+.et-figure img{display:block;width:100%;height:auto;border-radius:8px}
+.et-card{border:1px solid #d6e6f7;border-radius:12px;padding:1rem;background:#f8fbff;height:100%}.et-card h3{font-size:1.03rem;font-weight:800;color:#1356ab}.et-card p:last-child{margin-bottom:0}
+.et-note{background:#eff7ff;border-left:4px solid #1965cf;padding:1rem 1.15rem;border-radius:9px;line-height:1.7}
+.et-warning{background:#fff9ec;border-left:4px solid #e4a222;padding:1rem 1.15rem;border-radius:9px;line-height:1.7}
+.et-flow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:1rem 0}.et-flow span{padding:.6rem .7rem;background:#eaf3ff;border:1px solid #cbdffa;border-radius:9px;font-weight:700;font-size:.82rem}.et-flow i{color:#1e6dd0}
+.et-code{border-radius:13px;overflow:hidden;border:1px solid #c7ddf6;margin:1rem 0}.et-code .et-code-label{background:#eaf4ff;padding:.65rem 1rem;font-size:.8rem;font-weight:800;color:#164d8e}.et-code pre{background:#0f213b;color:#e6f3ff;margin:0;padding:1.1rem;overflow-x:auto;font-size:.81rem;line-height:1.65;white-space:pre;tab-size:4}
+.et-code code{color:inherit}.et-table{font-size:.92rem}.et-table th{color:#174a86;background:#eff6ff}.et-table td,.et-table th{padding:.75rem;vertical-align:top}
+.et-step{display:flex;gap:.95rem;padding:1rem 0;border-bottom:1px solid #e5effa}.et-step:last-child{border:0}.et-num{width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:#1264c8;color:white;display:flex;align-items:center;justify-content:center;font-weight:800}
+.et-step p{margin:0;line-height:1.68}.et-step strong{color:#144a91}.et-anchor{scroll-margin-top:110px}
+@media(max-width:991px){.et-toc{position:static;max-height:none;margin-bottom:1.5rem}}
+
+/* Enlarged architecture diagram viewer */
+.et-zoom-trigger{display:block;width:100%;border:0;background:transparent;padding:0;cursor:zoom-in}
+.et-zoom-trigger:focus-visible{outline:3px solid #0d6efd;outline-offset:4px;border-radius:8px}
+.et-zoom-trigger img{display:block;width:100%;height:auto;border-radius:8px}
+.et-zoom-hint{display:inline-flex;align-items:center;gap:.4rem;color:#1156aa;font-size:.86rem;font-weight:700}
+.et-zoom-viewport{overflow:auto;height:calc(100vh - 135px);background:#f1f6ff;text-align:center;padding:16px}
+.et-zoom-image{display:block;margin:0 auto;max-width:none;height:auto;width:100%;border-radius:8px;box-shadow:0 3px 15px rgba(24,55,100,.14)}
+.et-zoom-toolbar{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.et-zoom-toolbar button{white-space:nowrap}
+</style>
+<header class="et-hero"><div class="container-xxl">
+  <div class="et-kicker mb-3">Rollingstone Turf Club ERP Academy · Enterprise Agentic AI</div>
+  <h1 class="et-title">Inside the AI Employee Tools Framework</h1>
+  <p class="et-lead">An end-to-end examination of <code>workforce/platform/tools.py</code>: how the eight AI employees register domain-specific lookup functions, expose structured tool schemas to Claude, validate model-generated arguments, and access the ERP through their own Keycloak service identities.</p>
+  <div class="d-flex flex-wrap gap-2 mt-3"><span class="et-chip">Python 3.12</span><span class="et-chip">LangGraph</span><span class="et-chip">Anthropic tool calling</span><span class="et-chip">OAuth2 client credentials</span><span class="et-chip">Enterprise governance</span></div>
+</div></header>
+<div class="container-xxl my-4"><div class="row g-4">
+<aside class="col-lg-3"><div class="et-toc">
+  <div class="et-kicker mb-3">Training sections</div>
+  <a href="#infographic">01 · Full architecture infographic</a>
+  <a href="#responsibility">02 · Responsibility of tools.py</a>
+  <a href="#classes">03 · Four core classes</a>
+  <a href="#registration">04 · Decorator registration</a>
+  <a href="#schemas">05 · Anthropic JSON Schema</a>
+  <a href="#helpers">06 · Validation and search helpers</a>
+  <a href="#runtime">07 · Runtime execution</a>
+  <a href="#example">08 · Worked example: Rex</a>
+  <a href="#governance">09 · Security and write boundaries</a>
+  <a href="#summary">10 · Architectural summary</a>
+</div></aside>
+<main class="col-lg-9">
+<section class="et-section" id="infographic">
+  <div class="et-kicker">Architecture at a glance</div><h2>Shared tool framework — structure and runtime</h2>
+  <p>The illustration connects employee-specific definitions, <code>Toolbox</code> registration, Claude's tool selections, <code>engine/executor.py</code>, and authenticated ERP REST calls. The application uses the same reusable infrastructure for every employee while supplying a different Toolbox and service account per employee.</p>
+  <figure class="et-figure mb-0">
+    <button type="button" class="et-zoom-trigger" data-bs-toggle="modal" data-bs-target="#employeeToolsZoomModal" aria-label="Enlarge the AI Employee Tools architecture infographic">
+      <img th:src="@{/img/employee_tools.png}" src="/img/employee_tools.png" alt="Turf Club AI Workforce platform tools.py infographic showing the four core classes, tool registration, argument helpers, and the execution pathway from LangGraph through Keycloak to ERP microservices" loading="eager">
+    </button>
+    <figcaption class="small text-muted text-center mt-2">
+      Figure 1 · Shared AI tool framework and how it participates in the larger Workforce architecture
+      <div class="mt-2"><button class="btn btn-outline-primary btn-sm rounded-pill" type="button" data-bs-toggle="modal" data-bs-target="#employeeToolsZoomModal"><i class="bi bi-arrows-fullscreen me-1"></i>View full screen &amp; zoom</button></div>
+    </figcaption>
+  </figure>
+</section>
+<section class="et-section" id="responsibility"><div class="et-kicker">01 · Architecture responsibility</div><h2>What does <code>platform/tools.py</code> actually do?</h2>
+ <p>The file establishes a <b>consistent contract between the AI model and permitted Python lookup functions</b>. It does not call Claude itself, nor does it launch the Flask application or LangGraph engine. Instead, it supplies metadata, registration, runtime context, and argument-conversion utilities.</p>
+ <div class="row g-3"><div class="col-md-6"><div class="et-card"><h3><i class="bi bi-diagram-3 me-1"></i> Design-time responsibility</h3><p>Define permitted lookup functions, describe their inputs in JSON Schema, and register functions as <code>ToolSpec</code> objects in an employee's <code>Toolbox</code>.</p></div></div><div class="col-md-6"><div class="et-card"><h3><i class="bi bi-lightning-charge me-1"></i> Runtime responsibility</h3><p>Give an authorized tool function its <code>ToolContext</code>, including the employee-specific <code>ApiClient</code>, configuration, database, date, and request identifier.</p></div></div></div>
+ <div class="et-note mt-3"><b>Architectural distinction:</b> tool registration, model tool selection, Python function execution, deterministic business-policy evaluation, and ERP writes are separate responsibilities owned by different modules.</div>
+</section>
+<section class="et-section" id="classes"><div class="et-kicker">02 · Python classes</div><h2>The four core abstractions</h2>
+ <div class="row g-3">
+  <div class="col-md-6"><div class="et-card"><h3>ToolInputError</h3><p>Extends <code>ValueError</code>. A tool raises it when arguments supplied by the model are invalid; the engine's executor converts it into a controlled tool error.</p><code>class ToolInputError(ValueError)</code></div></div>
+  <div class="col-md-6"><div class="et-card"><h3>ToolContext</h3><p>A dataclass holding <code>api</code>, <code>cfg</code>, <code>db</code>, <code>employee_code</code>, <code>today</code>, <code>run_id</code> and <code>request_id</code>. Its <code>get()</code> and <code>post()</code> delegate to the employee's API client.</p></div></div>
+  <div class="col-md-6"><div class="et-card"><h3>ToolSpec</h3><p>A frozen dataclass describing <code>name</code>, <code>module</code>, <code>description</code>, <code>fn</code>, JSON Schema <code>properties</code> and <code>required</code> fields. Its <code>anthropic_schema()</code> builds model-facing tool metadata.</p></div></div>
+  <div class="col-md-6"><div class="et-card"><h3>Toolbox</h3><p>One registry per employee, keyed by tool name. <code>tool()</code> registers a function through a decorator; <code>list()</code> returns sorted specifications; <code>get(name)</code> returns one.</p></div></div>
+ </div>
+ <div class="et-code"><div class="et-code-label">Source · ToolContext and ToolSpec</div><pre th:inline="none"><code>@dataclass
+class ToolContext:
+    api: Any
+    cfg: Any
+    db: Any
+    employee_code: str
+    today: date
+    run_id: int | None = None
+    request_id: str | None = None
+
+    def get(self, module: str, path: str, **params) -> Any:
+        return self.api.get(module, path, params, self.request_id)
+
+    def post(self, module: str, path: str, body: dict[str, Any]) -> Any:
+        return self.api.post(module, path, body, self.request_id)
+
+@dataclass(frozen=True)
+class ToolSpec:
+    name: str
+    module: str
+    description: str
+    fn: Callable[..., Any]
+    properties: dict[str, Any] = field(default_factory=dict)
+    required: tuple[str, ...] = ()</code></pre></div>
+ <p class="small text-muted"><code>frozen=True</code> blocks ordinary reassignment of a ToolSpec's attributes, but it does not deeply freeze a nested dictionary such as <code>properties</code>. Type hints such as <code>Any</code> do not perform runtime validation by themselves.</p>
+</section>
+<section class="et-section" id="registration"><div class="et-kicker">03 · Registration mechanics</div><h2>How <code>@toolbox.tool(...)</code> registers a Python function</h2>
+ <p>The method <code>Toolbox.tool()</code> is a <b>decorator factory</b>: its outer call receives tool metadata, then returns an inner <code>decorator(fn)</code> that records the Python function in a <code>ToolSpec</code> without executing or wrapping the function.</p>
+ <div class="et-code"><div class="et-code-label">Source · Toolbox registration implementation</div><pre th:inline="none"><code>class Toolbox:
+    def __init__(self, employee_code: str):
+        self.employee_code = employee_code
+        self.specs: dict[str, ToolSpec] = {}
+
+    def tool(self, name: str, module: str, description: str,
+             properties: dict | None = None, required: tuple[str, ...] = ()):
+        def decorator(fn):
+            if name in self.specs:
+                raise RuntimeError(f"Duplicate tool {name} for {self.employee_code}")
+            self.specs[name] = ToolSpec(name, module,
+                                        " ".join(description.split()),
+                                        fn, properties or {}, required)
+            return fn
+        return decorator
+
+    def list(self) -> list[ToolSpec]:
+        return sorted(self.specs.values(), key=lambda t: t.name)
+
+    def get(self, name: str) -> ToolSpec | None:
+        return self.specs.get(name)</code></pre></div>
+ <div class="et-flow"><span>Create Toolbox</span><i class="bi bi-arrow-right"></i><span>Call decorator factory</span><i class="bi bi-arrow-right"></i><span>Capture fn</span><i class="bi bi-arrow-right"></i><span>Reject duplicate name</span><i class="bi bi-arrow-right"></i><span>Store ToolSpec</span></div>
+ <p>Because the registry belongs to a single Toolbox instance, two employees can use the same tool name without sharing a tool function or an authorization identity. A duplicate name <em>inside the same Toolbox</em> raises an exception.</p>
+</section>
+<section class="et-section" id="schemas"><div class="et-kicker">04 · LLM contract</div><h2>From Python <code>ToolSpec</code> to Anthropic tool schema</h2>
+ <div class="et-code"><div class="et-code-label">Source · anthropic_schema()</div><pre th:inline="none"><code>def anthropic_schema(self) -> dict[str, Any]:
+    return {
+        "name": self.name,
+        "description": self.description,
+        "input_schema": {
+            "type": "object",
+            "properties": self.properties,
+            "required": list(self.required)
+        }
+    }</code></pre></div>
+ <p>The LLM receives <b>tool descriptions and argument schemas</b>, not the underlying Python function object. The model can request a tool by name and propose arguments; the application resolves the request against the selected employee's registered tools.</p>
+ <div class="et-note">In <code>engine/graph.py</code>, <code>anthropic_tools()</code> collects the sorted employee tool schemas and adds a separate <code>submit_proposal</code> tool. <code>bind_tools()</code> exposes those schemas to the model. The model's decision does not independently authorize any business transaction.</div>
+</section>
+<section class="et-section" id="helpers"><div class="et-kicker">05 · Argument handling</div><h2>Shared helpers and what they return</h2>
+ <div class="table-responsive"><table class="table table-bordered et-table"><thead><tr><th>Helper</th><th>Purpose</th><th>Example / nuance</th></tr></thead><tbody>
+ <tr><td><code>s(kind, desc, **extra)</code></td><td>Constructs a JSON Schema property dictionary.</td><td><code>s("string", "Date", format="date")</code> adds the <code>format</code> key.</td></tr>
+ <tr><td><code>DATE</code></td><td>Reusable ISO-date schema.</td><td>String with <code>format="date"</code>.</td></tr>
+ <tr><td><code>ID</code></td><td>Reusable numeric identifier schema.</td><td>JSON Schema type <code>integer</code>.</td></tr>
+ <tr><td><code>as_date(value, name)</code></td><td>Parses and normalizes a date, or raises <code>ToolInputError</code>.</td><td>Uses the first 10 characters: it is not strict full-string validation.</td></tr>
+ <tr><td><code>as_int(value, name, required=False)</code></td><td>Converts arguments to integers; detects missing required arguments.</td><td><code>int(4.9)</code> yields <code>4</code>, so this is conversion rather than strict type validation.</td></tr>
+ <tr><td><code>upper(value)</code></td><td>Trims and uppercases nonempty values.</td><td><code>" active "</code> → <code>"ACTIVE"</code>.</td></tr>
+ <tr><td><code>norm(text)</code></td><td>Lowercases and replaces non-ASCII-alphanumeric sequences with spaces.</td><td><code>"Acme, Inc."</code> → <code>"acme inc"</code>.</td></tr>
+ <tr><td><code>matches(query, *fields)</code></td><td>Requires every normalized query word to appear somewhere in the combined fields.</td><td>Substring-based matching, not a database full-text search.</td></tr>
+ </tbody></table></div>
+ <div class="et-code"><div class="et-code-label">Source · Selected helper methods</div><pre th:inline="none"><code>def s(kind: str, desc: str, **extra) -> dict[str, Any]:
+    return {"type": kind, "description": desc, **extra}
+
+DATE = s("string", "ISO date YYYY-MM-DD", format="date")
+ID = s("integer", "Numeric id")
+
+def as_int(value: Any, name: str, required: bool = False) -> int | None:
+    if value in (None, ""):
+        if required:
+            raise ToolInputError(f"{name} is required")
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError) as e:
+        raise ToolInputError(f"{name} must be a whole number, got {value!r}") from e</code></pre></div>
+</section>
+<section class="et-section" id="runtime"><div class="et-kicker">06 · End-to-end orchestration</div><h2>What happens after the employee starts a run?</h2>
+ <div class="et-step"><div class="et-num">1</div><p><strong>Load employee definition.</strong> The roster selects the relevant employee, its prompt, and its employee-specific Toolbox.</p></div>
+ <div class="et-step"><div class="et-num">2</div><p><strong>Build run context.</strong> <code>Engine.tool_context()</code> asks <code>Platform.api_for(employee.client_id, secret)</code> for an authenticated API client, then supplies it inside <code>ToolContext</code>.</p></div>
+ <div class="et-step"><div class="et-num">3</div><p><strong>Expose only permitted tool schemas.</strong> <code>graph.py</code> builds the allowed name-to-ToolSpec map, calls <code>anthropic_schema()</code>, and binds the definitions to the Anthropic model.</p></div>
+ <div class="et-step"><div class="et-num">4</div><p><strong>Model selects a tool.</strong> Claude returns a tool call with a registered name and argument dictionary; the call is data until application code interprets it.</p></div>
+ <div class="et-step"><div class="et-num">5</div><p><strong>Engine verifies and invokes.</strong> <code>engine/executor.py</code> checks the allowed registry, rejects unknown names or arguments, and executes <code>spec.fn(ctx, **args)</code>.</p></div>
+ <div class="et-step"><div class="et-num">6</div><p><strong>Authenticated ERP lookup.</strong> The tool calls <code>ctx.get()</code>, which delegates through <code>ApiClient</code>. Its <code>ServiceTokenProvider</code> retrieves/caches the employee's OAuth2 token as needed.</p></div>
+ <div class="et-step"><div class="et-num">7</div><p><strong>Return tool results.</strong> The executor shapes and limits the result, records audit information, and the graph presents a <code>ToolMessage</code> to the model for further reasoning.</p></div>
+ <div class="et-step"><div class="et-num">8</div><p><strong>Evaluate the final proposal.</strong> The employee's deterministic <code>plan()</code> classifies proposed actions as <code>AUTO</code>, <code>APPROVAL</code>, or <code>SKIP</code>; authorized application code performs writes only under the applicable policy.</p></div>
+ <div class="et-step"><div class="et-num">9</div><p><strong>Persist and report.</strong> The Workforce Store records runs, actions, approvals, tool calls, and usage. LangGraph checkpoints support pausing and resuming approval workflows.</p></div>
+</section>
+<section class="et-section" id="example"><div class="et-kicker">07 · Employee example</div><h2>Worked example: Rex's Inventory Toolbox</h2>
+ <p>This simplified demonstration uses the same <code>Toolbox</code>, <code>ToolContext</code>, <code>ID</code>, and <code>as_int</code> interfaces as the actual framework. The illustrative <code>/items</code> endpoint is not asserted to be a real ERP route.</p>
+ <div class="et-code"><div class="et-code-label">Illustrative Python · Register one read tool</div><pre th:inline="none"><code>from workforce.platform.tools import Toolbox, ToolContext, ID, as_int
+
+toolbox = Toolbox("REPLENISHER")
+
+@toolbox.tool(
+    name="lookup_inventory",
+    module="INVENTORY",
+    description="Find inventory at a location",
+    properties={"location_id": ID},
+    required=("location_id",)
+)
+def lookup_inventory(ctx: ToolContext, location_id):
+    location_id = as_int(location_id, "location_id", required=True)
+    return ctx.get("INVENTORY", "/items", locationId=location_id)
+
+spec = toolbox.get("lookup_inventory")
+schema = spec.anthropic_schema()</code></pre></div>
+ <div class="et-note"><b>Important:</b> the decorator does not issue an HTTP request. The HTTP call occurs only after the model requests <code>lookup_inventory</code> and the engine invokes the registered Python function with Rex's context.</div>
+</section>
+<section class="et-section" id="governance"><div class="et-kicker">08 · Security architecture</div><h2>Read tools versus governed ERP writes</h2>
+ <div class="row g-3 mb-3"><div class="col-md-6"><div class="et-card"><h3>Read investigation</h3><p>Employees receive only their own registered Toolbox definitions. Read calls use the employee-specific Keycloak client-credentials token via the Platform and ERP REST client.</p></div></div><div class="col-md-6"><div class="et-card"><h3>Business transactions</h3><p>Changes are intended to pass through deterministic employee policy, approvals as needed, and employee <code>execute()</code>, with ERP authorization as a separate enforcement layer.</p></div></div></div>
+ <div class="et-warning"><strong>Security nuance in the actual source:</strong> <code>ToolContext</code> exposes both <code>get()</code> and <code>post()</code>. The class alone does not technically enforce read-only access; the employee tool implementations must not expose unauthorized writes. Always treat ERP-side RBAC and policy enforcement as independent safeguards.</div>
+ <p class="mt-3">The model-facing JSON Schema is also not a permission system. Schema descriptions guide the model, while actual tool membership, Python code validation, Keycloak roles, and business-policy checks determine allowed behavior.</p>
+</section>
+<section class="et-section" id="summary"><div class="et-kicker">09 · Architecture recap</div><h2>Why a shared tool framework matters</h2>
+ <div class="et-flow"><span>Employee Toolbox</span><i class="bi bi-arrow-right"></i><span>ToolSpec</span><i class="bi bi-arrow-right"></i><span>Model selection</span><i class="bi bi-arrow-right"></i><span>Engine executor</span><i class="bi bi-arrow-right"></i><span>ToolContext</span><i class="bi bi-arrow-right"></i><span>Authenticated ERP API</span></div>
+ <p>Every employee can specialize in its business domain without recreating the model tool-contract format, argument helpers, token handling, or ERP access pattern. LangGraph coordinates the investigation, while deterministic policies and independently enforced ERP permissions control actual business changes.</p>
+ <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary rounded-pill" th:href="@{/agentic-ai/workforce-code-deep-dive}"><i class="bi bi-code-slash me-1"></i>Entire Workforce code</a><a class="btn btn-outline-primary rounded-pill" th:href="@{/agentic-ai/workforce-foundations}"><i class="bi bi-journal-code me-1"></i>Python foundations</a></div>
+</section>
+</main></div></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<!-- Full-screen, scrollable high-resolution architecture viewer. Bootstrap supplied by shared Academy layout. -->
+<div class="modal fade" id="employeeToolsZoomModal" tabindex="-1" aria-labelledby="employeeToolsZoomTitle" aria-hidden="true">
+  <div class="modal-dialog modal-fullscreen m-0">
+    <div class="modal-content">
+      <div class="modal-header py-2 gap-2 flex-wrap">
+        <h2 class="modal-title fs-6 me-auto" id="employeeToolsZoomTitle">AI Employee Tools · Architecture Infographic</h2>
+        <div class="et-zoom-toolbar" role="group" aria-label="Image zoom controls">
+          <button type="button" class="btn btn-outline-primary btn-sm" id="etZoomOut" aria-label="Zoom out"><i class="bi bi-dash-lg"></i></button>
+          <span id="etZoomLevel" class="small fw-semibold text-center" style="min-width:3.6rem" aria-live="polite">100%</span>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="etZoomIn" aria-label="Zoom in"><i class="bi bi-plus-lg"></i></button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="etZoomReset">Fit</button>
+        </div>
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close image viewer"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="et-zoom-viewport" id="etZoomViewport" tabindex="0" aria-label="Scroll to examine the enlarged diagram">
+          <img class="et-zoom-image" id="etZoomImage" th:src="@{/img/employee_tools.png}" src="/img/employee_tools.png" alt="Full-size AI Employee Tools architecture diagram">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  const modal = document.getElementById('employeeToolsZoomModal');
+  const image = document.getElementById('etZoomImage');
+  const viewport = document.getElementById('etZoomViewport');
+  const level = document.getElementById('etZoomLevel');
+  let zoom = 100;
+  function setZoom(next) {
+    zoom = Math.max(100, Math.min(400, next));
+    image.style.width = zoom + '%';
+    level.textContent = zoom + '%';
+  }
+  document.getElementById('etZoomIn').addEventListener('click', function () { setZoom(zoom + 25); });
+  document.getElementById('etZoomOut').addEventListener('click', function () { setZoom(zoom - 25); });
+  document.getElementById('etZoomReset').addEventListener('click', function () { setZoom(100); viewport.scrollTo(0, 0); });
+  modal.addEventListener('shown.bs.modal', function () { setZoom(100); viewport.scrollTo(0, 0); viewport.focus(); });
+  viewport.addEventListener('wheel', function (event) {
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      setZoom(zoom + (event.deltaY < 0 ? 25 : -25));
+    }
+  }, {passive:false});
+})();
+</script>
+</body></html>

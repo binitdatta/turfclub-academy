@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('TurfBot · Step-by-Step Demo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<header class="ai-hero">
+    <div class="container">
+        <div class="ai-kicker">Rollingstone Turf Club · Demo Guide · Conversational AI</div>
+        <h1>TurfBot: Step-by-Step Demo</h1>
+        <p>A presenter's script for the read-only ERP chatbot: <b th:text="${promptCount}">95</b> plain-English prompts across all
+            14 ERP modules and 56 tools, from <code>chatbot/README_PROMPTS.md</code>. Copy a prompt, ask TurfBot, check the
+            tool chips against the expected tools, tick it off.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-primary rounded-pill px-4" th:href="${chatUrl}" target="_blank" rel="noopener">
+                <i class="bi bi-chat-dots me-2"></i>Open TurfBot</a>
+            <a class="btn btn-outline-primary rounded-pill px-4" th:href="${chatbotUrl}" target="_blank" rel="noopener">
+                <i class="bi bi-info-circle me-2"></i>TurfBot landing page</a>
+            <a class="btn btn-outline-primary rounded-pill px-4"
+               href="https://github.com/binitdatta/turfclub-erp/blob/main/chatbot/README_PROMPTS.md" target="_blank" rel="noopener">
+                <i class="bi bi-github me-2"></i>README_PROMPTS.md</a>
+        </div>
+    </div>
+</header>
+
+<div data-demo-guide="turfbot">
+    <div class="dg-toolbar">
+        <div class="container d-flex flex-wrap align-items-center gap-3">
+            <div class="flex-grow-1" style="min-width: 220px">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-bold">Demo progress</span><span class="text-muted" data-demo-progress-text>0 done</span>
+                </div>
+                <div class="progress" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" data-demo-progress-bar style="width: 0%"></div>
+                </div>
+            </div>
+            <input type="search" class="form-control form-control-sm" style="max-width: 260px"
+                   placeholder="Filter prompts, tools or users" aria-label="Filter prompts" data-demo-filter>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="dgHideDone" data-demo-hide-done>
+                <label class="form-check-label small" for="dgHideDone">Hide done</label>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-demo-reset>
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+        </div>
+    </div>
+
+    <main class="container py-3">
+
+        <section class="lesson-section">
+            <div class="section-kicker">Step 1 · Prepare</div>
+            <h2>Before you start</h2>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="dg-card h-100">
+                        <div class="dg-card-head"><span><i class="bi bi-terminal"></i>Have the ERP and TurfBot running</span></div>
+                        <div class="dg-card-body">
+                            <div th:each="c : ${setup}" class="mb-3">
+                                <div class="small text-muted mb-1" th:text="${c.label()}">label</div>
+                                <div class="dg-cmd"><span th:text="${c.command()}">cmd</span>
+                                    <button type="button" class="dg-copy" th:data-copy="${c.command()}" title="Copy">
+                                        <i class="bi bi-clipboard"></i></button></div>
+                                <div class="small text-muted mt-1">Expect: <code th:text="${c.expect()}">expect</code></div>
+                            </div>
+                            <ol class="mb-0 ps-3">
+                                <li class="mb-2"><a th:href="${chatUrl}" target="_blank" rel="noopener">Open TurfBot</a> and sign
+                                    in with Keycloak as <span class="dg-user">tcadmin</span> (password <code>Passw0rd!</code>) -
+                                    tcadmin may ask about every module.</li>
+                                <li class="mb-2">For each prompt press <i class="bi bi-clipboard"></i>, paste it into the chat and
+                                    send. The <b>tool chips</b> under the answer should match the <i>Expected tools</i>, in order.
+                                    Then tick the prompt.</li>
+                                <li>Finish in TurfBot's <b>Usage &amp; audit</b> (tcadmin or auditor): every tool call, its
+                                    arguments, the rows returned and the token cost.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="dg-card h-100">
+                        <div class="dg-card-head"><span><i class="bi bi-people"></i>Demo users</span><small>password <code>Passw0rd!</code></small></div>
+                        <table class="dg-table">
+                            <thead><tr><th>User</th><th>Modules TurfBot looks up for them</th></tr></thead>
+                            <tbody>
+                            <tr th:each="u : ${users}">
+                                <td><span class="dg-user" th:text="${u.username()}">user</span></td>
+                                <td th:text="${u.access()}">access</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="takeaway"><i class="bi bi-info-circle"></i><div>The names, numbers and dates come from the seeded
+                12-month history (Rollingstone Park, Blue Ridge Bloodstock, Northern Star, MAIN-20261107 ...); today in the seed
+                is mid-November 2026. TurfBot only reads - it cannot change the ERP.</div></div>
+        </section>
+
+        <section class="lesson-section">
+            <div class="section-kicker">Step 2 · Five minutes on stage</div>
+            <h2>The five-minute live tour</h2>
+            <p>Party search, eligibility rules, results, inventory, receivables, treasury and two multi-module plans.</p>
+            <ol class="dg-tour">
+                <li th:each="p : ${tour}">
+                    <div>
+                        <a th:href="${'#prompt-' + p.no()}" class="dg-no" th:text="${'#' + p.no()}">#3</a>
+                        <span class="dg-prompt" th:text="${p.text()}">prompt</span>
+                        <button type="button" class="dg-copy" th:data-copy="${p.text()}" title="Copy prompt">
+                            <i class="bi bi-clipboard"></i></button>
+                    </div>
+                    <div>
+                        <th:block th:each="t, ti : ${p.tools()}">
+                            <span class="dg-tool" th:text="${t}">tool</span><span class="dg-arrow" th:unless="${ti.last}">&rarr;</span>
+                        </th:block>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+        <section class="lesson-section">
+            <div class="section-kicker">Step 3 · Every module</div>
+            <h2>All prompts</h2>
+            <div class="dg-jump mb-4">
+                <a th:each="s, it : ${sections}" th:href="${'#' + s.id()}">
+                    <span th:text="${it.count + '. ' + s.title()}">1. Section</span><span class="dg-count" th:text="${#lists.size(s.prompts())}">9</span>
+                </a>
+            </div>
+
+            <div class="dg-card dg-anchor" th:each="s, it : ${sections}" th:id="${s.id()}">
+                <div class="dg-card-head">
+                    <span><i th:class="'bi ' + ${s.icon()}"></i><span th:text="${it.count + '. ' + s.title()}">Section</span>
+                        <code class="ms-1 small" th:if="${s.moduleCode() != null}" th:text="${'(' + s.moduleCode() + ')'}">(CORE)</code></span>
+                    <small th:text="${#lists.size(s.prompts()) + ' prompts'}">9 prompts</small>
+                </div>
+                <div class="dg-intro" th:if="${s.intro() != null}" th:text="${s.intro()}">intro</div>
+                <div class="table-responsive">
+                    <table class="dg-table">
+                        <thead>
+                        <tr>
+                            <th style="width: 3rem">Done</th>
+                            <th style="width: 3rem">#</th>
+                            <th th:if="${s.id() == 'access'}" style="width: 8rem">Sign in as</th>
+                            <th>Prompt</th>
+                            <th th:text="${s.prompts()[0].tools().isEmpty()} ? 'What should happen' : 'Expected tools'">Expected tools</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${s.prompts()}" class="dg-row dg-anchor" data-demo-row th:id="${'prompt-' + p.no()}"
+                            th:data-demo-text="${p.text() + ' ' + #strings.listJoin(p.tools(), ' ') + ' ' + (p.signInAs() ?: '') + ' ' + (p.expected() ?: '') + ' ' + s.title()}">
+                            <td><input class="form-check-input dg-check" type="checkbox" th:data-demo-step="${p.key()}"
+                                       th:title="${'Mark prompt ' + p.no() + ' done'}"></td>
+                            <td class="dg-no" th:text="${p.no()}">1</td>
+                            <td th:if="${s.id() == 'access'}"><span class="dg-user" th:text="${p.signInAs()}">user</span></td>
+                            <td>
+                                <span class="dg-prompt" th:text="${p.text()}">prompt</span>
+                                <button type="button" class="dg-copy" th:data-copy="${p.text()}" title="Copy prompt">
+                                    <i class="bi bi-clipboard"></i></button>
+                            </td>
+                            <td>
+                                <th:block th:each="t, ti : ${p.tools()}">
+                                    <span class="dg-tool" th:text="${t}">tool</span><span class="dg-arrow" th:unless="${ti.last}">&rarr;</span>
+                                </th:block>
+                                <span th:if="${p.expected() != null}" th:text="${p.expected()}">expected</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson-section">
+            <div class="section-kicker">Step 4 · Close</div>
+            <h2>Wrap up</h2>
+            <div class="step-grid">
+                <article class="step"><div class="step-no">01</div><h3>Show the evidence</h3>
+                    <p>In TurfBot's <b>Usage &amp; audit</b> (tcadmin or auditor): conversations, every tool call with arguments
+                        and rows, tokens, prompt-cache hits and cost, with Excel export.</p></article>
+                <article class="step"><div class="step-no">02</div><h3>Recap the security</h3>
+                    <p>Every answer came from live ERP data through the same REST APIs and Keycloak roles as the screens; the
+                        access checks (83-88) prove TurfBot never reads past the signed-in user's roles.</p></article>
+                <article class="step"><div class="step-no">03</div><h3>Go further</h3>
+                    <p>Continue with the <a th:href="@{/demo-guide/workforce}">AI Workforce demo</a>: AI employees that act on
+                        their own and ask a person before anything that matters.</p></article>
+            </div>
+        </section>
+
+        <nav class="chapter-nav">
+            <a th:href="@{/agentic-ai/turfbot}">&larr; TurfBot architecture</a>
+            <a th:href="@{/demo-guide/workforce}">AI Workforce demo &rarr;</a>
+        </nav>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/demo-guide.js}"></script>
+<!-- Academy navigation safety net: preserve shared navbar behavior when Bootstrap CDN JS fails. -->
+<style>
+@media (min-width: 992px) {
+  .tc-navbar .nav-item.dropdown:hover > .dropdown-menu,
+  .tc-navbar .nav-item.dropdown:focus-within > .dropdown-menu { display: block; }
+}
+.tc-navbar .dropdown-menu.show { display:block; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.bootstrap && window.bootstrap.Dropdown) return;
+  const toggles = document.querySelectorAll('.tc-navbar [data-bs-toggle="dropdown"]');
+  toggles.forEach(function (toggle) {
+    toggle.addEventListener('click', function (event) {
+      event.preventDefault();
+      const menu = toggle.nextElementSibling;
+      if (!menu || !menu.classList.contains('dropdown-menu')) return;
+      const opening = !menu.classList.contains('show');
+      document.querySelectorAll('.tc-navbar .dropdown-menu.show').forEach(function (m) {
+        m.classList.remove('show');
+      });
+      document.querySelectorAll('.tc-navbar [data-bs-toggle="dropdown"]').forEach(function (t) {
+        t.setAttribute('aria-expanded', 'false');
+      });
+      menu.classList.toggle('show', opening);
+      toggle.setAttribute('aria-expanded', String(opening));
+    });
+  });
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('.tc-navbar .nav-item.dropdown')) return;
+    document.querySelectorAll('.tc-navbar .dropdown-menu.show').forEach(function (m) { m.classList.remove('show'); });
+    toggles.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.tc-navbar .dropdown-menu.show').forEach(function (m) { m.classList.remove('show'); });
+    toggles.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+  });
+});
+</script>
+</body>
+</html>
